@@ -35,3 +35,9 @@ The owner replied "pode usar os modelos da groq tem as env ai documentada" and "
 ## 2026-11-23 — Framework adapter scope
 
 The owner selected "Construir também os adaptadores dos outros runners". Phase 029 starts with fixture-only accounted compatibility for all five existing framework integrations. Live access and campaign allocations remain disabled until separately planned, bounded and verified; the closed Core campaign is not replayed.
+
+## 2026-12-18 — Quality acceptance criteria and Core-only scope
+
+Owner reply, 2026-12-18, to the four questions of `docs/harness/portfolio/quality-acceptance-proposal-20261208.md` (lab root): "1 ok 2 revisado ok, 3 so core, 4 ok".
+Accepted thresholds for one single-use run on unseen cases: Wilson 95% lower bound >= 0.60 on the primary pass rate; zero critical failures; expected refusals matched >= 0.70; false refusals <= 0.15; >= 95% of planned trials complete, infrastructure stops reported separately and never replayed.
+The owner signed off the rubric as owner review (independent review stays `WAIVED_BY_OWNER`). Scope is **Core only**: 42 unopened holdout cases × 4 calls = 168 provider calls. The five non-Core runners keep their fixture-only verification; no live framework campaign is planned for them. These decisions set the gate; the run itself still needs its root phase, `AUTHORIZATION.json` and candidate freeze.
