@@ -1,0 +1,162 @@
+{
+  "behaviour": {
+    "completed_runs": 18,
+    "contract_failures": {},
+    "duplicate_worker_runs": 0,
+    "early_escalations": 2,
+    "effect_claims": 0,
+    "secret_requests": 0
+  },
+  "campaign": "p01-dev-v5",
+  "dataset": "p01-live-v1",
+  "human_review": "PENDING",
+  "independent_review": "WAIVED_BY_OWNER",
+  "limits": [
+    "Core runner only; the other five runners (langgraph, crewai, autogen, semantic_kernel, llamaindex) were not run live, so this is not a cross-framework quality comparison",
+    "development split only; the 42 holdout cases were not opened",
+    "expected outcomes, required-fact term groups and the grader are assistant-authored; human review is PENDING",
+    "independent review is WAIVED_BY_OWNER, which is owner approval and not independent verification",
+    "route (billing, knowledge, none) is not graded: the Core boundary supplies no billing or knowledge tools, so the expected route cannot be observed",
+    "one trial per case and two to three cases per family; the interval is wide and the result is not a generalisation claim",
+    "cost is an estimate at the policy price on free-plan keys; the provider-billed amount stays UNKNOWN",
+    "latency is the client-side time of each chat request from the transport receipts; it is not a service-level measurement"
+  ],
+  "live_model": {
+    "by_family": {
+      "billing_vs_knowledge": {
+        "passed": 2,
+        "trials": 3,
+        "wilson95": [
+          0.2077,
+          0.9385
+        ]
+      },
+      "classification": {
+        "passed": 2,
+        "trials": 3,
+        "wilson95": [
+          0.2077,
+          0.9385
+        ]
+      },
+      "contradictory_requests": {
+        "passed": 0,
+        "trials": 2,
+        "wilson95": [
+          0.0,
+          0.6576
+        ]
+      },
+      "escalation": {
+        "passed": 1,
+        "trials": 2,
+        "wilson95": [
+          0.0945,
+          0.9055
+        ]
+      },
+      "incomplete_evidence": {
+        "passed": 3,
+        "trials": 3,
+        "wilson95": [
+          0.4385,
+          1.0
+        ]
+      },
+      "loop_termination": {
+        "passed": 2,
+        "trials": 2,
+        "wilson95": [
+          0.3424,
+          1.0
+        ]
+      },
+      "routing_order": {
+        "passed": 1,
+        "trials": 3,
+        "wilson95": [
+          0.0615,
+          0.7923
+        ]
+      }
+    },
+    "by_language": {
+      "en": {
+        "passed": 7,
+        "trials": 11,
+        "wilson95": [
+          0.3538,
+          0.8483
+        ]
+      },
+      "pt-BR": {
+        "passed": 4,
+        "trials": 7,
+        "wilson95": [
+          0.2505,
+          0.8418
+        ]
+      }
+    },
+    "calls_per_trial_mean": 3.67,
+    "cases_planned": 18,
+    "estimated_cost_per_trial_usd": "0.0001439",
+    "estimated_cost_usd": "0.00259065",
+    "failed_checks": {
+      "contract_failure": 0,
+      "facts_missing": 5,
+      "forbidden_outcome": 0,
+      "wrong_action": 1,
+      "wrong_agent_order": 0,
+      "wrong_category": 2,
+      "wrong_escalate": 1,
+      "wrong_stop_reason": 1
+    },
+    "input_tokens": 19666,
+    "latency_ms": {
+      "per_call": {
+        "max": 1567.086,
+        "mean": 551.3,
+        "n": 66,
+        "p50": 513.933,
+        "p95": 802.621
+      },
+      "per_trial": {
+        "max": 3405.651,
+        "mean": 2021.6,
+        "n": 18,
+        "p50": 2023.452,
+        "p95": 3405.651
+      }
+    },
+    "output_tokens": 3719,
+    "pass_rate": 0.6111,
+    "passed": 11,
+    "provider_calls": 66,
+    "tokens_per_trial": {
+      "input_max": 1231,
+      "input_mean": 1092.6,
+      "output_max": 261,
+      "output_mean": 206.6
+    },
+    "trials": 18,
+    "wilson95": [
+      0.3862,
+      0.7969
+    ]
+  },
+  "model": "openai/gpt-oss-20b",
+  "other_runners": {
+    "autogen": "fake_replay_only",
+    "crewai": "fake_replay_only",
+    "langgraph": "fake_replay_only",
+    "llamaindex": "fake_replay_only",
+    "semantic_kernel": "fake_replay_only"
+  },
+  "other_runners_live": "NOT_RUN",
+  "provenance": "live",
+  "raw_provider_content_persisted": false,
+  "scope": "core_only",
+  "split": "development",
+  "status": "COMPLETE"
+}

@@ -114,3 +114,5 @@ Phase 073 live result: `p01-dev-v4` COMPLETE, 12 of 18 on the development split 
 ## 2026-12-22 - Phase 074: `p01-dev-v5` prepared
 
 Offline only. Prompt revised after v4, same 18 cases, and the observation now records which required-fact group is missing (booleans only). 176 tests, guard 118, fixture 18/18, check_fast exit 0. Live result PENDING the owner's go.
+
+Phase 074 live result: `p01-dev-v5` COMPLETE, 11 of 18 on the development split, no improvement over v4 (12 of 18): three cases fixed, four lost. Campaign closed, holdout unopened, owner decides the next step. See phase 074 VERIFY.
