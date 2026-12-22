@@ -450,7 +450,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--freeze", action="store_true", help="write the manifest that binds the committed sources")
     parser.add_argument("--execute-free", action="store_true", help="live Groq trials through the root account")
     parser.add_argument("--execute-fixture", action="store_true", help="plumbing run with a no-network oracle transport")
-    parser.add_argument("--campaign", choices=("p01-dev-v1", "p01-dev-v2", "p01-dev-v3", "p01-dev-v4", "p01-dev-v5", "p01-holdout-v1"), help="sealed campaign for --freeze and --execute-*; default p01-dev-v1")
+    parser.add_argument("--campaign", choices=("p01-dev-v1", "p01-dev-v2", "p01-dev-v3", "p01-dev-v4", "p01-dev-v5", "p01-diag-v1", "p01-holdout-v1"), help="sealed campaign for --freeze and --execute-*; default p01-dev-v1")
     parser.add_argument("--max-trials", type=int, default=0)
     parser.add_argument("--output-dir", type=Path)
     args = parser.parse_args(argv)

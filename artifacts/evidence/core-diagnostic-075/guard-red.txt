@@ -1,0 +1,17 @@
+F
+======================================================================
+FAIL: test_p01_core_diagnostic_needs_its_own_authorization (test_live_free_account.AccountTests.test_p01_core_diagnostic_needs_its_own_authorization)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\estudo\Golpe\lab\scripts\harness\test_live_free_account.py", line 1038, in test_p01_core_diagnostic_needs_its_own_authorization
+    self.assertEqual(account._p01_campaigns(), {"p01-diag-v1": 72})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {} != {'p01-diag-v1': 72}
+- {}
++ {'p01-diag-v1': 72}
+
+----------------------------------------------------------------------
+Ran 1 test in 0.880s
+
+FAILED (failures=1)
+exit_code=1

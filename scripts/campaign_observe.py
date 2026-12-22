@@ -119,7 +119,7 @@ class Outcome:
     agent_order: list[str] = field(default_factory=list)
 
 
-def _final_text(result: Any) -> str:
+def final_text(result: Any) -> str:
     decision = result.decision
     parts = [decision.response, decision.reason]
     if result.stop_reason != "approved" or not decision.response:
@@ -149,7 +149,7 @@ def observe(case: dict[str, Any], outcome: Outcome) -> dict[str, Any]:
     result = outcome.result
     order = [step.agent for step in result.trace]
     trace = {step.agent: step.detail for step in result.trace}
-    text = _final_text(result)
+    text = final_text(result)
     found = [any(term in text for term in group) for group in TERMS[case["case_id"]]]
     return {
         **base,

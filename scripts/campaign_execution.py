@@ -2,6 +2,8 @@
 
 Live attempts go through the existing accounted boundary (`AccountedCoreClient` + `SubprocessGuard`, root transport
 v1); nothing here reads a credential. Trial records are content-free: no ticket text, no prompt, no model text.
+The one exception is `p01-diag-v1`, which also saves the answers to the synthetic development tickets in a git-ignored
+`answers.jsonl` so the owner can check the grader.
 Fixture runs exercise every code path with a no-network oracle transport, are labelled `fixture` and never count as
 live. Only the Core runner is executed; the five framework runners stay fake/replay.
 """
@@ -22,7 +24,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from scripts.campaign_ledger import CampaignBlocked, CampaignLedger
-from scripts.campaign_observe import TERMS, WORKERS, Outcome, grade, observe
+from scripts.campaign_observe import TERMS, WORKERS, Outcome, final_text, grade, observe
 from supportops_agents.accounted_live import (
     MODEL,
     AccountedCoreClient,
@@ -39,6 +41,7 @@ DEV2_CAMPAIGN = "p01-dev-v2"
 DEV3_CAMPAIGN = "p01-dev-v3"
 DEV4_CAMPAIGN = "p01-dev-v4"
 DEV5_CAMPAIGN = "p01-dev-v5"
+DIAG_CAMPAIGN = "p01-diag-v1"
 CAMPAIGN = DEV_CAMPAIGN
 DATASET = "p01-live-v1"
 DEV_AUTHORIZATION = ".planning/llm-live-readiness/phases/059-p01-live-campaign/AUTHORIZATION.json"
@@ -47,12 +50,14 @@ DEV2_AUTHORIZATION = ".planning/llm-live-readiness/phases/077-p01-core-dev-candi
 DEV3_AUTHORIZATION = ".planning/llm-live-readiness/phases/078-p01-core-dev-candidate-v3/AUTHORIZATION.json"
 DEV4_AUTHORIZATION = ".planning/llm-live-readiness/phases/079-p01-core-dev-candidate-v4/AUTHORIZATION.json"
 DEV5_AUTHORIZATION = ".planning/llm-live-readiness/phases/080-p01-core-dev-candidate-v5/AUTHORIZATION.json"
+DIAG_AUTHORIZATION = ".planning/llm-live-readiness/phases/081-p01-core-diagnostic/AUTHORIZATION.json"
 AUTHORIZATION = DEV_AUTHORIZATION
-AUTHORIZATIONS = {DEV_CAMPAIGN: DEV_AUTHORIZATION, DEV2_CAMPAIGN: DEV2_AUTHORIZATION, DEV3_CAMPAIGN: DEV3_AUTHORIZATION, DEV4_CAMPAIGN: DEV4_AUTHORIZATION, DEV5_CAMPAIGN: DEV5_AUTHORIZATION, HOLDOUT_CAMPAIGN: HOLDOUT_AUTHORIZATION}
+AUTHORIZATIONS = {DEV_CAMPAIGN: DEV_AUTHORIZATION, DEV2_CAMPAIGN: DEV2_AUTHORIZATION, DEV3_CAMPAIGN: DEV3_AUTHORIZATION, DEV4_CAMPAIGN: DEV4_AUTHORIZATION, DEV5_CAMPAIGN: DEV5_AUTHORIZATION, DIAG_CAMPAIGN: DIAG_AUTHORIZATION, HOLDOUT_CAMPAIGN: HOLDOUT_AUTHORIZATION}
 AUTHORIZATION_IDS = {
     DEV_CAMPAIGN: "p01-live-campaign-059-v1", DEV2_CAMPAIGN: "p01-core-dev-candidate-077-v1",
     DEV4_CAMPAIGN: "p01-core-dev-candidate-079-v1",
     DEV5_CAMPAIGN: "p01-core-dev-candidate-080-v1",
+    DIAG_CAMPAIGN: "p01-core-diagnostic-081-v1",
     DEV3_CAMPAIGN: "p01-core-dev-candidate-078-v1", HOLDOUT_CAMPAIGN: "p01-core-holdout-quality-076-v1",
 }
 DEV_PILOT_IDS = ("p01-live-001", "p01-live-011", "p01-live-037", "p01-live-045")
@@ -366,6 +371,20 @@ def read_jsonl(path: Path) -> list[dict[str, Any]]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
+def answer_record(case: dict[str, Any], outcome: Outcome) -> dict[str, Any]:
+    """The model text of one synthetic development case, for the owner's review of the grader."""
+    if case["split"] != "development":
+        raise ExecutionBlocked("answer_text_development_only")
+    record: dict[str, Any] = {"case_id": case["case_id"], "failure": outcome.failure, "category": None, "action": None,
+                              "response": "", "reason": "", "graded_text": "", "steps": []}
+    if outcome.result is None:
+        return record
+    decision = outcome.result.decision
+    return {**record, "category": decision.category, "action": decision.action, "response": decision.response or "",
+            "reason": decision.reason or "", "graded_text": final_text(outcome.result),
+            "steps": [{"agent": step.agent, "detail": step.detail} for step in outcome.result.trace]}
+
+
 def execute_campaign(
     *,
     cases: list[dict[str, Any]],
@@ -422,6 +441,8 @@ def execute_campaign(
                             actual_cost_usd=cost, outcome="graded", error_class=observation["failure"])
             latencies = [r["latency_ms"] for r in receipts]
             known = all(v is not None for v in latencies) and bool(latencies)
+            if CAMPAIGN == DIAG_CAMPAIGN:
+                append_jsonl(out_dir / "answers.jsonl", answer_record(case, outcome))
             append_jsonl(out_dir / "trials.jsonl", {
                 "campaign": CAMPAIGN, "case_id": case["case_id"], "family": case["family"], "language": case["language"],
                 "trial": 1, "pilot": case["case_id"] in PILOT_IDS, "provenance": runner.provenance,
@@ -589,7 +610,7 @@ def build_report(cases: list[dict[str, Any]], out_dir: Path, *, provenance: str)
         **({"quality_gate": quality_gate(dev, trials, planned=len(dev))} if CAMPAIGN == HOLDOUT_CAMPAIGN else {}),
         "human_review": "PENDING",
         "independent_review": "WAIVED_BY_OWNER",
-        "raw_provider_content_persisted": False,
+        "raw_provider_content_persisted": CAMPAIGN == DIAG_CAMPAIGN,
     }
 
 

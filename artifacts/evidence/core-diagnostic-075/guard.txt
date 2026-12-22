@@ -1,0 +1,19 @@
+collected=119, run in 6 parallel parts
+part 1
+19 passed in 31.04s
+exit_code=0
+part 2
+20 passed in 20.82s
+exit_code=0
+part 3
+20 passed, 3 subtests passed in 71.49s (0:01:11)
+exit_code=0
+part 4
+20 passed in 59.21s
+exit_code=0
+part 5
+20 passed, 10 subtests passed in 84.32s (0:01:24)
+exit_code=0
+part 6
+20 passed in 90.90s (0:01:30)
+exit_code=0

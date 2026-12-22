@@ -539,6 +539,8 @@ class SubprocessGuard:
                 shared.append(root / ".planning/llm-live-readiness/phases/079-p01-core-dev-candidate-v4/AUTHORIZATION.json")
             if self.binding.campaign_id == "p01-dev-v5":
                 shared.append(root / ".planning/llm-live-readiness/phases/080-p01-core-dev-candidate-v5/AUTHORIZATION.json")
+            if self.binding.campaign_id == "p01-diag-v1":
+                shared.append(root / ".planning/llm-live-readiness/phases/081-p01-core-diagnostic/AUTHORIZATION.json")
             if self.binding.campaign_id == "p01-framework-smoke-v3":
                 own.append(self.project / "scripts/framework_smoke.py")
                 shared.append(root / ".planning/llm-live-readiness/phases/069-p01-framework-smoke-completion/AUTHORIZATION.json")

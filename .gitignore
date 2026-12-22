@@ -9,3 +9,6 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .venv*/
+# Model text of the diagnostic run stays on the owner's machine.
+artifacts/evals/live/*/answers.jsonl
+artifacts/evals/live/*/review.md
