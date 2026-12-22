@@ -104,3 +104,7 @@ Offline only. 172 tests, guard 113, fixture 18/18, check_fast exit 0. Live resul
 ## 2026-12-22 - `p01-dev-v3` INCOMPLETE
 
 Stopped after 8 of 18 by the rolling daily token limit (5 passed, 3 missing facts). Campaign closed. Check the 24-hour token window, not only the request count, before any live run. See phase 072 VERIFY.
+
+## 2026-12-22 - Phase 073: `p01-dev-v4` prepared
+
+Same v3 prompt and 18 cases; new token-window check. 173 tests, guard 117, check_fast exit 0. Live result PENDING the owner's go and a free token window.

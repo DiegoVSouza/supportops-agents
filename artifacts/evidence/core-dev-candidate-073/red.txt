@@ -1,0 +1,17 @@
+.....E...
+======================================================================
+ERROR: test_v4_repeats_the_v3_scope_under_its_own_authorization (tests.test_dev_candidate_campaign.CompletionCampaignTests.test_v4_repeats_the_v3_scope_under_its_own_authorization)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\estudo\Golpe\lab\projects\p01\tests\test_dev_candidate_campaign.py", line 123, in test_v4_repeats_the_v3_scope_under_its_own_authorization
+    ex.use_campaign("p01-dev-v4")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\estudo\Golpe\lab\projects\p01\scripts\campaign_execution.py", line 84, in use_campaign
+    raise ExecutionBlocked("unknown_campaign")
+scripts.campaign_execution.ExecutionBlocked: unknown_campaign
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.594s
+
+FAILED (errors=1)
+exit_code=1

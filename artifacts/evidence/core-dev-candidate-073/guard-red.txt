@@ -1,0 +1,27 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+________ AccountTests.test_p01_core_dev_v4_needs_its_own_authorization ________
+
+self = <test_live_free_account.AccountTests testMethod=test_p01_core_dev_v4_needs_its_own_authorization>
+
+    def test_p01_core_dev_v4_needs_its_own_authorization(self):
+        account = self.p01_account()
+        blocked = "reviewed_revalidation_scope_required"
+        good = {**self.P01_DEV2_GOOD, "authorization_id": "p01-core-dev-candidate-079-v1", "campaign": "p01-dev-v4"}
+        with self.assertRaisesRegex(AccountBlocked, blocked):
+            self.reserve(account, "p01", campaign="p01-dev-v4")
+        for tweak in ({"max_attempts": 73}, {"split": "holdout"}, {"single_use": False}, {"campaign": "p01-dev-v3"}):
+            self.commit_authorization(self.P01_DEV4_AUTH, {**good, **tweak})
+            with self.assertRaisesRegex(AccountBlocked, blocked):
+                self.reserve(account, "p01", campaign="p01-dev-v4")
+        self.commit_authorization(self.P01_DEV4_AUTH, good)
+>       self.assertEqual(account._p01_campaigns(), {"p01-dev-v4": 72})
+E       AssertionError: {} != {'p01-dev-v4': 72}
+E       - {}
+E       + {'p01-dev-v4': 72}
+
+scripts\harness\test_live_free_account.py:1008: AssertionError
+=========================== short test summary info ===========================
+FAILED scripts/harness/test_live_free_account.py::AccountTests::test_p01_core_dev_v4_needs_its_own_authorization
+1 failed, 91 deselected in 1.61s
+exit_code=1

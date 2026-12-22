@@ -118,6 +118,19 @@ class CategoryCandidateTests(unittest.TestCase):
         self.assertEqual(ex.AUTHORIZATION_IDS["p01-dev-v3"], "p01-core-dev-candidate-078-v1")
         self.assertIn(ex.AUTHORIZATION, ex.guard_file_set(ROOT, ROOT.parents[1]))
 
+class CompletionCampaignTests(unittest.TestCase):
+    def test_v4_repeats_the_v3_scope_under_its_own_authorization(self) -> None:
+        ex.use_campaign("p01-dev-v4")
+        self.addCleanup(ex.use_campaign, ex.DEV_CAMPAIGN)
+        order = [c["case_id"] for c in ex.ordered_cases(CASES)]
+        owner = json.loads((ROOT / "evals/live-execution.json").read_text(encoding="utf-8"))
+        self.assertIn("p01-dev-v4", owner["approved_campaigns"])
+        self.assertEqual(owner["allocations"]["p01-dev-v4"], owner["allocations"]["p01-dev-v3"])
+        self.assertEqual(owner["allocations"]["p01-dev-v4"]["case_ids"], order)
+        self.assertEqual(ex.AUTHORIZATION, ".planning/llm-live-readiness/phases/079-p01-core-dev-candidate-v4/AUTHORIZATION.json")
+        self.assertEqual(ex.AUTHORIZATION_IDS["p01-dev-v4"], "p01-core-dev-candidate-079-v1")
+        self.assertIn(ex.AUTHORIZATION, ex.guard_file_set(ROOT, ROOT.parents[1]))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,17 @@
+
+=================================== ERRORS ====================================
+____________ ERROR collecting scripts/harness/test_token_window.py ____________
+ImportError while importing test module 'C:\estudo\Golpe\lab\scripts\harness\test_token_window.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\dvsdi\AppData\Local\Programs\Python\Python313\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts\harness\test_token_window.py:8: in <module>
+    from token_window import check
+E   ModuleNotFoundError: No module named 'token_window'
+=========================== short test summary info ===========================
+ERROR scripts/harness/test_token_window.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.46s
+exit_code=2
