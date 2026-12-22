@@ -98,6 +98,26 @@ class DevelopmentCampaignTests(unittest.TestCase):
         self.assertEqual((report["campaign"], report["split"], report["live_model"]["passed"]), ("p01-dev-v2", "development", 18))
         self.assertNotIn("quality_gate", report)
 
+class CategoryCandidateTests(unittest.TestCase):
+    def setUp(self) -> None:
+        ex.use_campaign("p01-dev-v3")
+        self.addCleanup(ex.use_campaign, ex.DEV_CAMPAIGN)
+
+    def test_the_classifier_defines_every_category(self) -> None:
+        prompt = system_prompt("classifier")
+        for category in ("billing", "account_access", "technical", "shipping", "other"):
+            self.assertIn(category + ":", prompt)
+
+    def test_v3_is_allocated_and_authorized_on_its_own(self) -> None:
+        order = [c["case_id"] for c in ex.ordered_cases(CASES)]
+        owner = json.loads((ROOT / "evals/live-execution.json").read_text(encoding="utf-8"))
+        self.assertIn("p01-dev-v3", owner["approved_campaigns"])
+        allocation = owner["allocations"]["p01-dev-v3"]
+        self.assertEqual((allocation["stage"], allocation["case_ids"], allocation["max_trials"]), ("development", order, 18))
+        self.assertEqual(ex.AUTHORIZATION, ".planning/llm-live-readiness/phases/078-p01-core-dev-candidate-v3/AUTHORIZATION.json")
+        self.assertEqual(ex.AUTHORIZATION_IDS["p01-dev-v3"], "p01-core-dev-candidate-078-v1")
+        self.assertIn(ex.AUTHORIZATION, ex.guard_file_set(ROOT, ROOT.parents[1]))
+
 
 if __name__ == "__main__":
     unittest.main()

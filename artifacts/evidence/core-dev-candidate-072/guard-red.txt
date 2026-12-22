@@ -1,0 +1,55 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ AccountTests.test_p01_core_dev_v3_needs_its_own_authorization_and_stops_at_72 _
+
+self = <test_live_free_account.AccountTests testMethod=test_p01_core_dev_v3_needs_its_own_authorization_and_stops_at_72>
+
+    def test_p01_core_dev_v3_needs_its_own_authorization_and_stops_at_72(self):
+        account = self.p01_account()
+        blocked = "reviewed_revalidation_scope_required"
+        good = {**self.P01_DEV2_GOOD, "authorization_id": "p01-core-dev-candidate-078-v1", "campaign": "p01-dev-v3"}
+        self.commit_authorization(self.P01_DEV2_AUTH, self.P01_DEV2_GOOD)
+        with self.assertRaisesRegex(AccountBlocked, blocked):
+            self.reserve(account, "p01", campaign="p01-dev-v3")
+        for tweak in ({"max_attempts": 73}, {"split": "holdout"}, {"holdout_funded": True}, {"single_use": False},
+                      {"campaign": "p01-dev-v2"}, {"authority": "assistant"}):
+            self.commit_authorization(self.P01_DEV3_AUTH, {**good, **tweak})
+            with self.assertRaisesRegex(AccountBlocked, blocked):
+                self.reserve(account, "p01", campaign="p01-dev-v3")
+        self.commit_authorization(self.P01_DEV3_AUTH, good)
+        for index in range(72):
+>           attempt = self.reserve(account, "p01", case=f"case-{index // 4}", campaign="p01-dev-v3", call=index % 4 + 1)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+scripts\harness\test_live_free_account.py:988: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+scripts\harness\test_live_free_account.py:1174: in reserve
+    return account.reserve(project, campaign, case, 1, call, 100, 50)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts\harness\live_free_account.py:1410: in reserve
+    rows = self._approve(
+scripts\harness\live_free_account.py:680: in _approve
+    self._reviewed_revalidation(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <live_free_account.SharedAccount object at 0x00000287FAB64590>, rows = []
+project = 'p01', campaign = 'p01-dev-v3', case_id = 'case-0', trial = 1
+call_index = 1, reservation = True
+
+    def _reviewed_revalidation(
+        self, rows, project, campaign, case_id, trial, call_index, reservation
+    ):
+        """Permit only the approved new workflow against exact retained history."""
+        scopes = {
+            "p01": ("local-reviewed-operation-027-v1", "fixture-reviewed-operation-027", 1),
+            "p04": ("local-reviewed-operation-040-v1", "fixture-reviewed-operation-040", 1),
+        }
+        if (campaign, case_id, trial) != scopes.get(project):
+>           raise AccountBlocked("reviewed_revalidation_scope_required")
+E           live_free_account.AccountBlocked: reviewed_revalidation_scope_required
+
+scripts\harness\live_free_account.py:1155: AccountBlocked
+=========================== short test summary info ===========================
+FAILED scripts/harness/test_live_free_account.py::AccountTests::test_p01_core_dev_v3_needs_its_own_authorization_and_stops_at_72
+1 failed, 90 deselected in 1.79s
+exit_code=1

@@ -49,3 +49,7 @@ Phase 070 prepares the single-use Core run on the 42 holdout cases under the 202
 ## 2026-12-22 - Core candidate v2 and development campaign `p01-dev-v2`
 
 Owner direction: "bora uma de desenvolvimento". It is not a go for a live campaign. `live-core.md` now has a shared head and one section per worker (`build_payload` sends only the matching one), because the classifier request had 145 bytes of room under the 2048 input bound. It states when the responder approves, what an escalation reason says and that missing records do not escalate. v1 stays in git history (P01 `9d7a557`). The 18 development cases are reused and declared development only. The writer of v2 had read the holdout term groups in `campaign_observe.py` (not the holdout case texts); any v2 holdout result carries that limit. The holdout package of lab phase 076 still names `9d7a557` and must be updated before a holdout run.
+
+## 2026-12-22 - Core candidate v3 and `p01-dev-v3`
+
+Owner reply "1" (another development round); not a live go. The prompt now defines the five categories and asks answers to name the record or step, state a conflict and not repeat endlessly. Same 18 development cases, so overfitting is possible; no quality claim. Root admission in lab phase 078 (template only).

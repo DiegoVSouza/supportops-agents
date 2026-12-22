@@ -1,0 +1,63 @@
+.......................<frozen importlib._bootstrap>:1342: ImportWarning: Cannot set an attribute on 'crewai.rag' for child module 'embeddings'
+......Function failed. Error: provider_timeout_uncertain
+Something went wrong in function invocation. During function invocation: 'supportops-invoke_worker'. Error description: 'provider_timeout_uncertain'
+..............................................................................................................F....F...F.....F.....F...........
+======================================================================
+FAIL: test_exact_reservation_succeeds_and_preserves_all_prior_workflows (test_revalidation_operation.RevalidationOperationTests.test_exact_reservation_succeeds_and_preserves_all_prior_workflows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\estudo\Golpe\lab\projects\p01\tests\test_revalidation_operation.py", line 93, in test_exact_reservation_succeeds_and_preserves_all_prior_workflows
+    self.assertEqual(result["status"], "ok")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'INCOMPLETE' != 'ok'
+- INCOMPLETE
++ ok
+
+
+======================================================================
+FAIL: test_worker_contract_failure_is_terminal_and_keeps_unknown_reserve (test_revalidation_operation.RevalidationOperationTests.test_worker_contract_failure_is_terminal_and_keeps_unknown_reserve)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\estudo\Golpe\lab\projects\p01\tests\test_revalidation_operation.py", line 154, in test_worker_contract_failure_is_terminal_and_keeps_unknown_reserve
+    self.assertEqual(result["calls"], 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_exact_reservation_succeeds_and_preserves_all_prior_workflows (test_reviewed_operation_027.RevalidationOperationTests.test_exact_reservation_succeeds_and_preserves_all_prior_workflows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\estudo\Golpe\lab\projects\p01\tests\test_reviewed_operation_027.py", line 93, in test_exact_reservation_succeeds_and_preserves_all_prior_workflows
+    self.assertEqual(result["status"], "ok")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'INCOMPLETE' != 'ok'
+- INCOMPLETE
++ ok
+
+
+======================================================================
+FAIL: test_worker_contract_failure_is_terminal_and_keeps_unknown_reserve (test_reviewed_operation_027.RevalidationOperationTests.test_worker_contract_failure_is_terminal_and_keeps_unknown_reserve)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\estudo\Golpe\lab\projects\p01\tests\test_reviewed_operation_027.py", line 164, in test_worker_contract_failure_is_terminal_and_keeps_unknown_reserve
+    self.assertEqual(result["calls"], 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_one_separate_workflow_retains_original_and_total_ceiling (test_second_diagnostic_operation.DiagnosticTests.test_one_separate_workflow_retains_original_and_total_ceiling)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\estudo\Golpe\lab\projects\p01\tests\test_second_diagnostic_operation.py", line 59, in test_one_separate_workflow_retains_original_and_total_ceiling
+    self.assertEqual(result["status"],"ok")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'INCOMPLETE' != 'ok'
+- INCOMPLETE
++ ok
+
+
+----------------------------------------------------------------------
+Ran 172 tests in 26.802s
+
+FAILED (failures=5)
+exit_code=1

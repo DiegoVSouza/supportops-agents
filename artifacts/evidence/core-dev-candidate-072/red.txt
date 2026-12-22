@@ -1,0 +1,28 @@
+...EE...
+======================================================================
+ERROR: test_the_classifier_defines_every_category (tests.test_dev_candidate_campaign.CategoryCandidateTests.test_the_classifier_defines_every_category)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\estudo\Golpe\lab\projects\p01\tests\test_dev_candidate_campaign.py", line 103, in setUp
+    ex.use_campaign("p01-dev-v3")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\estudo\Golpe\lab\projects\p01\scripts\campaign_execution.py", line 82, in use_campaign
+    raise ExecutionBlocked("unknown_campaign")
+scripts.campaign_execution.ExecutionBlocked: unknown_campaign
+
+======================================================================
+ERROR: test_v3_is_allocated_and_authorized_on_its_own (tests.test_dev_candidate_campaign.CategoryCandidateTests.test_v3_is_allocated_and_authorized_on_its_own)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\estudo\Golpe\lab\projects\p01\tests\test_dev_candidate_campaign.py", line 103, in setUp
+    ex.use_campaign("p01-dev-v3")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\estudo\Golpe\lab\projects\p01\scripts\campaign_execution.py", line 82, in use_campaign
+    raise ExecutionBlocked("unknown_campaign")
+scripts.campaign_execution.ExecutionBlocked: unknown_campaign
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.390s
+
+FAILED (errors=2)
+exit_code=1

@@ -96,3 +96,7 @@ Offline only, no provider call. Per-worker prompt, `p01-dev-v2` allocation and r
 ## 2026-12-22 - `p01-dev-v2` live development run
 
 COMPLETE, 7 of 18 passed (66 calls, estimated USD 0.0026016). Action, escalation and stop checks all passed; failures are missing term groups (8) and wrong category (6). Development only, no quality claim. The 42 holdout cases were not sent. See phase 071 VERIFY.
+
+## 2026-12-22 - Phase 072: Core candidate v3 prepared
+
+Offline only. 172 tests, guard 113, fixture 18/18, check_fast exit 0. Live result PENDING the owner's go.
