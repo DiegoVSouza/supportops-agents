@@ -92,3 +92,7 @@ One real Core workflow passed all domain assertions with four serial calls (1470
 ## 2026-12-22 - Phase 071: Core candidate v2 prepared
 
 Offline only, no provider call. Per-worker prompt, `p01-dev-v2` allocation and root admission (lab phase 077, inert template). 170 tests, guard 112, fixture run 18/18, check_fast exit 0. Live result PENDING the owner's literal go. Evidence: `artifacts/evidence/core-dev-candidate-071/`.
+
+## 2026-12-22 - `p01-dev-v2` live development run
+
+COMPLETE, 7 of 18 passed (66 calls, estimated USD 0.0026016). Action, escalation and stop checks all passed; failures are missing term groups (8) and wrong category (6). Development only, no quality claim. The 42 holdout cases were not sent. See phase 071 VERIFY.
