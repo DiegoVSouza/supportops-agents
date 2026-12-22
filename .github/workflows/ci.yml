@@ -5,9 +5,18 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/p01
     steps:
+      # The guard tests check paths relative to the lab, so rebuild that layout.
       - uses: actions/checkout@v4
         with:
+          repository: DiegoVSouza/ai-engineer-lab
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: projects/p01
           persist-credentials: false
       - uses: astral-sh/setup-uv@v6
         with: { version: '0.12.7' }
