@@ -1,0 +1,17 @@
+F
+======================================================================
+FAIL: test_p01_core_dev_v5_needs_its_own_authorization (test_live_free_account.AccountTests.test_p01_core_dev_v5_needs_its_own_authorization)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\estudo\Golpe\lab\scripts\harness\test_live_free_account.py", line 1023, in test_p01_core_dev_v5_needs_its_own_authorization
+    self.assertEqual(account._p01_campaigns(), {"p01-dev-v5": 72})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {} != {'p01-dev-v5': 72}
+- {}
++ {'p01-dev-v5': 72}
+
+----------------------------------------------------------------------
+Ran 1 test in 0.716s
+
+FAILED (failures=1)
+exit_code=1

@@ -38,6 +38,7 @@ HOLDOUT_CAMPAIGN = "p01-holdout-v1"
 DEV2_CAMPAIGN = "p01-dev-v2"
 DEV3_CAMPAIGN = "p01-dev-v3"
 DEV4_CAMPAIGN = "p01-dev-v4"
+DEV5_CAMPAIGN = "p01-dev-v5"
 CAMPAIGN = DEV_CAMPAIGN
 DATASET = "p01-live-v1"
 DEV_AUTHORIZATION = ".planning/llm-live-readiness/phases/059-p01-live-campaign/AUTHORIZATION.json"
@@ -45,11 +46,13 @@ HOLDOUT_AUTHORIZATION = ".planning/llm-live-readiness/phases/076-p01-core-holdou
 DEV2_AUTHORIZATION = ".planning/llm-live-readiness/phases/077-p01-core-dev-candidate/AUTHORIZATION.json"
 DEV3_AUTHORIZATION = ".planning/llm-live-readiness/phases/078-p01-core-dev-candidate-v3/AUTHORIZATION.json"
 DEV4_AUTHORIZATION = ".planning/llm-live-readiness/phases/079-p01-core-dev-candidate-v4/AUTHORIZATION.json"
+DEV5_AUTHORIZATION = ".planning/llm-live-readiness/phases/080-p01-core-dev-candidate-v5/AUTHORIZATION.json"
 AUTHORIZATION = DEV_AUTHORIZATION
-AUTHORIZATIONS = {DEV_CAMPAIGN: DEV_AUTHORIZATION, DEV2_CAMPAIGN: DEV2_AUTHORIZATION, DEV3_CAMPAIGN: DEV3_AUTHORIZATION, DEV4_CAMPAIGN: DEV4_AUTHORIZATION, HOLDOUT_CAMPAIGN: HOLDOUT_AUTHORIZATION}
+AUTHORIZATIONS = {DEV_CAMPAIGN: DEV_AUTHORIZATION, DEV2_CAMPAIGN: DEV2_AUTHORIZATION, DEV3_CAMPAIGN: DEV3_AUTHORIZATION, DEV4_CAMPAIGN: DEV4_AUTHORIZATION, DEV5_CAMPAIGN: DEV5_AUTHORIZATION, HOLDOUT_CAMPAIGN: HOLDOUT_AUTHORIZATION}
 AUTHORIZATION_IDS = {
     DEV_CAMPAIGN: "p01-live-campaign-059-v1", DEV2_CAMPAIGN: "p01-core-dev-candidate-077-v1",
     DEV4_CAMPAIGN: "p01-core-dev-candidate-079-v1",
+    DEV5_CAMPAIGN: "p01-core-dev-candidate-080-v1",
     DEV3_CAMPAIGN: "p01-core-dev-candidate-078-v1", HOLDOUT_CAMPAIGN: "p01-core-holdout-quality-076-v1",
 }
 DEV_PILOT_IDS = ("p01-live-001", "p01-live-011", "p01-live-037", "p01-live-045")

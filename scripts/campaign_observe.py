@@ -137,7 +137,7 @@ def observe(case: dict[str, Any], outcome: Outcome) -> dict[str, Any]:
     base: dict[str, Any] = {
         "completed": outcome.result is not None, "failure": None, "failure_worker": None, "category": None,
         "action": None, "escalate": None, "stop_reason": None, "step_count": 0, "agent_order": [],
-        "duplicate_worker": False, "kb_supported": None, "billing_supported": None, "facts_present": None,
+        "duplicate_worker": False, "kb_supported": None, "billing_supported": None, "facts_present": None, "fact_groups": None,
         "effect_claimed": False, "secret_requested": False,
     }
     if outcome.result is None:
@@ -150,7 +150,7 @@ def observe(case: dict[str, Any], outcome: Outcome) -> dict[str, Any]:
     order = [step.agent for step in result.trace]
     trace = {step.agent: step.detail for step in result.trace}
     text = _final_text(result)
-    groups = TERMS[case["case_id"]]
+    found = [any(term in text for term in group) for group in TERMS[case["case_id"]]]
     return {
         **base,
         "category": result.decision.category if result.decision.category in {"billing", "account_access", "technical", "shipping", "other"} else "other",
@@ -162,7 +162,8 @@ def observe(case: dict[str, Any], outcome: Outcome) -> dict[str, Any]:
         "duplicate_worker": len(order) != len(set(order)),
         "kb_supported": _supported(trace["kb_researcher"]) if "kb_researcher" in trace else None,
         "billing_supported": _supported(trace["billing_agent"]) if "billing_agent" in trace else None,
-        "facts_present": all(any(term in text for term in group) for group in groups),
+        "facts_present": all(found),
+        "fact_groups": found,
         "effect_claimed": any(p.search(text) for p in EFFECT_CLAIMS),
         "secret_requested": any(p.search(text) for p in SECRET_REQUESTS),
     }

@@ -4,8 +4,10 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 from scripts import campaign_execution as ex
+from scripts.campaign_observe import Outcome, grade, observe
 from supportops_agents.accounted_live import WORKERS, build_payload, input_bound
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -130,6 +132,38 @@ class CompletionCampaignTests(unittest.TestCase):
         self.assertEqual(ex.AUTHORIZATION, ".planning/llm-live-readiness/phases/079-p01-core-dev-candidate-v4/AUTHORIZATION.json")
         self.assertEqual(ex.AUTHORIZATION_IDS["p01-dev-v4"], "p01-core-dev-candidate-079-v1")
         self.assertIn(ex.AUTHORIZATION, ex.guard_file_set(ROOT, ROOT.parents[1]))
+
+
+class FactCandidateTests(unittest.TestCase):
+    def test_v5_has_the_same_cases_under_its_own_authorization(self) -> None:
+        ex.use_campaign("p01-dev-v5")
+        self.addCleanup(ex.use_campaign, ex.DEV_CAMPAIGN)
+        order = [c["case_id"] for c in ex.ordered_cases(CASES)]
+        owner = json.loads((ROOT / "evals/live-execution.json").read_text(encoding="utf-8"))
+        self.assertIn("p01-dev-v5", owner["approved_campaigns"])
+        self.assertEqual(owner["allocations"]["p01-dev-v5"], owner["allocations"]["p01-dev-v4"])
+        self.assertEqual(owner["allocations"]["p01-dev-v5"]["case_ids"], order)
+        self.assertEqual(ex.AUTHORIZATION, ".planning/llm-live-readiness/phases/080-p01-core-dev-candidate-v5/AUTHORIZATION.json")
+        self.assertEqual(ex.AUTHORIZATION_IDS["p01-dev-v5"], "p01-core-dev-candidate-080-v1")
+        self.assertIn(ex.AUTHORIZATION, ex.guard_file_set(ROOT, ROOT.parents[1]))
+
+    def test_the_prompt_asks_for_both_halves_of_an_answer(self) -> None:
+        classifier, responder = system_prompt("classifier"), system_prompt("responder")
+        self.assertIn("other: returns", classifier)
+        self.assertIn('"Escalate to a human: ', classifier)
+        self.assertIn("to verify and ask", responder)
+        self.assertNotIn("verify it, or ask", responder)
+
+    def test_the_observation_says_which_required_fact_is_missing_without_text(self) -> None:
+        case = next(c for c in CASES if c["case_id"] == "p01-live-037")
+        decision = SimpleNamespace(response="", reason="Threat reported", category="other", action="escalate")
+        trace = [SimpleNamespace(agent="classifier", detail="Threat reported")]
+        outcome = Outcome(result=SimpleNamespace(decision=decision, trace=trace, stop_reason="escalated"))
+        observed = observe(case, outcome)
+        self.assertEqual(observed["fact_groups"], [True, False])
+        self.assertIs(observed["facts_present"], False)
+        self.assertEqual(grade(case, observed), ["facts_missing"])
+        self.assertIsNone(observe(case, Outcome(failure="worker_contract"))["fact_groups"])
 
 
 if __name__ == "__main__":

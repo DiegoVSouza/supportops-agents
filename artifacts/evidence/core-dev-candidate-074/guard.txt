@@ -1,0 +1,22 @@
+collected=96, run in 6 parallel parts
+part 1
+16 passed in 11.90s
+exit_code=0
+part 2
+16 passed in 41.99s
+exit_code=0
+part 3
+16 passed, 3 subtests passed in 47.64s
+exit_code=0
+part 4
+16 passed in 52.83s
+exit_code=0
+part 5
+16 passed in 49.38s
+exit_code=0
+part 6
+16 passed in 45.94s
+exit_code=0
+test_live_provider_transport.py
+22 passed, 10 subtests passed in 1.04s
+exit_code=0
