@@ -1,0 +1,3 @@
+command=.venv/Scripts/python.exe scripts/run_live_campaign.py --stage development --campaign p01-dev-v3 --execute-free --max-trials 18
+{"reason": "free_token_day_checkpoint", "status": "INCOMPLETE"}
+exit_code=2

@@ -1,0 +1,8 @@
+{
+  "campaign": "p01-dev-v3",
+  "case_id": "p01-live-019",
+  "reason": "free_token_day_checkpoint",
+  "provider_calls": 0,
+  "replay_allowed": false,
+  "stopped_at": "2026-12-22T15:05:23.551643+00:00"
+}
