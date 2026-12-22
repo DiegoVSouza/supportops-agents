@@ -1,0 +1,9 @@
+.......................<frozen importlib._bootstrap>:1342: ImportWarning: Cannot set an attribute on 'crewai.rag' for child module 'embeddings'
+......Function failed. Error: provider_timeout_uncertain
+Something went wrong in function invocation. During function invocation: 'supportops-invoke_worker'. Error description: 'provider_timeout_uncertain'
+.............................................................................................................................................
+----------------------------------------------------------------------
+Ran 170 tests in 27.602s
+
+OK
+exit_code=0

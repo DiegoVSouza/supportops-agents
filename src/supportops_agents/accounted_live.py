@@ -178,6 +178,17 @@ def structural_diagnostic(agent: str, output: Any) -> dict[str, Any]:
                                 if agent == "classifier" and type(output.get("category")) is str else None}
 
 
+def worker_prompt(text: str, agent: str) -> str:
+    """Shared head plus the worker's own `[name]` section; a prompt without sections is used whole."""
+    head, *parts = re.split(r"^\[([a-z_]+)\]$", text, flags=re.MULTILINE)
+    if not parts:
+        return head.strip()
+    sections = dict(zip(parts[::2], parts[1::2]))
+    if agent not in sections:
+        raise BoundaryError("configuration")
+    return head.strip() + "\n" + sections[agent].strip()
+
+
 def build_payload(
     agent: str, state: Mapping[str, Any], *, project: Path = PROJECT
 ) -> dict[str, Any]:
@@ -199,7 +210,7 @@ def build_payload(
     ):
         raise BoundaryError("worker_contract")
     try:
-        prompt = (project / "agent/prompts/live-core.md").read_text(encoding="utf-8").strip()
+        prompt = worker_prompt((project / "agent/prompts/live-core.md").read_text(encoding="utf-8"), agent)
     except (OSError, UnicodeError):
         raise BoundaryError("configuration") from None
     content = json.dumps(
@@ -520,6 +531,8 @@ class SubprocessGuard:
             ]
             if self.binding.campaign_id == "p01-holdout-v1":
                 shared.append(root / ".planning/llm-live-readiness/phases/076-p01-core-holdout-quality/AUTHORIZATION.json")
+            if self.binding.campaign_id == "p01-dev-v2":
+                shared.append(root / ".planning/llm-live-readiness/phases/077-p01-core-dev-candidate/AUTHORIZATION.json")
             if self.binding.campaign_id == "p01-framework-smoke-v3":
                 own.append(self.project / "scripts/framework_smoke.py")
                 shared.append(root / ".planning/llm-live-readiness/phases/069-p01-framework-smoke-completion/AUTHORIZATION.json")

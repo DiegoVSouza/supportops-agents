@@ -1,4 +1,4 @@
-"""Sealed, resumable executor for the P01 `p01-dev-v1` Core development campaign.
+"""Sealed, resumable executor for the P01 Core campaigns (development and holdout).
 
 Live attempts go through the existing accounted boundary (`AccountedCoreClient` + `SubprocessGuard`, root transport
 v1); nothing here reads a credential. Trial records are content-free: no ticket text, no prompt, no model text.
@@ -35,12 +35,18 @@ from supportops_agents.core import CoreTriageRunner, InvalidAgentResponse
 
 DEV_CAMPAIGN = "p01-dev-v1"
 HOLDOUT_CAMPAIGN = "p01-holdout-v1"
+DEV2_CAMPAIGN = "p01-dev-v2"
 CAMPAIGN = DEV_CAMPAIGN
 DATASET = "p01-live-v1"
 DEV_AUTHORIZATION = ".planning/llm-live-readiness/phases/059-p01-live-campaign/AUTHORIZATION.json"
 HOLDOUT_AUTHORIZATION = ".planning/llm-live-readiness/phases/076-p01-core-holdout-quality/AUTHORIZATION.json"
+DEV2_AUTHORIZATION = ".planning/llm-live-readiness/phases/077-p01-core-dev-candidate/AUTHORIZATION.json"
 AUTHORIZATION = DEV_AUTHORIZATION
-AUTHORIZATION_IDS = {DEV_CAMPAIGN: "p01-live-campaign-059-v1", HOLDOUT_CAMPAIGN: "p01-core-holdout-quality-076-v1"}
+AUTHORIZATIONS = {DEV_CAMPAIGN: DEV_AUTHORIZATION, DEV2_CAMPAIGN: DEV2_AUTHORIZATION, HOLDOUT_CAMPAIGN: HOLDOUT_AUTHORIZATION}
+AUTHORIZATION_IDS = {
+    DEV_CAMPAIGN: "p01-live-campaign-059-v1", DEV2_CAMPAIGN: "p01-core-dev-candidate-077-v1",
+    HOLDOUT_CAMPAIGN: "p01-core-holdout-quality-076-v1",
+}
 DEV_PILOT_IDS = ("p01-live-001", "p01-live-011", "p01-live-037", "p01-live-045")
 PILOT_IDS = DEV_PILOT_IDS
 # Quality gate the owner approved on 2026-12-18 for one single-use run on unseen cases.
@@ -75,7 +81,7 @@ def use_campaign(name: str) -> None:
     if name not in AUTHORIZATION_IDS:
         raise ExecutionBlocked("unknown_campaign")
     CAMPAIGN = name
-    AUTHORIZATION = HOLDOUT_AUTHORIZATION if name == HOLDOUT_CAMPAIGN else DEV_AUTHORIZATION
+    AUTHORIZATION = AUTHORIZATIONS[name]
     PILOT_IDS = () if name == HOLDOUT_CAMPAIGN else DEV_PILOT_IDS
 
 
@@ -138,8 +144,8 @@ def guard_file_set(project: Path, lab: Path) -> dict[str, Path]:
     """Exactly the file set `SubprocessGuard` requires in the manifest, keyed by path relative to the lab."""
     own = sorted((project / "src/supportops_agents").rglob("*.py")) + [project / name for name in GUARD_OWN]
     shared = [lab / name for name in GUARD_SHARED]
-    if CAMPAIGN == HOLDOUT_CAMPAIGN:
-        shared.append(lab / HOLDOUT_AUTHORIZATION)
+    if CAMPAIGN != DEV_CAMPAIGN:
+        shared.append(lab / AUTHORIZATION)
     return {path.relative_to(lab).as_posix(): path for path in own + shared}
 
 

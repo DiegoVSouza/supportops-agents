@@ -1,0 +1,61 @@
+FE.EEE
+======================================================================
+ERROR: test_every_case_fits_the_input_bound_with_accumulated_state (tests.test_dev_candidate_campaign.CandidatePromptTests.test_every_case_fits_the_input_bound_with_accumulated_state)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\estudo\Golpe\lab\projects\p01\tests\test_dev_candidate_campaign.py", line 49, in test_every_case_fits_the_input_bound_with_accumulated_state
+    payload = build_payload(agent, state(case, classification="x" * 130, context="y" * 60))
+  File "C:\estudo\Golpe\lab\projects\p01\src\supportops_agents\accounted_live.py", line 220, in build_payload
+    input_bound(payload)
+    ~~~~~~~~~~~^^^^^^^^^
+  File "C:\estudo\Golpe\lab\projects\p01\src\supportops_agents\accounted_live.py", line 282, in input_bound
+    raise BoundaryError("request_schema")
+supportops_agents.accounted_live.BoundaryError: request_schema
+
+======================================================================
+ERROR: test_it_has_its_own_authorization_in_the_frozen_file_set (tests.test_dev_candidate_campaign.DevelopmentCampaignTests.test_it_has_its_own_authorization_in_the_frozen_file_set)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\estudo\Golpe\lab\projects\p01\tests\test_dev_candidate_campaign.py", line 62, in setUp
+    ex.use_campaign("p01-dev-v2")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\estudo\Golpe\lab\projects\p01\scripts\campaign_execution.py", line 76, in use_campaign
+    raise ExecutionBlocked("unknown_campaign")
+scripts.campaign_execution.ExecutionBlocked: unknown_campaign
+
+======================================================================
+ERROR: test_it_runs_the_18_development_cases_in_the_allocated_order (tests.test_dev_candidate_campaign.DevelopmentCampaignTests.test_it_runs_the_18_development_cases_in_the_allocated_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\estudo\Golpe\lab\projects\p01\tests\test_dev_candidate_campaign.py", line 62, in setUp
+    ex.use_campaign("p01-dev-v2")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\estudo\Golpe\lab\projects\p01\scripts\campaign_execution.py", line 76, in use_campaign
+    raise ExecutionBlocked("unknown_campaign")
+scripts.campaign_execution.ExecutionBlocked: unknown_campaign
+
+======================================================================
+ERROR: test_oracle_completes_as_a_development_run_without_a_quality_gate (tests.test_dev_candidate_campaign.DevelopmentCampaignTests.test_oracle_completes_as_a_development_run_without_a_quality_gate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\estudo\Golpe\lab\projects\p01\tests\test_dev_candidate_campaign.py", line 62, in setUp
+    ex.use_campaign("p01-dev-v2")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\estudo\Golpe\lab\projects\p01\scripts\campaign_execution.py", line 76, in use_campaign
+    raise ExecutionBlocked("unknown_campaign")
+scripts.campaign_execution.ExecutionBlocked: unknown_campaign
+
+======================================================================
+FAIL: test_each_worker_gets_the_shared_head_and_only_its_own_section (tests.test_dev_candidate_campaign.CandidatePromptTests.test_each_worker_gets_the_shared_head_and_only_its_own_section)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\estudo\Golpe\lab\projects\p01\tests\test_dev_candidate_campaign.py", line 39, in test_each_worker_gets_the_shared_head_and_only_its_own_section
+    self.assertEqual(len(set(prompts.values())), len(WORKERS))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 4
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.006s
+
+FAILED (failures=1, errors=4)
+exit_code=1

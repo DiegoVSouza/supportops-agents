@@ -88,3 +88,7 @@ One real Core workflow passed all domain assertions with four serial calls (1470
 - 2026-11-09 phase 028: built the sealed Core development runner (`scripts/campaign_observe.py`, `scripts/campaign_execution.py`, `--freeze/--execute-free/--execute-fixture` in `scripts/run_live_campaign.py`, allocation `p01-dev-v1` in `evals/live-execution.json`) with the root guard of lab phase 059. Tests first (red run saved), 144 unit tests and the fake full gate pass. Live pilot of 4 development cases stopped at trial 4 on a provider error (3 graded, 0 passed); campaign closed by the root account, no replay, no development run. `framework-quality-metrics` stays PENDING; no quality number. See `failures.md`.
 
 - 2026-11-23 phase 029: added a fixture-only accounted bridge for all five framework runners, including ordered dispatch for LangGraph's parallel workers. Six focused tests pass; isolated fast and full fake gates passed before the last focused test was added. No provider calls or live framework allocation; quality comparison remains PENDING. See phase 029 VERIFY and `artifacts/evidence/accounted-framework-adapters-029/`.
+
+## 2026-12-22 - Phase 071: Core candidate v2 prepared
+
+Offline only, no provider call. Per-worker prompt, `p01-dev-v2` allocation and root admission (lab phase 077, inert template). 170 tests, guard 112, fixture run 18/18, check_fast exit 0. Live result PENDING the owner's literal go. Evidence: `artifacts/evidence/core-dev-candidate-071/`.
