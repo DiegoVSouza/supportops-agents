@@ -108,3 +108,5 @@ Stopped after 8 of 18 by the rolling daily token limit (5 passed, 3 missing fact
 ## 2026-12-22 - Phase 073: `p01-dev-v4` prepared
 
 Same v3 prompt and 18 cases; new token-window check. 173 tests, guard 117, check_fast exit 0. Live result PENDING the owner's go and a free token window.
+
+Phase 073 live result: `p01-dev-v4` COMPLETE, 12 of 18 on the development split (5 missing facts, 1 wrong category; 66 calls). Campaign closed, holdout unopened, owner decides the next step. See phase 073 VERIFY.
