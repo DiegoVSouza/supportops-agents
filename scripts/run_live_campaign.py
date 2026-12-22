@@ -386,12 +386,14 @@ def execute_development(args: argparse.Namespace) -> int:
 
     lab = ROOT.parents[1]
     try:
-        if args.stage != "development":
-            raise ex.ExecutionBlocked("development_stage_only")
+        campaign = args.campaign or ex.DEV_CAMPAIGN
+        ex.use_campaign(campaign)
+        if args.stage != ("holdout" if campaign == ex.HOLDOUT_CAMPAIGN else "development"):
+            raise ex.ExecutionBlocked("campaign_stage_mismatch")
         config = read_object(ROOT / "evals/live-campaign.json")
         cases_path = ROOT / config["cases_path"]
         cases = read_cases(cases_path, read_object(ROOT / config["dataset_manifest"]))
-        live_dir = ROOT / "artifacts/evals/live/p01-dev-v1"
+        live_dir = ROOT / "artifacts/evals/live" / campaign
         if args.freeze:
             manifest = ex.freeze(ROOT, lab, live_dir, cases_path, cases)
             print(json.dumps({"status": "FROZEN", "candidate": manifest["candidate_commit"], "fingerprint": manifest["source_fingerprint"]}))
@@ -448,6 +450,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--freeze", action="store_true", help="write the manifest that binds the committed sources")
     parser.add_argument("--execute-free", action="store_true", help="live Groq trials through the root account")
     parser.add_argument("--execute-fixture", action="store_true", help="plumbing run with a no-network oracle transport")
+    parser.add_argument("--campaign", choices=("p01-dev-v1", "p01-holdout-v1"), help="sealed campaign for --freeze and --execute-*; default p01-dev-v1")
     parser.add_argument("--max-trials", type=int, default=0)
     parser.add_argument("--output-dir", type=Path)
     args = parser.parse_args(argv)

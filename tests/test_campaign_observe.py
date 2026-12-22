@@ -119,7 +119,7 @@ class ObservationTests(unittest.TestCase):
     def test_every_development_case_has_term_groups_and_the_dataset_is_unchanged(self) -> None:
         dev = [c for c in CASES.values() if c["split"] == "development"]
         self.assertEqual(len(dev), 18)
-        self.assertEqual({c["case_id"] for c in dev}, set(obs.TERMS))
+        self.assertEqual({c["case_id"] for c in dev}, set(obs.TERMS) - set(obs.HOLDOUT_TERMS))
         for groups in obs.TERMS.values():
             self.assertTrue(groups and all(g and all(t == obs.normalize(t) for t in g) for g in groups))
 
