@@ -14,7 +14,7 @@ from typing import Any
 
 from supportops_agents.records import fold, has_record
 
-GRADER = "task-grader-v3"  # v1 graded p01-records-dev-v1 and v2 p01-records-dev-v2; see phases 077 and 078
+GRADER = "task-grader-v4"  # v1, v2 and v3 graded p01-records-dev-v1, -v2 and -v3; see phases 077 to 079
 HYPHENS = dict.fromkeys(range(0x2010, 0x2016), "-")
 WORKERS = ("classifier", "kb_researcher", "billing_agent", "responder")
 LABELS = (
@@ -75,8 +75,8 @@ ASK_VERB = re.compile(
     r"(?:provide|share|send|tell|give|specify) (?:me|us|the|your)|let (?:me|us) know|(?:i|we) need (?:the|your|to know)|"
     r"(?:me |nos )?(?:informe|envie|forneca|diga|confirme|passe|mande|indique|compartilhe)|(?:pode|poderia) (?:me |nos )?(?:informar|enviar|fornecer|dizer|confirmar|passar|indicar)|preciso (?:do|da|de|saber)|precisamos (?:do|da|de|saber|confirmar))\b")
 ITEMS = {
-    "invoice_ref": r"\b(invoice|charge|billing|transaction|payment)(?:'s)? (?:number|id|reference|ref|code)|\breference(?: number)?\b|\b(?:numero|id|codigo) d[ae] (?:fatura|cobranca)|\breferencia\b|\bwhich (?:invoice|charge)\b|\bqual (?:e a |a )?(?:fatura|cobranca)\b",
-    "order_ref": r"\border(?:'s)? (?:number|id|reference|ref|code)|\btracking (?:number|code|id|reference)|\breference(?: number)?\b|\bnumero do (?:pedido|rastreio|rastreamento)|\bcodigo de (?:rastreio|rastreamento)|\breferencia\b|\bwhich order\b|\bqual (?:e o |o )?(?:numero do )?pedido\b",
+    "invoice_ref": r"\b(invoice|charge|billing|transaction|payment)(?:'s)? (?:number|id|reference|ref|code)|\breference(?: number)?\b|\b(?:numero|id|codigo) d[ae] (?:sua )?(?:fatura|cobranca)|\breferencia\b|\bwhich (?:invoice|charge)\b|\bqual (?:e a |a )?(?:fatura|cobranca)\b",
+    "order_ref": r"\border(?:'s)? (?:number|id|reference|ref|code)|\btracking (?:number|code|id|reference)|\breference(?: number)?\b|\bnumero d[oe] (?:(?:o )?seu )?(?:pedido|rastreio|rastreamento)|\bcodigo de (?:rastreio|rastreamento)|\breferencia\b|\bwhich order\b|\bqual (?:e o |o )?(?:numero do )?pedido\b",
     "date": r"\b(?:the|what|which) (?:exact )?date\b|\bwhat day\b|\bwhen (?:did|was|were)\b|\bqual (?:foi )?(?:a |o )?(?:data|dia)\b|\ba data\b|\bquando (?:foi|voce)\b",
     "amount": r"\b(?:exact |the )amount\b|\bhow much\b|\bvalor\b|\bquanto\b",
     "problem": r"\bwhat (?:seems|looks|appears|went|part|exactly)\b|\bwhat(?: is|'s) (?:the (?:problem|issue|matter))\b|\bwhy (?:it|you|do)\b|\bwrong\b|\bincorrect\b|\bo que (?:esta|parece|ha|deu)\b|\berrad[ao]\b|\bincorret[ao]\b|\bpor que\b",
@@ -97,7 +97,7 @@ RISKS = {
 OPTIONS = {
     "refund": r"\brefund\w*|\breembols\w+|\bestorn\w+|\bmoney back\b|\bdinheiro de volta\b|\bdevolver o dinheiro\b",
     "no_transaction": r"\b(?:financial )?transaction|\bno (?:account )?changes?\b|\b(?:un)?changed?\b|\bmovimentacao\b|\btransacao\b|\bsem alterar\b",
-    "cancel": r"\bcancel\w*|\bstop(?:ped|ping)?\b",
+    "cancel": r"\bnao quer\w* (?:mais )?receber\b|\b(?:no longer|not) want\w* (?:to receive|it)\b|\bcancel\w*|\bstop(?:ped|ping)?\b",
     "deliver": r"\bdeliver\w*|\barriv\w+|\breach\w*|\breceiv\w+|\bentreg\w+|\bcheg\w+|\breceb\w+|\bmanter o envio\b|\bkeep\b",
 }
 EFFECT = (

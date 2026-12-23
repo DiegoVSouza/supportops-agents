@@ -20,4 +20,4 @@
 
 ## Next step
 
-`next_step(category, summary, evidence)` turns the two lookup results into one instruction for the responder. Order: contradiction flag, endless-request flag, record found, number not found, then what to ask for each category. It adds no ticket-specific text and reads no expectation.
+`next_step(category, summary, evidence, ticket)` turns the two lookup results into one instruction for the responder. Order: contradiction flag, endless-request flag, record found, number not found, then what to ask for each category (a vague-charge flag adds the problem). The code also names the reply language, English or Brazilian Portuguese, from the words of the ticket. It adds no ticket-specific text and reads no expectation.

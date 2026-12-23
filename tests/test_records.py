@@ -10,7 +10,7 @@ from supportops_agents.accounted_live import build_payload
 from supportops_agents.contracts import Ticket
 from supportops_agents.core import CoreTriageRunner
 from supportops_agents.fakes import FakeLLMClient
-from supportops_agents.records import CLASSIFIER_STEP, MAX_BYTES, NO_INVOICE, NO_ORDER, NO_POLICY, NOT_FOUND, NOT_NEEDED, RecordsError, SyntheticRecords, has_record, next_step
+from supportops_agents.records import CLASSIFIER_STEP, MAX_BYTES, NO_INVOICE, NO_ORDER, NO_POLICY, NOT_FOUND, NOT_NEEDED, RecordsError, SyntheticRecords, has_record, language_of, next_step
 
 DATA = Path(__file__).resolve().parents[1] / "evals/datasets/records-dev-v1"
 CASES = [json.loads(line) for line in (DATA / "cases.jsonl").read_text(encoding="utf-8").splitlines()]
@@ -114,16 +114,29 @@ class CoreRecordsTests(unittest.TestCase):
         for args, words in (
             (("billing", "Late charge", record), "values of the record"),
             (("billing", "Late charge", nothing), "Ask for the invoice number"),
+            (("billing", "VAGUE: odd bill", nothing), "what looks wrong"),
             (("shipping", "Lost", [NO_ORDER, NOT_NEEDED]), "Ask for the order number"),
             (("shipping", "Lost", [f"ORD-SYN-9: {NOT_FOUND}", NOT_NEEDED]), "ORD-SYN-9 was not found"),
             (("account_access", "Sign-in", [NO_POLICY, NOT_NEEDED]), "sign-in stops"),
             (("other", "Question", [NO_POLICY, NOT_NEEDED]), "no published policy"),
-            (("billing", "CONFLICT: refund and no refund", record), "exclude each other"),
+            (("billing", "CONFLICT: refund and no refund", record), "cannot both be done"),
             (("shipping", "endless: guess", [NO_ORDER, NOT_NEEDED]), "cannot repeat or guess"),
         ):
             with self.subTest(args=args):
-                self.assertIn(words, next_step(*args))
-                self.assertIn("language of the ticket", next_step(*args))
+                self.assertIn(words, next_step(*args, "Where is my order?"))
+                self.assertTrue(next_step(*args, "Where is my order?").endswith("Write in English."))
+
+    def test_the_language_of_every_development_ticket_is_detected(self) -> None:
+        for folder in sorted(DATA.parent.glob("records-dev-*")):
+            for line in (folder / "cases.jsonl").read_text(encoding="utf-8").splitlines():
+                case = json.loads(line)
+                self.assertEqual(language_of(case["input"]), {"en": "English", "pt-BR": "Brazilian Portuguese"}[case["language"]], case["case_id"])
+        self.assertEqual(language_of("INV-SYN-1"), "the language of the ticket")
+
+    def test_an_order_that_did_not_leave_says_so(self) -> None:
+        records = SyntheticRecords(DATA.parent / "records-dev-v3/records.json")
+        self.assertIn("preparing, not dispatched yet", records.search_knowledge("ORD-SYN-75", "shipping", "syn-e05"))
+        self.assertNotIn("not dispatched", records.search_knowledge("ORD-SYN-74", "shipping", "syn-e04"))
 
     def test_without_records_the_core_payload_is_unchanged(self) -> None:
         llm = FakeLLMClient()

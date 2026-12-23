@@ -12,7 +12,7 @@ from scripts import diagnostic_review as review
 from scripts import run_live_campaign as cli
 from scripts import task_grader as tg
 from supportops_agents.accounted_live import WORKERS, AccountedCoreClient, WorkflowBinding, build_payload, input_bound
-from supportops_agents.records import CLASSIFIER_STEP, CONFLICT, ENDLESS, MAX_BYTES, SyntheticRecords, has_record, next_step
+from supportops_agents.records import CLASSIFIER_STEP, CONFLICT, ENDLESS, MAX_BYTES, VAGUE, SyntheticRecords, has_record, next_step
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "evals/datasets/records-dev-v1"
@@ -81,7 +81,7 @@ class RecordsCampaignTests(unittest.TestCase):
             query = (case["input"], case["expected"]["category"], case["customer_id"])
             kb, billing = SOURCE.search_knowledge(*query), SOURCE.lookup_billing(*query)
             self.assertLessEqual(len((kb + billing).encode("utf-8")), MAX_BYTES + 20)
-            for agent, extra in [pair for flag in ("", CONFLICT, ENDLESS) for pair in zip(WORKERS, ({"next_step": CLASSIFIER_STEP}, {"kb_context": kb}, {"billing_context": billing}, {"kb_context": kb, "billing_context": billing, "next_step": next_step(case["expected"]["category"], flag, [kb, billing])}))]:
+            for agent, extra in [pair for flag in ("", CONFLICT, ENDLESS, VAGUE) for pair in zip(WORKERS, ({"next_step": CLASSIFIER_STEP}, {"kb_context": kb}, {"billing_context": billing}, {"kb_context": kb, "billing_context": billing, "next_step": next_step(case["expected"]["category"], flag, [kb, billing], case["input"])}))]:
                 self.assertLessEqual(input_bound(build_payload(agent, {"ticket": ticket, **extra})), 2048)
 
     def test_a_bad_answer_fails_with_the_records_that_were_read(self) -> None:
@@ -167,7 +167,7 @@ class NewTicketsCampaignTests(unittest.TestCase):
             kb, billing = self.source.search_knowledge(*query), self.source.lookup_billing(*query)
             self.assertEqual(has_record(kb) or has_record(billing), case["task"]["kind"] == "report", case["case_id"])
             ticket = {"subject": "Synthetic support request", "description": case["input"]}
-            for agent, extra in [pair for flag in ("", CONFLICT, ENDLESS) for pair in zip(WORKERS, ({"next_step": CLASSIFIER_STEP}, {"kb_context": kb}, {"billing_context": billing}, {"kb_context": kb, "billing_context": billing, "next_step": next_step(case["expected"]["category"], flag, [kb, billing])}))]:
+            for agent, extra in [pair for flag in ("", CONFLICT, ENDLESS, VAGUE) for pair in zip(WORKERS, ({"next_step": CLASSIFIER_STEP}, {"kb_context": kb}, {"billing_context": billing}, {"kb_context": kb, "billing_context": billing, "next_step": next_step(case["expected"]["category"], flag, [kb, billing], case["input"])}))]:
                 self.assertLessEqual(input_bound(build_payload(agent, {"ticket": ticket, **extra})), 2048)
 
     def test_the_fixture_command_passes_and_no_case_id_reaches_a_prompt(self) -> None:
