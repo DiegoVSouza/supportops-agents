@@ -10,3 +10,6 @@ The same author wrote the prompt, the step rules and the tickets: the tickets ar
 
 ## Capacity
 Ledger: 143 trials, 572 reserved calls. On 2026-12-23 the owner raised the cap from 744 to 1,028 and authorized this run (see decisions.md); after it 360 calls stay, 168 of them kept for the holdout.
+
+## Live result (development, not approved quality)
+`p01-records-dev-v3` COMPLETE on 2026-12-23: 24 trials, no stop, paid USD 0. Reviewer-v1 (blind Opus 5.6 subagent, not the owner): 18 of 24 good, target 20. Grader v3: 16 of 24, same verdict on 20. Without a record: 12 of 15. The reviewer's session showed the memory index and the owner's message with the 80% target; it reported not using them. Bad answers: three in the wrong language, two misread or incomplete records, one question the customer could not answer. Fix: phase 079. Files: `reviewer-result.json`, `live-run.txt`.
