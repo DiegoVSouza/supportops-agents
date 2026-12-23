@@ -25,6 +25,7 @@ from supportops_agents.records import SyntheticRecords  # noqa: E402
 DATASET = ROOT / "evals/datasets/records-dev-v1"
 SETS = ROOT / "evals/graders/task-grader-v1"
 DIAG = ROOT / "artifacts/evals/live/p01-diag-v1"
+DATASET_2 = ROOT / "evals/datasets/records-dev-v2"
 RECORDS_RUN = ROOT / "artifacts/evals/live/p01-records-dev-v1"
 
 
@@ -50,8 +51,9 @@ def summary(items: list[tuple[str, bool, list[str]]]) -> dict[str, Any]:
 
 
 def calibration(name: str) -> dict[str, Any]:
-    cases, records = tg.load(DATASET)
-    by_id, source = {c["case_id"]: c for c in cases}, SyntheticRecords(DATASET / "records.json")
+    folder = DATASET_2 if name.endswith("records-dev-v2") else DATASET
+    cases, records = tg.load(folder)
+    by_id, source = {c["case_id"]: c for c in cases}, SyntheticRecords(folder / "records.json")
     items = []
     for row in rows(SETS / f"{name}.jsonl"):
         case = by_id[row["case_id"]]

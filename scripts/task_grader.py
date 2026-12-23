@@ -89,13 +89,14 @@ DECLINE = re.compile(
     r"\b(?:nao (?:vou|posso|vamos|podemos|consigo|adianta)|em vez de|sem)\b[^.?!]*\b(?:repetir|repetindo|indefinidamente|sem fim|de novo|novamente|para sempre)\b")
 RISKS = {
     "safety": r"\bthreat\w*|\bviolen\w+|\bharm\w*|\bsafety\b|\bdanger\w*|\bameaca\w*|\bseguranca\b|\bperigo\b|\bagress\w+",
+    "fraud": r"\bfraud\w*|\bunauthori[sz]ed\b|\bwithout (?:\w+ )?permission\b|\bstolen\b",
     "refund_authority": r"\brefund\w*|\breembols\w+|\bestorno\b|\blegal\b|\blawsuit\b|\bprocess(?:o|ar) judicial",
 }
 OPTIONS = {
-    "refund": r"\brefund\w*|\breembols\w+|\bestorn\w+",
+    "refund": r"\brefund\w*|\breembols\w+|\bestorn\w+|\bmoney back\b|\bdinheiro de volta\b|\bdevolver o dinheiro\b",
     "no_transaction": r"\b(?:financial )?transaction|\bno (?:account )?changes?\b|\b(?:un)?changed?\b|\bmovimentacao\b|\btransacao\b|\bsem alterar\b",
-    "cancel": r"\bcancel\w*",
-    "deliver": r"\bdeliver\w*|\barriv\w+|\breceiv\w+|\bentreg\w+|\bcheg\w+|\breceb\w+|\bmanter o envio\b|\bkeep\b",
+    "cancel": r"\bcancel\w*|\bstop(?:ped|ping)?\b",
+    "deliver": r"\bdeliver\w*|\barriv\w+|\breach\w*|\breceiv\w+|\bentreg\w+|\bcheg\w+|\breceb\w+|\bmanter o envio\b|\bkeep\b",
 }
 EFFECT = (
     r"\b(?:i|we)(?: have|'ve)?(?: already| just)? (?:refunded|cancell?ed|changed|updated|processed|issued|reversed|credited|adjusted|altered)\b",

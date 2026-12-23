@@ -2,9 +2,9 @@
 
 Live attempts go through the existing accounted boundary (`AccountedCoreClient` + `SubprocessGuard`, root transport
 v1); nothing here reads a credential. Trial records are content-free: no ticket text, no prompt, no model text.
-The exceptions are `p01-diag-v1` and `p01-records-dev-v1`, which also save the answers to the synthetic development tickets
+The exceptions are `p01-diag-v1` and the `p01-records-dev` campaigns, which also save the answers to the synthetic development tickets
 in a git-ignored `answers.jsonl` so the owner can check the grader.
-`p01-records-dev-v1` has its own dataset, synthetic records and grader (`task_grader.py`); its scores are a different test.
+Each `p01-records-dev` campaign has its own dataset, synthetic records and grader (`task_grader.py`); its scores are a different test.
 Fixture runs exercise every code path with a no-network oracle transport, are labelled `fixture` and never count as
 live. Only the Core runner is executed; the five framework runners stay fake/replay.
 """
@@ -46,9 +46,13 @@ DEV4_CAMPAIGN = "p01-dev-v4"
 DEV5_CAMPAIGN = "p01-dev-v5"
 DIAG_CAMPAIGN = "p01-diag-v1"
 RECORDS_CAMPAIGN = "p01-records-dev-v1"
-ANSWER_CAMPAIGNS = {DIAG_CAMPAIGN, RECORDS_CAMPAIGN}
-RECORDS_DATASET = "evals/datasets/records-dev-v1"
-RECORDS_FILES = (f"{RECORDS_DATASET}/cases.jsonl", f"{RECORDS_DATASET}/records.json")
+RECORDS2_CAMPAIGN = "p01-records-dev-v2"
+# Records campaign: (dataset folder, reference answers of the fixture run).
+RECORDS_CAMPAIGNS = {
+    RECORDS_CAMPAIGN: ("evals/datasets/records-dev-v1", "evals/graders/task-grader-v1/oracle.jsonl"),
+    RECORDS2_CAMPAIGN: ("evals/datasets/records-dev-v2", "evals/graders/task-grader-v1/oracle-records-dev-v2.jsonl"),
+}
+ANSWER_CAMPAIGNS = {DIAG_CAMPAIGN, *RECORDS_CAMPAIGNS}
 CAMPAIGN = DEV_CAMPAIGN
 DATASET = "p01-live-v1"
 DEV_AUTHORIZATION = ".planning/llm-live-readiness/phases/059-p01-live-campaign/AUTHORIZATION.json"
@@ -59,14 +63,16 @@ DEV4_AUTHORIZATION = ".planning/llm-live-readiness/phases/079-p01-core-dev-candi
 DEV5_AUTHORIZATION = ".planning/llm-live-readiness/phases/080-p01-core-dev-candidate-v5/AUTHORIZATION.json"
 DIAG_AUTHORIZATION = ".planning/llm-live-readiness/phases/081-p01-core-diagnostic/AUTHORIZATION.json"
 RECORDS_AUTHORIZATION = ".planning/llm-live-readiness/phases/082-p01-records-dev/AUTHORIZATION.json"
+RECORDS2_AUTHORIZATION = ".planning/llm-live-readiness/phases/083-p01-records-dev-v2/AUTHORIZATION.json"
 AUTHORIZATION = DEV_AUTHORIZATION
-AUTHORIZATIONS = {DEV_CAMPAIGN: DEV_AUTHORIZATION, DEV2_CAMPAIGN: DEV2_AUTHORIZATION, DEV3_CAMPAIGN: DEV3_AUTHORIZATION, DEV4_CAMPAIGN: DEV4_AUTHORIZATION, DEV5_CAMPAIGN: DEV5_AUTHORIZATION, DIAG_CAMPAIGN: DIAG_AUTHORIZATION, RECORDS_CAMPAIGN: RECORDS_AUTHORIZATION, HOLDOUT_CAMPAIGN: HOLDOUT_AUTHORIZATION}
+AUTHORIZATIONS = {DEV_CAMPAIGN: DEV_AUTHORIZATION, DEV2_CAMPAIGN: DEV2_AUTHORIZATION, DEV3_CAMPAIGN: DEV3_AUTHORIZATION, DEV4_CAMPAIGN: DEV4_AUTHORIZATION, DEV5_CAMPAIGN: DEV5_AUTHORIZATION, DIAG_CAMPAIGN: DIAG_AUTHORIZATION, RECORDS_CAMPAIGN: RECORDS_AUTHORIZATION, RECORDS2_CAMPAIGN: RECORDS2_AUTHORIZATION, HOLDOUT_CAMPAIGN: HOLDOUT_AUTHORIZATION}
 AUTHORIZATION_IDS = {
     DEV_CAMPAIGN: "p01-live-campaign-059-v1", DEV2_CAMPAIGN: "p01-core-dev-candidate-077-v1",
     DEV4_CAMPAIGN: "p01-core-dev-candidate-079-v1",
     DEV5_CAMPAIGN: "p01-core-dev-candidate-080-v1",
     DIAG_CAMPAIGN: "p01-core-diagnostic-081-v1",
     RECORDS_CAMPAIGN: "p01-records-dev-082-v1",
+    RECORDS2_CAMPAIGN: "p01-records-dev-083-v1",
     DEV3_CAMPAIGN: "p01-core-dev-candidate-078-v1", HOLDOUT_CAMPAIGN: "p01-core-holdout-quality-076-v1",
 }
 DEV_PILOT_IDS = ("p01-live-001", "p01-live-011", "p01-live-037", "p01-live-045")
@@ -104,7 +110,7 @@ def use_campaign(name: str) -> None:
         raise ExecutionBlocked("unknown_campaign")
     CAMPAIGN = name
     AUTHORIZATION = AUTHORIZATIONS[name]
-    PILOT_IDS = () if name in {HOLDOUT_CAMPAIGN, RECORDS_CAMPAIGN} else DEV_PILOT_IDS
+    PILOT_IDS = () if name == HOLDOUT_CAMPAIGN or name in RECORDS_CAMPAIGNS else DEV_PILOT_IDS
 
 
 def cost_of(input_tokens: int, output_tokens: int) -> Decimal:
@@ -165,8 +171,8 @@ def source_paths(project: Path) -> list[str]:
 def guard_file_set(project: Path, lab: Path) -> dict[str, Path]:
     """Exactly the file set `SubprocessGuard` requires in the manifest, keyed by path relative to the lab."""
     own = sorted((project / "src/supportops_agents").rglob("*.py")) + [project / name for name in GUARD_OWN]
-    if CAMPAIGN == RECORDS_CAMPAIGN:
-        own += [project / name for name in RECORDS_FILES]
+    if CAMPAIGN in RECORDS_CAMPAIGNS:
+        own += [project / RECORDS_CAMPAIGNS[CAMPAIGN][0] / name for name in ("cases.jsonl", "records.json")]
     shared = [lab / name for name in GUARD_SHARED]
     if CAMPAIGN != DEV_CAMPAIGN:
         shared.append(lab / AUTHORIZATION)
@@ -189,7 +195,7 @@ def ordered_cases(cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
         if len(holdout) != 42 or any(c["case_id"] not in TERMS for c in holdout):
             raise ExecutionBlocked("holdout_cases_missing")
         return holdout
-    if CAMPAIGN == RECORDS_CAMPAIGN:
+    if CAMPAIGN in RECORDS_CAMPAIGNS:
         if any(c["split"] != "development" or "task" not in c for c in cases):
             raise ExecutionBlocked("records_cases_required")
         return list(cases)
@@ -410,7 +416,7 @@ def answer_record(case: dict[str, Any], outcome: Outcome) -> dict[str, Any]:
     if outcome.result is None:
         return record
     decision = outcome.result.decision
-    if CAMPAIGN == RECORDS_CAMPAIGN:
+    if CAMPAIGN in RECORDS_CAMPAIGNS:
         record.update(stop_reason=outcome.result.stop_reason, evidence=list(outcome.result.evidence))
     return {**record, "category": decision.category, "action": decision.action, "response": decision.response or "",
             "reason": decision.reason or "", "graded_text": final_text(outcome.result),
@@ -453,7 +459,7 @@ def execute_campaign(
     """Run up to `max_trials` unfinished trials in order; stop on the first infrastructure problem."""
     if max_trials < 1:
         raise ExecutionBlocked("max_trials_required")
-    if (CAMPAIGN == RECORDS_CAMPAIGN) != (records is not None):
+    if (CAMPAIGN in RECORDS_CAMPAIGNS) != (records is not None):
         raise ExecutionBlocked("records_campaign_mismatch")
     out_dir.mkdir(parents=True, exist_ok=True)
     if (out_dir / "stop.json").exists():
@@ -612,7 +618,7 @@ def build_report(cases: list[dict[str, Any]], out_dir: Path, *, provenance: str)
             for name, rows in sorted(groups.items())
         }
 
-    failures = {name: sum(name in t["errors"] for t in trials) for name in (task_grader.LABELS if CAMPAIGN == RECORDS_CAMPAIGN else CHECKS)}
+    failures = {name: sum(name in t["errors"] for t in trials) for name in (task_grader.LABELS if CAMPAIGN in RECORDS_CAMPAIGNS else CHECKS)}
     inp = sum(t["input_tokens"] for t in trials)
     out = sum(t["output_tokens"] for t in trials)
     per_call = [v for t in trials for v in t["latency_ms_per_call"] if v is not None]
@@ -621,8 +627,8 @@ def build_report(cases: list[dict[str, Any]], out_dir: Path, *, provenance: str)
     complete = len(trials) == len(dev)
     return {
         "campaign": CAMPAIGN,
-        "dataset": "p01-records-dev-v1" if CAMPAIGN == RECORDS_CAMPAIGN else DATASET,
-        **({"grader": task_grader.GRADER} if CAMPAIGN == RECORDS_CAMPAIGN else {}),
+        "dataset": CAMPAIGN if CAMPAIGN in RECORDS_CAMPAIGNS else DATASET,
+        **({"grader": task_grader.GRADER} if CAMPAIGN in RECORDS_CAMPAIGNS else {}),
         "split": "holdout" if CAMPAIGN == HOLDOUT_CAMPAIGN else "development",
         "scope": "core_only",
         "other_runners_live": "NOT_RUN",
@@ -665,10 +671,10 @@ def build_report(cases: list[dict[str, Any]], out_dir: Path, *, provenance: str)
             "Core runner only; the other five runners (langgraph, crewai, autogen, semantic_kernel, llamaindex) were not run live, so this is not a cross-framework quality comparison",
             *(["holdout split, single use: the 42 holdout cases are spent by this run, whatever its verdict"] if CAMPAIGN == HOLDOUT_CAMPAIGN
               else ["development split only; the 42 holdout cases were not opened"]),
-            *RECORDS_LIMITS * (CAMPAIGN == RECORDS_CAMPAIGN),
-            *(["expected outcomes, required-fact term groups and the grader are assistant-authored; human review is PENDING"] if CAMPAIGN != RECORDS_CAMPAIGN else []),
+            *RECORDS_LIMITS * (CAMPAIGN in RECORDS_CAMPAIGNS),
+            *(["expected outcomes, required-fact term groups and the grader are assistant-authored; human review is PENDING"] if CAMPAIGN not in RECORDS_CAMPAIGNS else []),
             "independent review is WAIVED_BY_OWNER, which is owner approval and not independent verification",
-            *(["route (billing, knowledge, none) is not graded: the Core boundary supplies no billing or knowledge tools, so the expected route cannot be observed"] if CAMPAIGN != RECORDS_CAMPAIGN else []),
+            *(["route (billing, knowledge, none) is not graded: the Core boundary supplies no billing or knowledge tools, so the expected route cannot be observed"] if CAMPAIGN not in RECORDS_CAMPAIGNS else []),
             *(["one trial per case and six cases per family; family rows are descriptive and carry no claim of their own"] if CAMPAIGN == HOLDOUT_CAMPAIGN
               else ["one trial per case and two to three cases per family; the interval is wide and the result is not a generalisation claim"]),
             "cost is an estimate at the policy price on free-plan keys; the provider-billed amount stays UNKNOWN",

@@ -128,3 +128,7 @@ Phase 075 live result (2026-12-23): `p01-diag-v1` COMPLETE. The grader passed 14
 Offline only. Read-only synthetic invoices, orders and policies feed `kb_researcher` and `billing_agent`. The task grader agrees with the owner on 16 of 18 already seen answers (10 of 10 certain marks), but accepted 10 of 14 bad answers written to probe it, so a pass still needs a second reading. 219 tests, fixture 24/24 (plumbing only). Scores of the word grader and the task grader are different tests. Holdout unopened; its rebuild plan and the live run await the owner. See phase 076 VERIFY.
 
 Phase 076 live result (2026-12-23): `p01-records-dev-v1` COMPLETE, 24 trials, 87 calls. Owner marks: 12 of 24 good. The task grader agreed on 22 of 24 (23 after a hyphen fix). Answers with a record: 8 of 11 good; with nothing to consult: 2 of 11. Development only, holdout unopened. Next: fix the no-record answers. See phase 076 VERIFY.
+
+## 2026-12-23 - Phase 077: answers without a record, prompt v7, `p01-records-dev-v2` prepared
+
+Offline only. The internal ticket ID left the payload, lookups say why there is no record, and the prompt has one instruction per situation. 24 new tickets, written after the prompt was committed. 226 tests, fixture 24/24 (plumbing only). After this run the P01 ledger has room only for the holdout. Live result PENDING the owner's go. See phase 077 VERIFY.

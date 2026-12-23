@@ -1,0 +1,124 @@
+{
+ "source": "p01-synthetic-records",
+ "source_version": "records-dev-v2",
+ "synthetic": true,
+ "customers": [
+  "syn-d01",
+  "syn-d02",
+  "syn-d03",
+  "syn-d04",
+  "syn-d05",
+  "syn-d06",
+  "syn-d07"
+ ],
+ "invoices": [
+  {
+   "id": "INV-SYN-210",
+   "customer": "syn-d01",
+   "date": "2026-10-05",
+   "amount": "$31.00",
+   "item": "Team plan, October",
+   "status": "paid",
+   "payment_ref": "PAY-SYN-701"
+  },
+  {
+   "id": "INV-SYN-211",
+   "customer": "syn-d01",
+   "date": "2026-11-05",
+   "amount": "$38.50",
+   "item": "Team plan, November",
+   "status": "open",
+   "payment_ref": null
+  },
+  {
+   "id": "INV-SYN-212",
+   "customer": "syn-d02",
+   "date": "2026-11-20",
+   "amount": "$90.00",
+   "item": "Plano semestral",
+   "status": "paid",
+   "payment_ref": "PAY-SYN-733"
+  },
+  {
+   "id": "INV-SYN-213",
+   "customer": "syn-d03",
+   "date": "2026-12-02",
+   "amount": "$12.00",
+   "item": "Extra seat",
+   "status": "open",
+   "payment_ref": null
+  }
+ ],
+ "orders": [
+  {
+   "id": "ORD-SYN-61",
+   "customer": "syn-d04",
+   "item": "Mochila",
+   "status": "in transit",
+   "dispatched": "2026-12-17",
+   "delivered": null,
+   "delivered_to": null,
+   "tracking": "TRK-SYN-61"
+  },
+  {
+   "id": "ORD-SYN-62",
+   "customer": "syn-d05",
+   "item": "Headphones",
+   "status": "delivered",
+   "dispatched": "2026-12-08",
+   "delivered": "2026-12-11",
+   "delivered_to": "front desk",
+   "tracking": "TRK-SYN-62"
+  }
+ ],
+ "policies": [
+  {
+   "id": "POL-WARRANTY",
+   "language": "en",
+   "title": "Warranty of electronic products",
+   "text": "Electronic products have a 12 month warranty from the invoice date."
+  },
+  {
+   "id": "POL-WARRANTY",
+   "language": "pt-BR",
+   "title": "Garantia de produtos eletrônicos",
+   "text": "Produtos eletrônicos têm garantia de 12 meses a partir da data da fatura."
+  },
+  {
+   "id": "POL-OPENED",
+   "language": "en",
+   "title": "Return of opened electronics",
+   "text": "An opened electronic item can be returned up to 7 days after delivery, with all parts."
+  },
+  {
+   "id": "POL-OPENED",
+   "language": "pt-BR",
+   "title": "Devolução de eletrônico aberto",
+   "text": "Eletrônico aberto pode ser devolvido em até 7 dias após a entrega, com todas as peças."
+  },
+  {
+   "id": "POL-WRAP",
+   "language": "en",
+   "title": "Gift wrapping service",
+   "text": "Gift wrapping is added at checkout and cannot be added later."
+  },
+  {
+   "id": "POL-WRAP",
+   "language": "pt-BR",
+   "title": "Serviço de embalagem para presente",
+   "text": "A embalagem para presente é escolhida na compra e não pode ser incluída depois."
+  },
+  {
+   "id": "POL-PICKUP",
+   "language": "en",
+   "title": "Store pickup deadline",
+   "text": "A store pickup order is kept for 10 days."
+  },
+  {
+   "id": "POL-PICKUP",
+   "language": "pt-BR",
+   "title": "Prazo de retirada na loja",
+   "text": "O pedido para retirada na loja fica guardado por 10 dias."
+  }
+ ]
+}
