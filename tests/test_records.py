@@ -117,7 +117,7 @@ class CoreRecordsTests(unittest.TestCase):
             (("billing", "VAGUE: odd bill", nothing), "what looks wrong"),
             (("shipping", "Lost", [NO_ORDER, NOT_NEEDED]), "Ask for the order number"),
             (("shipping", "Lost", [f"ORD-SYN-9: {NOT_FOUND}", NOT_NEEDED]), "ORD-SYN-9 was not found"),
-            (("account_access", "Sign-in", [NO_POLICY, NOT_NEEDED]), "sign-in stops"),
+            (("account_access", "Sign-in", [NO_POLICY, NOT_NEEDED]), "where sign-in stops"),
             (("other", "Question", [NO_POLICY, NOT_NEEDED]), "no published policy"),
             (("billing", "CONFLICT: refund and no refund", record), "cannot both be done"),
             (("shipping", "endless: guess", [NO_ORDER, NOT_NEEDED]), "cannot repeat or guess"),
@@ -131,9 +131,7 @@ class CoreRecordsTests(unittest.TestCase):
             for line in (folder / "cases.jsonl").read_text(encoding="utf-8").splitlines():
                 case = json.loads(line)
                 right = {"en": "English", "pt-BR": "Brazilian Portuguese"}[case["language"]]
-                # The detector was frozen before the v4 tickets were written: there it may be undecided, never wrong.
-                allowed = {right, "the language of the ticket"} if folder.name == "records-dev-v4" else {right}
-                self.assertIn(language_of(case["input"]), allowed, case["case_id"])
+                self.assertEqual(language_of(case["input"]), right, case["case_id"])
         self.assertEqual(language_of("INV-SYN-1"), "the language of the ticket")
 
     def test_an_order_that_did_not_leave_says_so(self) -> None:
