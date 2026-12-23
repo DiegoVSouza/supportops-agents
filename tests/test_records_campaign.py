@@ -3,6 +3,7 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -169,6 +170,59 @@ class NewTicketsCampaignTests(unittest.TestCase):
             ticket = {"subject": "Synthetic support request", "description": case["input"]}
             for agent, extra in [pair for flag in ("", CONFLICT, ENDLESS, VAGUE) for pair in zip(WORKERS, ({"next_step": CLASSIFIER_STEP}, {"kb_context": kb}, {"billing_context": billing}, {"kb_context": kb, "billing_context": billing, "next_step": next_step(case["expected"]["category"], flag, [kb, billing], case["input"])}))]:
                 self.assertLessEqual(input_bound(build_payload(agent, {"ticket": ticket, **extra})), 2048)
+
+    def test_rejected_model_json_fails_one_case_and_the_run_goes_on(self) -> None:
+        class Rejecting(Recorder):
+            def request(self, envelope):
+                if envelope["case_id"] != "p01-rc5-002":
+                    return super().request(envelope)
+                return {"status": "INCOMPLETE", "reason": "output_schema", "http_status": self.status,
+                        "provider_error_code": "json_validate_failed", "attempt_id": "2" * 32}
+
+            def usage_for(self, case_id, rejected=None):
+                if case_id != "p01-rc5-002":
+                    return super().usage_for(case_id)
+                if rejected != "2" * 32:
+                    raise ex.ExecutionBlocked("uncertain_or_failed_provider_attempt")
+                return {"calls": 1, "input_tokens": 0, "output_tokens": 0}
+
+        def run(status, campaign=NEW):
+            ex.use_campaign(campaign)
+            out = Path(temp) / f"{campaign}-{status}"
+            transport = Rejecting({c["case_id"]: c for c in self.cases}, ROOT / ex.RECORDS_CAMPAIGNS[NEW][1])
+            transport.status = status
+            ex.execute_campaign(cases=self.cases, runner=ex.FixtureTrialRunner(transport, self.source), out_dir=out, ledger_path=out / "l.sqlite",
+                                usage_reader=transport.usage_for, max_trials=3, min_gap_seconds=0, sleep=lambda _s: None, records=self.records)
+            return out
+
+        with tempfile.TemporaryDirectory() as temp:
+            out = run(400)
+            trials = ex.read_jsonl(out / "trials.jsonl")
+            self.assertEqual([(t["pass"], t["errors"]) for t in trials], [(True, []), (False, ["contract_failure"]), (True, [])])
+            self.assertEqual(ex.build_report(self.cases, out, provenance="fixture")["live_model"]["calls_with_unknown_usage"], 1)
+            self.assertFalse((out / "stop.json").exists())
+            sheet = review.build_sheet(self.cases, ex.read_jsonl(out / "answers.jsonl"))
+            self.assertIn("não terminou", sheet)
+            for status, campaign in ((500, NEW), (400, "p01-records-dev-v4")):
+                with self.subTest(status=status, campaign=campaign), self.assertRaisesRegex(ex.ExecutionBlocked, "uncertain_or_failed"):
+                    run(status, campaign)
+
+    def test_the_usage_proof_accepts_only_the_named_rejected_attempt(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "artifacts/evals/live/provider-usage.sqlite"
+            path.parent.mkdir(parents=True)
+            with contextlib.closing(sqlite3.connect(path)) as db:
+                db.execute("CREATE TABLE usage_events(attempt_id,event,campaign,case_id,actual_input,actual_output,status)")
+                for case_id, status in (("json", "model_json_rejected"), ("other", "provider_error")):
+                    for attempt, used, state in (("a", 10, "ok"), ("b", None, status)):
+                        db.execute("INSERT INTO usage_events VALUES(?,'reserved',?,?,NULL,NULL,NULL)", (attempt, NEW, case_id))
+                        db.execute("INSERT INTO usage_events VALUES(?,'completed',?,?,?,?,?)", (attempt, NEW, case_id, used, used, state))
+                db.commit()
+            read = ex.root_usage_reader(Path(temp), NEW)
+            self.assertEqual(read("json", "b"), {"calls": 2, "input_tokens": 10, "output_tokens": 10})
+            for args in (("json",), ("json", "a"), ("other",), ("other", "b")):
+                with self.subTest(args=args), self.assertRaisesRegex(ex.ExecutionBlocked, "uncertain_or_failed"):
+                    read(*args)
 
     def test_the_fixture_command_passes_and_no_case_id_reaches_a_prompt(self) -> None:
         with tempfile.TemporaryDirectory() as temp:

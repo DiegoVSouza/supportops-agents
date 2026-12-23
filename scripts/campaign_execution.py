@@ -95,6 +95,8 @@ EXPECTED_REFUSALS_FLOOR = 0.70
 FALSE_REFUSALS_CEILING = 0.15
 COMPLETION_FLOOR = 0.95
 PRICE_IN, PRICE_OUT = Decimal("0.075"), Decimal("0.30")
+# The owner accepted invalid model JSON (HTTP 400 json_validate_failed) as a bad answer, not a stop, for these campaigns only.
+MODEL_JSON_GRADED = {RECORDS5_CAMPAIGN}
 TRIAL_RESERVE = {"calls": 4, "input_tokens": 8192, "output_tokens": 1024}
 TRIAL_COST = Decimal("0.0009216")
 # The cumulative ceilings the accounted boundary itself enforces over the whole logical ledger.
@@ -381,23 +383,29 @@ class LiveTrialRunner:
         return run_core(case, guard, binding, self.project, self.records)
 
 
-def root_usage_reader(project: Path, campaign: str) -> Callable[[str], dict[str, int]]:
-    """Exact provider-side usage of one case, read from the append-only usage ledger."""
+def root_usage_reader(project: Path, campaign: str) -> Callable[..., dict[str, int]]:
+    """Exact provider-side usage of one case, read from the append-only usage ledger.
+
+    `rejected` names the one attempt whose model JSON the provider refused: the ledger must show exactly that one.
+    """
     path = project / "artifacts/evals/live/provider-usage.sqlite"
 
-    def read(case_id: str) -> dict[str, int]:
+    def read(case_id: str, rejected: str | None = None) -> dict[str, int]:
         try:
             with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
                 reserved = db.execute(
                     "SELECT COUNT(*) FROM usage_events WHERE campaign=? AND case_id=? AND event='reserved'", (campaign, case_id),
                 ).fetchone()[0]
                 done = db.execute(
-                    "SELECT COALESCE(SUM(actual_input),0),COALESCE(SUM(actual_output),0),COUNT(*),COALESCE(SUM(status!='ok'),0) "
+                    "SELECT COALESCE(SUM(actual_input),0),COALESCE(SUM(actual_output),0),COUNT(*) "
                     "FROM usage_events WHERE campaign=? AND case_id=? AND event='completed'", (campaign, case_id),
                 ).fetchone()
+                failed = [tuple(row) for row in db.execute(
+                    "SELECT attempt_id,status FROM usage_events WHERE campaign=? AND case_id=? AND event='completed' AND status!='ok'",
+                    (campaign, case_id))]
         except sqlite3.Error:
             raise ExecutionBlocked("provider_usage_proof_unavailable") from None
-        if done[2] != reserved or done[3]:
+        if done[2] != reserved or failed != ([(rejected, "model_json_rejected")] if rejected else []):
             raise ExecutionBlocked("uncertain_or_failed_provider_attempt")
         return {"calls": reserved, "input_tokens": int(done[0]), "output_tokens": int(done[1])}
 
@@ -455,13 +463,21 @@ def records_verdict(case: dict[str, Any], outcome: Outcome, records: dict[str, A
     }, errors
 
 
+def rejected_model_json(outcome: Outcome, receipts: list[dict[str, Any]]) -> str | None:
+    """The attempt whose model JSON the provider refused, when this campaign grades that instead of stopping."""
+    last = receipts[-1] if receipts else {}
+    matches = (outcome.failure, last.get("reason"), last.get("http_status"), last.get("provider_error_code")) == (
+        "output_schema", "output_schema", 400, "json_validate_failed")
+    return last.get("attempt_id") if matches and CAMPAIGN in MODEL_JSON_GRADED else None
+
+
 def execute_campaign(
     *,
     cases: list[dict[str, Any]],
     runner: Any,
     out_dir: Path,
     ledger_path: Path,
-    usage_reader: Callable[[str], dict[str, int]],
+    usage_reader: Callable[..., dict[str, int]],
     max_trials: int,
     min_gap_seconds: float = 75.0,
     sleep: Callable[[float], None] = time.sleep,
@@ -496,7 +512,8 @@ def execute_campaign(
             outcome = None
             try:
                 outcome, receipts = runner.run(case)
-                usage = usage_reader(case["case_id"])
+                rejected = rejected_model_json(outcome, receipts)
+                usage = usage_reader(case["case_id"], rejected) if rejected else usage_reader(case["case_id"])
                 used_in = sum(r["usage"]["input_tokens"] for r in receipts if r["usage"])
                 used_out = sum(r["usage"]["output_tokens"] for r in receipts if r["usage"])
                 if usage != {"calls": len(receipts), "input_tokens": used_in, "output_tokens": used_out}:
@@ -513,8 +530,9 @@ def execute_campaign(
                 observation = observe(case, outcome)
                 errors = grade(case, observation)
             cost = cost_of(used_in, used_out)
-            ledger.complete(case_id=case["case_id"], trial=1, input_tokens=used_in, output_tokens=used_out,
-                            actual_cost_usd=cost, outcome="graded", error_class=observation["failure"])
+            # The usage of a rejected call is unknown: the ledger then keeps the whole reservation.
+            ledger.complete(case_id=case["case_id"], trial=1, input_tokens=None if rejected else used_in,
+                            output_tokens=None if rejected else used_out, actual_cost_usd=None if rejected else cost, outcome="graded", error_class=observation["failure"])
             latencies = [r["latency_ms"] for r in receipts]
             known = all(v is not None for v in latencies) and bool(latencies)
             if CAMPAIGN in ANSWER_CAMPAIGNS:
@@ -523,6 +541,7 @@ def execute_campaign(
                 "campaign": CAMPAIGN, "case_id": case["case_id"], "family": case["family"], "language": case["language"],
                 "trial": 1, "pilot": case["case_id"] in PILOT_IDS, "provenance": runner.provenance,
                 "pass": not errors, "errors": errors, "observation": observation, "provider_calls": len(receipts),
+                **({"calls_with_unknown_usage": 1} if rejected else {}),
                 "input_tokens": used_in, "output_tokens": used_out, "estimated_cost_usd": str(cost),
                 "latency_ms_per_call": latencies, "latency_ms_trial": round(sum(latencies), 3) if known else None,
                 "recorded_at": utc_now(),
@@ -659,6 +678,7 @@ def build_report(cases: list[dict[str, Any]], out_dir: Path, *, provenance: str)
             "failed_checks": failures,
             "provider_calls": sum(t["provider_calls"] for t in trials),
             "calls_per_trial_mean": round(sum(t["provider_calls"] for t in trials) / len(trials), 2) if trials else None,
+            **({"calls_with_unknown_usage": sum(t.get("calls_with_unknown_usage", 0) for t in trials)} if CAMPAIGN in MODEL_JSON_GRADED else {}),
             "input_tokens": inp,
             "output_tokens": out,
             "tokens_per_trial": {
@@ -684,6 +704,7 @@ def build_report(cases: list[dict[str, Any]], out_dir: Path, *, provenance: str)
             *(["holdout split, single use: the 42 holdout cases are spent by this run, whatever its verdict"] if CAMPAIGN == HOLDOUT_CAMPAIGN
               else ["development split only; the 42 holdout cases were not opened"]),
             *RECORDS_LIMITS * (CAMPAIGN in RECORDS_CAMPAIGNS),
+            *["model JSON refused by the provider counts as a failed case; the tokens and cost of that call are unknown and left out of the totals"] * (CAMPAIGN in MODEL_JSON_GRADED),
             *(["expected outcomes, required-fact term groups and the grader are assistant-authored; human review is PENDING"] if CAMPAIGN not in RECORDS_CAMPAIGNS else []),
             "independent review is WAIVED_BY_OWNER, which is owner approval and not independent verification",
             *(["route (billing, knowledge, none) is not graded: the Core boundary supplies no billing or knowledge tools, so the expected route cannot be observed"] if CAMPAIGN not in RECORDS_CAMPAIGNS else []),

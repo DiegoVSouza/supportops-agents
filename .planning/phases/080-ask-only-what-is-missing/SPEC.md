@@ -10,5 +10,4 @@ Same owner authorization and judge as phase 078. This prepares the last authoriz
 5. The language detector decides every earlier development ticket, v4 included.
 6. Campaign `p01-records-dev-v5`: 24 new tickets and records, written after the code is committed.
 7. Grader v5: "being prepared" and similar forms count as the status `preparing`. No other rule changes.
-
-Out of scope without a new owner decision: changing the stop rule for a provider rejection of invalid model JSON.
+8. Owner decision of 2026-12-23: HTTP 400 `json_validate_failed` counts as a bad answer and the run goes on, for `p01-records-dev-v5` only. Every other provider error still stops it.

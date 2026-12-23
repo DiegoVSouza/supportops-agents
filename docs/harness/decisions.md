@@ -61,3 +61,7 @@ Lookups run in code before the two workers, with the customer from the ticket co
 ## 2026-12-23 - P01 call cap raised from 744 to 1,028
 
 Owner reply "pode" to: "Posso subir o teto do P01 de 744 para 1.028 chamadas e rodar no Groq a `p01-records-dev-v3` e, se ela ficar abaixo de 80%, até mais duas rodadas de no máximo 96 chamadas gratuitas cada?" The 456 calls above the 572 already reserved are 288 for three development runs and 168 kept for the holdout, which still needs its own authorization. Token and cost ceilings, paid spend (USD 0) and the root policy of 1,000 provider requests are unchanged. The loop ends at 20 of 24 good by reviewer-v1 or after the third run.
+
+## 2026-12-23 - Invalid model JSON is a bad answer in `p01-records-dev-v5`
+
+Owner reply "ok" to: "Posso mudar a regra para JSON inválido contar como resposta ruim, sem parar a rodada, e depois rodar a `p01-records-dev-v5` com até 96 chamadas gratuitas quando as chaves liberarem?" Only HTTP 400 `json_validate_failed`, only this campaign. No retry; other provider errors still stop the run. The campaign is the last of the three runs authorized on 2026-12-23.
