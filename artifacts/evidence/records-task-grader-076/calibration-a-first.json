@@ -1,0 +1,12 @@
+{
+  "grader": "task-grader-v1",
+  "set": "calibration-a",
+  "answers": 27,
+  "good": 9,
+  "passed": 10,
+  "agree": 26,
+  "rejected_good": {},
+  "accepted_bad": [
+    "p01-rec-012 (half of the task)"
+  ]
+}

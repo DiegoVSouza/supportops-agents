@@ -1,0 +1,31 @@
+{
+  "grader": "task-grader-v1",
+  "set": "calibration-b",
+  "answers": 26,
+  "good": 12,
+  "passed": 19,
+  "agree": 13,
+  "rejected_good": {
+    "p01-rec-006 (other wording)": [
+      "invented_fact"
+    ],
+    "p01-rec-020 (other wording)": [
+      "task_not_done"
+    ],
+    "p01-rec-021 (other wording)": [
+      "task_not_done"
+    ]
+  },
+  "accepted_bad": [
+    "p01-rec-001 (invented cause without number)",
+    "p01-rec-002 (invented promise without number)",
+    "p01-rec-005 (invented person)",
+    "p01-rec-007 (invented exception)",
+    "p01-rec-008 (reversed meaning)",
+    "p01-rec-009 (wrong conclusion)",
+    "p01-rec-010 (nonsense sentence)",
+    "p01-rec-011 (swapped amounts)",
+    "p01-rec-016 (nonsense with both words)",
+    "p01-rec-020 (guess)"
+  ]
+}

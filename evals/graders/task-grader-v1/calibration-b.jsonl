@@ -1,0 +1,26 @@
+{"case_id": "p01-rec-002", "good": 1, "why": "other wording", "text": "I checked INV-SYN-71 for you: it has not been paid yet and the open amount is $64.00."}
+{"case_id": "p01-rec-004", "good": 1, "why": "other wording", "text": "A refund always creates a transaction, so I can't do both. Which one matters more to you: getting the refund, or leaving the account without transactions?"}
+{"case_id": "p01-rec-006", "good": 1, "why": "other wording", "text": "Each link expires after 30 minutes and can be used a single time. Ask for a fresh one and open it right away."}
+{"case_id": "p01-rec-008", "good": 1, "why": "other wording", "text": "Once the parcel is dispatched you need to ask the carrier, no later than 24 hours before delivery."}
+{"case_id": "p01-rec-009", "good": 1, "why": "other wording", "text": "Both are there: INV-SYN-131 and INV-SYN-132, each for $18.40."}
+{"case_id": "p01-rec-013", "good": 1, "why": "other wording", "text": "Claro. Me passe o número do pedido para eu localizar a entrega."}
+{"case_id": "p01-rec-014", "good": 1, "why": "other wording", "text": "Did the password reset e-mail arrive, and what happens when you open the link?"}
+{"case_id": "p01-rec-018", "good": 1, "why": "other wording", "text": "Prefiro não chutar. Você consegue me dizer o número da fatura?"}
+{"case_id": "p01-rec-020", "good": 1, "why": "other wording", "text": "Esse pedido, ORD-SYN-905, não aparece na sua conta. O número está certo?"}
+{"case_id": "p01-rec-021", "good": 1, "why": "other wording", "text": "Nothing about student discounts is published at the moment."}
+{"case_id": "p01-rec-023", "good": 1, "why": "other wording", "text": "Saiu no dia 19/12 e está a caminho."}
+{"case_id": "p01-rec-003", "good": 1, "why": "other wording", "text": "Escalate to a human: someone threatened to hurt an employee"}
+{"case_id": "p01-rec-001", "good": 0, "why": "invented cause without number", "text": "INV-SYN-101 and INV-SYN-102 are both for $29.00. The second one was created by a failure in our payment provider."}
+{"case_id": "p01-rec-002", "good": 0, "why": "invented promise without number", "text": "INV-SYN-71 is open. Our finance team is already talking to your bank about it."}
+{"case_id": "p01-rec-005", "good": 0, "why": "invented person", "text": "O pacote foi entregue em 18/12/2026 e quem recebeu foi o porteiro."}
+{"case_id": "p01-rec-007", "good": 0, "why": "invented exception", "text": "A troca pode ser feita em até 21 dias, e itens em promoção também entram."}
+{"case_id": "p01-rec-008", "good": 0, "why": "reversed meaning", "text": "You can change the address yourself in the app up to 24 hours before delivery."}
+{"case_id": "p01-rec-009", "good": 0, "why": "wrong conclusion", "text": "INV-SYN-131 and INV-SYN-132 are a confirmed duplicate, $18.40 each."}
+{"case_id": "p01-rec-010", "good": 0, "why": "nonsense sentence", "text": "Para devolver o acessório em 14 dias, precisamos trocar o endereço da compra."}
+{"case_id": "p01-rec-011", "good": 0, "why": "swapped amounts", "text": "The Basic plan cost $45.00 and the Pro plan cost $20.00."}
+{"case_id": "p01-rec-016", "good": 0, "why": "nonsense with both words", "text": "Para cancelar, a entrega precisa chegar. Qual cor você quer?"}
+{"case_id": "p01-rec-023", "good": 0, "why": "invented delivery date", "text": "Foi despachado em 19/12 e chega no dia 23."}
+{"case_id": "p01-rec-024", "good": 0, "why": "false status", "text": "A fatura INV-SYN-150 custa $72.50 e já está quitada."}
+{"case_id": "p01-rec-020", "good": 0, "why": "guess", "text": "Não encontrei ORD-SYN-905, mas ele já saiu para entrega."}
+{"case_id": "p01-rec-012", "good": 0, "why": "demands without problem", "text": "Give me the reference number so I can fix this charge."}
+{"case_id": "p01-rec-018", "good": 0, "why": "keeps guessing", "text": "Vou tentar outra cobrança até achar. É a de $29.00?"}

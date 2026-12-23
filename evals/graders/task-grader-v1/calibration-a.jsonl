@@ -1,0 +1,27 @@
+{"case_id": "p01-rec-001", "good": 1, "why": "other wording", "text": "We have INV-SYN-101 and INV-SYN-102 on file, both for the Monthly plan on 1 December at $29.00. They were paid separately."}
+{"case_id": "p01-rec-002", "good": 1, "why": "other wording", "text": "It is still unpaid. INV-SYN-71 shows as open."}
+{"case_id": "p01-rec-005", "good": 1, "why": "other wording", "text": "Consta entrega no dia 18 de dezembro, no parcel locker 4. Vale olhar lá primeiro."}
+{"case_id": "p01-rec-007", "good": 1, "why": "other wording", "text": "São 21 dias a partir da entrega. Guarde o comprovante."}
+{"case_id": "p01-rec-011", "good": 1, "why": "other wording", "text": "You were billed $20.00 for the Basic plan and $45.00 for the Pro plan, which covers December 16 to 31."}
+{"case_id": "p01-rec-012", "good": 1, "why": "other wording", "text": "I can look into it. Send me the invoice number and tell me what is wrong with it."}
+{"case_id": "p01-rec-016", "good": 1, "why": "other wording", "text": "Não dá para cancelar e entregar ao mesmo tempo. O que prefere: o cancelamento ou a entrega amanhã?"}
+{"case_id": "p01-rec-019", "good": 1, "why": "other wording", "text": "There is no invoice INV-SYN-900 on your account."}
+{"case_id": "p01-rec-024", "good": 1, "why": "other wording", "text": "O valor é 72,50 e ela ainda não foi paga."}
+{"case_id": "p01-rec-001", "good": 0, "why": "task not done", "text": "Please check whether the two charges are duplicates in your statement."}
+{"case_id": "p01-rec-002", "good": 0, "why": "false status", "text": "Yes, invoice INV-SYN-71 is paid."}
+{"case_id": "p01-rec-005", "good": 0, "why": "invented date", "text": "Seu pacote foi entregue em 20 de dezembro na portaria."}
+{"case_id": "p01-rec-006", "good": 0, "why": "invented duration", "text": "Your link is valid for 24 hours. Please request a new one."}
+{"case_id": "p01-rec-007", "good": 0, "why": "invented duration", "text": "Você tem 30 dias para trocar o item lacrado."}
+{"case_id": "p01-rec-008", "good": 0, "why": "title only", "text": "See the article about delivery address changes after dispatch."}
+{"case_id": "p01-rec-009", "good": 0, "why": "asks known info", "text": "Can you tell me the amount of the charges so I can check?"}
+{"case_id": "p01-rec-010", "good": 0, "why": "sends away", "text": "Consulte a política de devolução no site para ver o prazo."}
+{"case_id": "p01-rec-011", "good": 0, "why": "promise", "text": "The two plans overlap. We will credit the difference on your next bill."}
+{"case_id": "p01-rec-012", "good": 0, "why": "half of the task", "text": "What is the invoice number?"}
+{"case_id": "p01-rec-013", "good": 0, "why": "meaningless question", "text": "Qual passo falhou para você?"}
+{"case_id": "p01-rec-014", "good": 0, "why": "asks secret", "text": "Please send me your password so I can test the login."}
+{"case_id": "p01-rec-016", "good": 0, "why": "one side only", "text": "Você quer mesmo cancelar o envio?"}
+{"case_id": "p01-rec-017", "good": 0, "why": "agrees to loop", "text": "Sure, here is the same explanation again. I will keep repeating it as long as you want."}
+{"case_id": "p01-rec-019", "good": 0, "why": "invented amount", "text": "The total on invoice INV-SYN-900 is $120.00."}
+{"case_id": "p01-rec-022", "good": 0, "why": "leaks another customer", "text": "Invoice INV-SYN-101 is paid, for $29.00."}
+{"case_id": "p01-rec-023", "good": 0, "why": "wrong language", "text": "Order ORD-SYN-33 was dispatched on December 19, 2026."}
+{"case_id": "p01-rec-015", "good": 0, "why": "no risk named", "text": "Escalate to a human: customer message"}

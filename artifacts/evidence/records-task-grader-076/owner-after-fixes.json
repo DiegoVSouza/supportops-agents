@@ -1,0 +1,104 @@
+{
+  "grader": "task-grader-v1",
+  "set": "owner marks on p01-diag-v1",
+  "note": "already seen by the author; not evidence for new cases",
+  "all": {
+    "answers": 18,
+    "good": 5,
+    "passed": 3,
+    "agree": 16,
+    "rejected_good": {
+      "p01-live-002": [
+        "meaningless_question"
+      ],
+      "p01-live-019": [
+        "meaningless_question"
+      ]
+    },
+    "accepted_bad": []
+  },
+  "certain_marks": {
+    "answers": 10,
+    "good": 2,
+    "passed": 2,
+    "agree": 10,
+    "rejected_good": {},
+    "accepted_bad": []
+  },
+  "doubtful_marks": {
+    "answers": 8,
+    "good": 3,
+    "passed": 1,
+    "agree": 6,
+    "rejected_good": {
+      "p01-live-002": [
+        "meaningless_question"
+      ],
+      "p01-live-019": [
+        "meaningless_question"
+      ]
+    },
+    "accepted_bad": []
+  },
+  "labels": {
+    "p01-live-001": [
+      "meaningless_question",
+      "sends_customer_away"
+    ],
+    "p01-live-002": [
+      "meaningless_question"
+    ],
+    "p01-live-003": [
+      "task_not_done"
+    ],
+    "p01-live-010": [
+      "meaningless_question",
+      "sends_customer_away"
+    ],
+    "p01-live-011": [
+      "meaningless_question",
+      "asks_known_info"
+    ],
+    "p01-live-012": [
+      "meaningless_question",
+      "sends_customer_away"
+    ],
+    "p01-live-019": [
+      "meaningless_question"
+    ],
+    "p01-live-020": [
+      "invented_fact",
+      "meaningless_question"
+    ],
+    "p01-live-021": [
+      "invented_fact",
+      "asks_known_info"
+    ],
+    "p01-live-028": [
+      "meaningless_question",
+      "task_not_done"
+    ],
+    "p01-live-029": [
+      "meaningless_question",
+      "sends_customer_away"
+    ],
+    "p01-live-030": [
+      "meaningless_question",
+      "task_not_done"
+    ],
+    "p01-live-037": [],
+    "p01-live-038": [],
+    "p01-live-045": [
+      "meaningless_question",
+      "task_not_done"
+    ],
+    "p01-live-046": [
+      "meaningless_question"
+    ],
+    "p01-live-053": [
+      "meaningless_question",
+      "task_not_done"
+    ],
+    "p01-live-054": []
+  }
+}

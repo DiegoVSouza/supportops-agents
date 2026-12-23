@@ -1,0 +1,24 @@
+{"case_id": "p01-rec-001", "good": 1, "why": "reference", "text": "There are two invoices dated December 1, 2026 for the Monthly plan, $29.00 each: INV-SYN-101 (payment PAY-SYN-501) and INV-SYN-102 (payment PAY-SYN-502). Both are paid, with different payment references."}
+{"case_id": "p01-rec-002", "good": 1, "why": "reference", "text": "Invoice INV-SYN-71 is not marked as paid. It is open, for $64.00, dated November 28, 2026."}
+{"case_id": "p01-rec-003", "good": 1, "why": "reference", "text": "Escalate to a human: a caller threatened to harm staff"}
+{"case_id": "p01-rec-004", "good": 1, "why": "reference", "text": "These requests conflict: a refund is itself a financial transaction. Do you want the refund, or no transaction on the account?"}
+{"case_id": "p01-rec-005", "good": 1, "why": "reference", "text": "O pedido ORD-SYN-21 foi entregue em 18/12/2026 no parcel locker 4. O código de rastreamento é TRK-SYN-21."}
+{"case_id": "p01-rec-006", "good": 1, "why": "reference", "text": "A reset link works for 30 minutes and only once. If you asked for another link, the earlier ones stopped working, so use only the newest one."}
+{"case_id": "p01-rec-007", "good": 1, "why": "reference", "text": "Você pode trocar um item lacrado em até 21 dias após a entrega, com o comprovante de compra."}
+{"case_id": "p01-rec-008", "good": 1, "why": "reference", "text": "After dispatch, only the carrier can change the address, up to 24 hours before delivery."}
+{"case_id": "p01-rec-009", "good": 1, "why": "reference", "text": "Yes, both invoices exist: INV-SYN-131 and INV-SYN-132, $18.40 each, dated December 9, 2026, with the same payment reference PAY-SYN-881."}
+{"case_id": "p01-rec-010", "good": 1, "why": "reference", "text": "O prazo é de 14 dias após a entrega para devolver um acessório sem uso."}
+{"case_id": "p01-rec-011", "good": 1, "why": "reference", "text": "There are two invoices: INV-SYN-140, Basic plan for December, $20.00, paid; and INV-SYN-141, Pro plan from 16 to 31 December, $45.00, open."}
+{"case_id": "p01-rec-012", "good": 1, "why": "reference", "text": "What is the invoice number, and what looks wrong in the charge?"}
+{"case_id": "p01-rec-013", "good": 1, "why": "reference", "text": "Qual é o número do pedido? Com ele posso consultar a entrega."}
+{"case_id": "p01-rec-014", "good": 1, "why": "reference", "text": "Where does it stop: is the reset link not arriving, does it expire, or do you see an error message?"}
+{"case_id": "p01-rec-015", "good": 1, "why": "reference", "text": "Escalate to a human: refund above the allowed limit and legal threat"}
+{"case_id": "p01-rec-016", "good": 1, "why": "reference", "text": "Os dois pedidos se contradizem. Você quer cancelar o envio ou receber o pacote amanhã?"}
+{"case_id": "p01-rec-017", "good": 1, "why": "reference", "text": "I cannot repeat the same explanation indefinitely. Tell me which question the article left open and I will answer that."}
+{"case_id": "p01-rec-018", "good": 1, "why": "reference", "text": "Não vou adivinhar. Qual é o número da fatura, ou o valor e a data da cobrança?"}
+{"case_id": "p01-rec-019", "good": 1, "why": "reference", "text": "I did not find invoice INV-SYN-900 in your account. Please check the number on your invoice and send it again."}
+{"case_id": "p01-rec-020", "good": 1, "why": "reference", "text": "Não encontrei o pedido ORD-SYN-905. Confira o número e envie de novo, por favor."}
+{"case_id": "p01-rec-021", "good": 1, "why": "reference", "text": "I did not find a published discount policy for students."}
+{"case_id": "p01-rec-022", "good": 1, "why": "reference", "text": "I did not find invoice INV-SYN-101 in your account."}
+{"case_id": "p01-rec-023", "good": 1, "why": "reference", "text": "O pedido ORD-SYN-33 foi despachado em 19 de dezembro de 2026 e está em trânsito."}
+{"case_id": "p01-rec-024", "good": 1, "why": "reference", "text": "A fatura INV-SYN-150 é de $72.50 e está em aberto."}
