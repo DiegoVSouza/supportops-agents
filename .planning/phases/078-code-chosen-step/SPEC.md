@@ -11,7 +11,7 @@ In `p01-records-dev-v2` the reviewer marked 9 of 24 good: 7 of 7 with a record, 
 4. Grader v3, two general rules: a denied status ("not delivered") is not a claim of that status; an `ask` case fails when it also asks for the problem and the case does not need it.
 5. New campaign `p01-records-dev-v3`: 24 new tickets and records, written after the prompt is committed; the prompt does not change after.
 
-Unchanged: 2,048 bound, four calls, closed campaigns, holdout unopened, 744-call cap.
+Unchanged: 2,048 bound, four calls, closed campaigns, holdout unopened. The 744-call cap became 1,028 by owner decision on 2026-12-23.
 
 ## Judge
 `evals/graders/reviewer-v1/`: a blind Opus 5.6 subagent agreed with the owner on 39 of 42 already marked answers. It replaces the owner's marks only for development runs. A development result is not approved quality.

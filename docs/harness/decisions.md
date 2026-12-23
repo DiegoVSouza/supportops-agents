@@ -57,3 +57,7 @@ Owner reply "1" (another development round); not a live go. The prompt now defin
 ## 2026-12-23 - Records read by code, task grader, new development dataset
 
 Lookups run in code before the two workers, with the customer from the ticket context; the model cannot call them or choose a customer. The 2,048 input bound is unchanged, so each worker gets only the ticket and its own context, and a lookup returns at most 200 bytes. The 18 development tickets have new IDs in `records-dev-v1` because the task changed, plus six new tickets, four of them without a record. `p01-holdout-v1` must not run with this candidate: its cases have no records and it uses the word grader.
+
+## 2026-12-23 - P01 call cap raised from 744 to 1,028
+
+Owner reply "pode" to: "Posso subir o teto do P01 de 744 para 1.028 chamadas e rodar no Groq a `p01-records-dev-v3` e, se ela ficar abaixo de 80%, até mais duas rodadas de no máximo 96 chamadas gratuitas cada?" The 456 calls above the 572 already reserved are 288 for three development runs and 168 kept for the holdout, which still needs its own authorization. Token and cost ceilings, paid spend (USD 0) and the root policy of 1,000 provider requests are unchanged. The loop ends at 20 of 24 good by reviewer-v1 or after the third run.

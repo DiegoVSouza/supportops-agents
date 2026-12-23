@@ -175,6 +175,7 @@ test_without_a_reference_only_the_customers_own_records_are_listed (test_records
 test_it_has_its_own_allocation_authorization_and_frozen_files (test_records_campaign.NewTicketsCampaignTests.test_it_has_its_own_allocation_authorization_and_frozen_files) ... ok
 test_lookups_find_a_record_only_where_one_is_expected_and_requests_fit (test_records_campaign.NewTicketsCampaignTests.test_lookups_find_a_record_only_where_one_is_expected_and_requests_fit) ... ok
 test_the_fixture_command_passes_and_no_case_id_reaches_a_prompt (test_records_campaign.NewTicketsCampaignTests.test_the_fixture_command_passes_and_no_case_id_reaches_a_prompt) ... ok
+test_the_runner_and_the_boundary_share_the_call_cap_the_owner_approved (test_records_campaign.NewTicketsCampaignTests.test_the_runner_and_the_boundary_share_the_call_cap_the_owner_approved) ... ok
 test_tickets_and_records_are_new_and_copy_no_prompt_text (test_records_campaign.NewTicketsCampaignTests.test_tickets_and_records_are_new_and_copy_no_prompt_text) ... ok
 test_a_bad_answer_fails_with_the_records_that_were_read (test_records_campaign.RecordsCampaignTests.test_a_bad_answer_fails_with_the_records_that_were_read) ... ok
 test_a_model_failure_is_graded_without_text (test_records_campaign.RecordsCampaignTests.test_a_model_failure_is_graded_without_text) ... ok
@@ -238,7 +239,7 @@ test_values_must_come_from_the_ticket_or_the_records (test_task_grader.TaskGrade
 test_wrong_decisions_and_failures (test_task_grader.TaskGraderTests.test_wrong_decisions_and_failures) ... ok
 
 ----------------------------------------------------------------------
-Ran 227 tests in 40.378s
+Ran 228 tests in 31.363s
 
 OK
 
