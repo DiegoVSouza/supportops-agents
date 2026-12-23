@@ -1,0 +1,18 @@
+# Tool contract: synthetic records (`search_knowledge`, `lookup_billing`)
+
+**Status: ACTIVE for synthetic evaluation only.** Real sources stay as proposals in the other files of this folder.
+
+| | |
+|---|---|
+| Code | `src/supportops_agents/records.py`, class `SyntheticRecords` |
+| Source | one versioned JSON file with `synthetic: true`; development uses `evals/datasets/records-dev-v1/records.json` |
+| Called by | the Core runner, once before `kb_researcher` and once before `billing_agent`; the model cannot call it or pass arguments |
+| Input | ticket text (untrusted: it can only name a reference), the category from the classifier, the customer from the trusted ticket context |
+| Output | plain text up to 200 UTF-8 bytes, or `not found` |
+
+- `lookup_billing`: invoices named in the text that belong to the customer; for a billing ticket that names none, the two latest invoices of the customer.
+- `search_knowledge`: the same for orders (one, shipping tickets); otherwise the policy with the best title match, at least two different words.
+- A record of another customer gives the same answer as a missing one. Without a customer only policies can be found.
+- Read-only: no write, network, payment, message or cancellation method exists. The file is read once.
+- The records hold no expected answer, rubric or instruction to the model. Expectations are in `cases.jsonl`, which never reaches a prompt.
+- A file with other fields, without `synthetic: true`, or a result over the bound raises `RecordsError`.

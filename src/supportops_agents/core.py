@@ -23,6 +23,7 @@ class SharedState:
     approved: bool = False
     escalation_reason: str = ""
     trace: list[StepRecord] = field(default_factory=list)
+    evidence: list[str] = field(default_factory=list)
 
     def as_payload(self) -> dict[str, Any]:
         return {
@@ -35,13 +36,20 @@ class SharedState:
             "response": self.response,
         }
 
+    def records_payload(self, agent: str) -> dict[str, Any]:
+        """With records, a worker gets the ticket and only the context it uses; the customer never reaches the model."""
+        needed = {"kb_researcher": ("kb_context",), "billing_agent": ("billing_context",),
+                  "responder": ("kb_context", "billing_context")}.get(agent, ())
+        ticket = {"id": self.ticket.id, "subject": self.ticket.subject, "description": self.ticket.description}
+        return {"ticket": ticket, **{name: getattr(self, name) for name in needed}}
+
 
 class CoreTriageRunner:
     name = "core"
     max_provider_calls = 4
 
     def run(self, ticket: Ticket, *, llm: LLMClient, max_steps: int = 4,
-            fixture_dispatcher=None, fixture_run_id=None, fixture_tenant=None) -> TriageResult:
+            fixture_dispatcher=None, fixture_run_id=None, fixture_tenant=None, records=None) -> TriageResult:
         if not isinstance(ticket, Ticket):
             raise TypeError("ticket must be a Ticket")
         if isinstance(max_steps, bool) or not isinstance(max_steps, int) or max_steps < 1:
@@ -58,11 +66,22 @@ class CoreTriageRunner:
                     or not isinstance(fixture_run_id, str) or not isinstance(fixture_tenant, str)):
                 raise ValueError("fixture dispatch requires a fake client and explicit fixture context")
 
+        if records is not None:
+            from .records import SyntheticRecords
+            if type(records) is not SyntheticRecords or fixture_dispatcher is not None:
+                raise ValueError("records must be the read-only synthetic source, without a fixture dispatcher")
+
         state = SharedState(ticket=ticket)
         workers = ("classifier", "kb_researcher", "billing_agent", "responder")
         while len(state.trace) < max_steps:
             agent = workers[min(len(state.trace), len(workers) - 1)]
-            output = llm.complete(agent, state.as_payload())
+            if records is not None and agent in ("kb_researcher", "billing_agent"):
+                lookup, name = ((records.search_knowledge, "kb_context") if agent == "kb_researcher"
+                                else (records.lookup_billing, "billing_context"))
+                found = lookup(ticket.description, state.category, ticket.customer_id)
+                setattr(state, name, found)
+                state.evidence.append(found)
+            output = llm.complete(agent, state.as_payload() if records is None else state.records_payload(agent))
             if not isinstance(output, dict):
                 raise InvalidAgentResponse(f"{agent} must return a dictionary")
             step = len(state.trace) + 1
@@ -124,4 +143,5 @@ def _result(state: SharedState, stop_reason: str) -> TriageResult:
     action = "escalate" if stop_reason != "approved" else "respond"
     decision = TriageDecision(action=action, category=state.category, response=state.response,
                               approved=state.approved, reason=state.escalation_reason)
-    return TriageResult(decision=decision, trace=list(state.trace), usage=Usage(), stop_reason=stop_reason)
+    return TriageResult(decision=decision, trace=list(state.trace), usage=Usage(), stop_reason=stop_reason,
+                        evidence=tuple(state.evidence))

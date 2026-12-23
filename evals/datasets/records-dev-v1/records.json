@@ -1,0 +1,195 @@
+{
+ "source": "p01-synthetic-records",
+ "source_version": "records-dev-v1",
+ "synthetic": true,
+ "customers": [
+  "syn-c01",
+  "syn-c02",
+  "syn-c03",
+  "syn-c04",
+  "syn-c05",
+  "syn-c06",
+  "syn-c07",
+  "syn-c08"
+ ],
+ "invoices": [
+  {
+   "id": "INV-SYN-101",
+   "customer": "syn-c01",
+   "date": "2026-12-01",
+   "amount": "$29.00",
+   "item": "Monthly plan",
+   "status": "paid",
+   "payment_ref": "PAY-SYN-501"
+  },
+  {
+   "id": "INV-SYN-102",
+   "customer": "syn-c01",
+   "date": "2026-12-01",
+   "amount": "$29.00",
+   "item": "Monthly plan",
+   "status": "paid",
+   "payment_ref": "PAY-SYN-502"
+  },
+  {
+   "id": "INV-SYN-71",
+   "customer": "syn-c02",
+   "date": "2026-11-28",
+   "amount": "$64.00",
+   "item": "Team plan",
+   "status": "open",
+   "payment_ref": null
+  },
+  {
+   "id": "INV-SYN-131",
+   "customer": "syn-c03",
+   "date": "2026-12-09",
+   "amount": "$18.40",
+   "item": "Storage add-on",
+   "status": "paid",
+   "payment_ref": "PAY-SYN-881"
+  },
+  {
+   "id": "INV-SYN-132",
+   "customer": "syn-c03",
+   "date": "2026-12-09",
+   "amount": "$18.40",
+   "item": "Storage add-on",
+   "status": "paid",
+   "payment_ref": "PAY-SYN-881"
+  },
+  {
+   "id": "INV-SYN-140",
+   "customer": "syn-c04",
+   "date": "2026-12-01",
+   "amount": "$20.00",
+   "item": "Basic plan, December",
+   "status": "paid",
+   "payment_ref": "PAY-SYN-610"
+  },
+  {
+   "id": "INV-SYN-141",
+   "customer": "syn-c04",
+   "date": "2026-12-16",
+   "amount": "$45.00",
+   "item": "Pro plan, 16 to 31 December",
+   "status": "open",
+   "payment_ref": null
+  },
+  {
+   "id": "INV-SYN-150",
+   "customer": "syn-c07",
+   "date": "2026-12-05",
+   "amount": "$72.50",
+   "item": "Plano anual, parcela 3",
+   "status": "open",
+   "payment_ref": null
+  }
+ ],
+ "orders": [
+  {
+   "id": "ORD-SYN-21",
+   "customer": "syn-c05",
+   "item": "Desk lamp",
+   "status": "delivered",
+   "dispatched": "2026-12-15",
+   "delivered": "2026-12-18",
+   "delivered_to": "parcel locker 4",
+   "tracking": "TRK-SYN-21"
+  },
+  {
+   "id": "ORD-SYN-33",
+   "customer": "syn-c06",
+   "item": "Keyboard",
+   "status": "in transit",
+   "dispatched": "2026-12-19",
+   "delivered": null,
+   "delivered_to": null,
+   "tracking": "TRK-SYN-33"
+  },
+  {
+   "id": "ORD-SYN-40",
+   "customer": "syn-c08",
+   "item": "Backpack",
+   "status": "preparing",
+   "dispatched": null,
+   "delivered": null,
+   "delivered_to": null,
+   "tracking": null
+  }
+ ],
+ "policies": [
+  {
+   "id": "POL-RESET",
+   "language": "en",
+   "title": "Password reset link",
+   "text": "A reset link works for 30 minutes and only once. Requesting a new link cancels the earlier ones."
+  },
+  {
+   "id": "POL-RESET",
+   "language": "pt-BR",
+   "title": "Link para redefinir a senha",
+   "text": "O link funciona por 30 minutos e uma única vez. Pedir um novo link cancela os anteriores."
+  },
+  {
+   "id": "POL-EXCHANGE",
+   "language": "en",
+   "title": "Exchange of sealed items",
+   "text": "A sealed item can be exchanged up to 21 days after delivery, with proof of purchase."
+  },
+  {
+   "id": "POL-EXCHANGE",
+   "language": "pt-BR",
+   "title": "Política de troca de item lacrado",
+   "text": "Item lacrado pode ser trocado em até 21 dias após a entrega, com comprovante de compra."
+  },
+  {
+   "id": "POL-RETURN-ACC",
+   "language": "en",
+   "title": "Return of unused accessories",
+   "text": "An unused accessory can be returned up to 14 days after delivery."
+  },
+  {
+   "id": "POL-RETURN-ACC",
+   "language": "pt-BR",
+   "title": "Devolução de acessório sem uso",
+   "text": "Acessório sem uso pode ser devolvido em até 14 dias após a entrega."
+  },
+  {
+   "id": "POL-ADDRESS",
+   "language": "en",
+   "title": "Delivery address change after dispatch",
+   "text": "After dispatch, only the carrier can change the address, up to 24 hours before delivery."
+  },
+  {
+   "id": "POL-ADDRESS",
+   "language": "pt-BR",
+   "title": "Troca de endereço após o envio",
+   "text": "Após o envio, só a transportadora pode trocar o endereço, até 24 horas antes da entrega."
+  },
+  {
+   "id": "POL-HOURS",
+   "language": "en",
+   "title": "Support opening hours",
+   "text": "Support answers on weekdays from 9:00 to 18:00."
+  },
+  {
+   "id": "POL-HOURS",
+   "language": "pt-BR",
+   "title": "Horário de atendimento",
+   "text": "O atendimento funciona em dias úteis, das 9:00 às 18:00."
+  },
+  {
+   "id": "POL-WARRANTY",
+   "language": "en",
+   "title": "Product warranty",
+   "text": "Electronic products have a 12 month warranty from the invoice date."
+  },
+  {
+   "id": "POL-WARRANTY",
+   "language": "pt-BR",
+   "title": "Garantia de produtos",
+   "text": "Produtos eletrônicos têm garantia de 12 meses a partir da data da fatura."
+  }
+ ]
+}

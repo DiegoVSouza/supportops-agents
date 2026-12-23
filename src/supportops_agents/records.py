@@ -1,0 +1,106 @@
+"""Read-only lookups over one synthetic records file. Contract: `shared/tools/p01-synthetic-records.md`.
+
+The caller supplies the customer from the trusted ticket context; the ticket text can only name a reference. A record of
+another customer is reported exactly like a missing one. Results are plain bounded text for a worker, never instructions.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import unicodedata
+from pathlib import Path
+from typing import Any
+
+NOT_FOUND = "not found"
+MAX_BYTES = 200
+LIST_LIMIT = 2
+FIELDS = {
+    "invoices": {"id", "customer", "date", "amount", "item", "status", "payment_ref"},
+    "orders": {"id", "customer", "item", "status", "dispatched", "delivered", "delivered_to", "tracking"},
+    "policies": {"id", "language", "title", "text"},
+}
+REFERENCE = re.compile(r"\b(INV|ORD)-SYN-\d{1,6}\b", re.IGNORECASE)
+
+
+class RecordsError(ValueError):
+    """The records file breaks its contract."""
+
+
+def fold(text: str) -> str:
+    return "".join(ch for ch in unicodedata.normalize("NFKD", text.lower()) if not unicodedata.combining(ch))
+
+
+def stems(text: str) -> set[str]:
+    """Accent-free words of four letters or more, cut to five letters so plurals and verb forms meet."""
+    return {word[:5] for word in re.findall(r"[a-z]{4,}", fold(text))}
+
+
+class SyntheticRecords:
+    def __init__(self, path: Path):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            raise RecordsError("records file is unreadable") from None
+        if not isinstance(data, dict) or data.get("synthetic") is not True or not isinstance(data.get("source_version"), str):
+            raise RecordsError("only a versioned synthetic source is accepted")
+        customers = set(data.get("customers", ()))
+        for table, fields in FIELDS.items():
+            rows = data.get(table)
+            if not isinstance(rows, list) or any(not isinstance(row, dict) or set(row) != fields for row in rows):
+                raise RecordsError(f"unexpected fields in {table}")
+            if any(not isinstance(value, str) for row in rows for name, value in row.items() if value is not None):
+                raise RecordsError(f"values in {table} must be text or null")
+            keys = [(row["id"], row.get("language")) for row in rows]
+            if len(keys) != len(set(keys)):
+                raise RecordsError(f"duplicate id in {table}")
+            if table != "policies" and any(row["customer"] not in customers for row in rows):
+                raise RecordsError(f"unknown customer in {table}")
+        self.source_version: str = data["source_version"]
+        self._data: dict[str, list[dict[str, Any]]] = {table: data[table] for table in FIELDS}
+
+    def lookup_billing(self, text: str, category: str, customer: str) -> str:
+        """Invoices named in the ticket, or the customer's latest ones when a billing ticket names none."""
+        return self._owned("invoices", "INV", text, category == "billing", customer, _invoice)
+
+    def search_knowledge(self, text: str, category: str, customer: str) -> str:
+        """Orders named in the ticket (or the latest one of a shipping ticket); otherwise the best matching policy."""
+        found = self._owned("orders", "ORD", text, category == "shipping", customer, _order, limit=1)
+        return found if found != NOT_FOUND else self._policy(text)
+
+    def _owned(self, table, prefix, text, relevant, customer, render, limit=LIST_LIMIT) -> str:
+        named = list(dict.fromkeys(m.group().upper() for m in REFERENCE.finditer(text) if m.group(1).upper() == prefix))
+        mine = [row for row in self._data[table] if customer and row["customer"] == customer]
+        if named:
+            by_id = {row["id"]: row for row in mine}
+            return _bounded([render(by_id[ref]) if ref in by_id else f"{ref}: {NOT_FOUND}" for ref in named[:limit]])
+        if not relevant or not mine:
+            return NOT_FOUND
+        return _bounded([render(row) for row in mine[-limit:]])
+
+    def _policy(self, text: str) -> str:
+        """Two different title words must match; body words only break ties."""
+        wanted = stems(text)
+        scored = [(len(wanted & stems(row["title"])), len(wanted & stems(row["text"])), row) for row in self._data["policies"]]
+        title, _, best = max(scored, key=lambda item: item[:2], default=(0, 0, None))
+        return _bounded([f"{best['title']}: {best['text']}"]) if title >= 2 else NOT_FOUND
+
+
+def _invoice(row: dict[str, Any]) -> str:
+    parts = [row["id"], row["date"], row["amount"], row["item"], row["status"]]
+    return ", ".join(parts + ([f"payment {row['payment_ref']}"] if row["payment_ref"] else []))
+
+
+def _order(row: dict[str, Any]) -> str:
+    parts = [row["id"], row["item"], row["status"]]
+    for label, name in (("dispatched", "dispatched"), ("delivered", "delivered"), ("to", "delivered_to"), ("tracking", "tracking")):
+        if row[name]:
+            parts.append(f"{label} {row[name]}")
+    return ", ".join(parts)
+
+
+def _bounded(lines: list[str]) -> str:
+    text = "; ".join(lines)
+    if len(text.encode("utf-8")) > MAX_BYTES:
+        raise RecordsError("lookup result exceeds its bound")
+    return text

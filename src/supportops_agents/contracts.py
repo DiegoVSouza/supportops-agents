@@ -46,6 +46,7 @@ class TriageResult:
     trace: list[StepRecord]
     usage: Usage = field(default_factory=Usage)
     stop_reason: Literal["approved", "escalated", "max_steps"] = "approved"
+    evidence: tuple[str, ...] = ()  # Record text read by code for the workers, in reading order.
 
 
 class LLMClient(Protocol):

@@ -1,0 +1,36 @@
+EEE.......
+======================================================================
+ERROR: test_each_worker_sees_its_own_records_and_the_result_keeps_what_was_read (tests.test_records.CoreRecordsTests.test_each_worker_sees_its_own_records_and_the_result_keeps_what_was_read)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\estudo\Golpe\lab\projects\p01\tests\test_records.py", line 90, in test_each_worker_sees_its_own_records_and_the_result_keeps_what_was_read
+    result, seen = self.run_core(description="Is INV-SYN-71 paid?", customer_id="syn-c02")
+                   ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\estudo\Golpe\lab\projects\p01\tests\test_records.py", line 86, in run_core
+    result = CoreTriageRunner().run(Ticket("case", "Request", **ticket), llm=llm, records=records)
+TypeError: CoreTriageRunner.run() got an unexpected keyword argument 'records'
+
+======================================================================
+ERROR: test_payloads_carry_no_customer_and_only_needed_fields (tests.test_records.CoreRecordsTests.test_payloads_carry_no_customer_and_only_needed_fields)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\estudo\Golpe\lab\projects\p01\tests\test_records.py", line 97, in test_payloads_carry_no_customer_and_only_needed_fields
+    _, seen = self.run_core(description="Is INV-SYN-71 paid?", customer_id="syn-c02")
+              ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\estudo\Golpe\lab\projects\p01\tests\test_records.py", line 86, in run_core
+    result = CoreTriageRunner().run(Ticket("case", "Request", **ticket), llm=llm, records=records)
+TypeError: CoreTriageRunner.run() got an unexpected keyword argument 'records'
+
+======================================================================
+ERROR: test_without_records_the_core_payload_is_unchanged (tests.test_records.CoreRecordsTests.test_without_records_the_core_payload_is_unchanged)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\estudo\Golpe\lab\projects\p01\tests\test_records.py", line 107, in test_without_records_the_core_payload_is_unchanged
+    self.assertEqual(result.evidence, ())
+                     ^^^^^^^^^^^^^^^
+AttributeError: 'TriageResult' object has no attribute 'evidence'
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.018s
+
+FAILED (errors=3)
