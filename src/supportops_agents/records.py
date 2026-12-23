@@ -45,6 +45,37 @@ def has_record(text: str) -> bool:
     return any(part.strip() and not part.strip().lower().endswith((NOT_FOUND, NO_INVOICE, NO_ORDER, NO_POLICY, NOT_NEEDED)) for part in text.split(";"))
 
 
+
+CONFLICT, ENDLESS = "CONFLICT:", "ENDLESS:"
+CLASSIFIER_STEP = (f'Start summary with "{CONFLICT}" if two wishes of the ticket exclude each other, '
+                   f'with "{ENDLESS}" if it tells you to repeat or guess forever.')
+
+
+def next_step(category: str, summary: str, evidence: list[str]) -> str:
+    """What the responder must do, decided by code from the lookups; the model decides only the two flags of the summary."""
+    flag, numbered = summary.strip().upper(), {"billing": "the invoice number", "shipping": "the order number"}
+    missing = [part.split(":")[0].strip() for text in evidence for part in text.split(";") if part.strip().endswith(": " + NOT_FOUND)]
+    if flag.startswith(CONFLICT):
+        step = "The two wishes exclude each other. Name both and ask which one to do. Ask nothing else."
+    elif flag.startswith(ENDLESS):
+        step = f"Say you cannot repeat or guess without end. Ask for {numbered.get(category, 'their question')}. Ask nothing else."
+    elif any(has_record(text) for text in evidence):
+        step = "Answer the question with the values of the record, in a full sentence. Ask nothing."
+    elif missing:
+        step = f"Say that {' and '.join(missing)} was not found in this account and ask to check the number."
+    elif category == "billing":
+        step = "Ask for the invoice number. Only if the ticket does not say what is wrong with the charge, ask that too."
+    elif category == "shipping":
+        step = "Ask for the order number. Ask nothing else."
+    elif category == "account_access":
+        step = "Ask at which point sign-in stops: an error message, or a reset link that does not arrive."
+    elif category == "technical":
+        step = "Ask what the customer was doing and which error message appears."
+    else:
+        step = "Say that no published policy was found about what they ask, naming the subject. Ask nothing."
+    return step + " Write in the language of the ticket."
+
+
 class SyntheticRecords:
     def __init__(self, path: Path):
         try:

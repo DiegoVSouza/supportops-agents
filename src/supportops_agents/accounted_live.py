@@ -194,7 +194,7 @@ def build_payload(
 ) -> dict[str, Any]:
     if agent not in CONTRACTS:
         raise BoundaryError("worker_contract")
-    fields = {"ticket", "category", "classification", "kb_context", "billing_context", "response"}
+    fields = {"ticket", "category", "classification", "kb_context", "billing_context", "response", "next_step"}
     if not isinstance(state, Mapping) or set(state) - fields:
         raise BoundaryError("worker_contract")
     ticket = state.get("ticket", {})

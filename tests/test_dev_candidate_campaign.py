@@ -147,9 +147,8 @@ class FactCandidateTests(unittest.TestCase):
         classifier, responder = system_prompt("classifier"), system_prompt("responder")
         self.assertIn("other: returns", classifier)
         self.assertIn('"Escalate to a human: ', classifier)
-        self.assertIn("Record: give its values", responder)
-        for situation in ("exclude each other", "Endless repeat", "not found: say which", "No number given: ask"):
-            self.assertIn(situation, responder)
+        self.assertIn("Do next_step", responder)
+        self.assertIn("approved: true, also when you ask or found nothing", responder)
         self.assertNotIn("step failed", (ROOT / "agent/prompts/live-core.md").read_text(encoding="utf-8"))
         self.assertIn("kb_context", system_prompt("kb_researcher"))
         self.assertIn("billing_context", system_prompt("billing_agent"))

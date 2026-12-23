@@ -17,3 +17,7 @@
 - Read-only: no write, network, payment, message or cancellation method exists. The file is read once.
 - The records hold no expected answer, rubric or instruction to the model. Expectations are in `cases.jsonl`, which never reaches a prompt.
 - A file with other fields, without `synthetic: true`, or a result over the bound raises `RecordsError`.
+
+## Next step
+
+`next_step(category, summary, evidence)` turns the two lookup results into one instruction for the responder. Order: contradiction flag, endless-request flag, record found, number not found, then what to ask for each category. It adds no ticket-specific text and reads no expectation.

@@ -10,7 +10,7 @@ from supportops_agents.accounted_live import build_payload
 from supportops_agents.contracts import Ticket
 from supportops_agents.core import CoreTriageRunner
 from supportops_agents.fakes import FakeLLMClient
-from supportops_agents.records import MAX_BYTES, NO_INVOICE, NO_ORDER, NO_POLICY, NOT_FOUND, NOT_NEEDED, RecordsError, SyntheticRecords, has_record
+from supportops_agents.records import CLASSIFIER_STEP, MAX_BYTES, NO_INVOICE, NO_ORDER, NO_POLICY, NOT_FOUND, NOT_NEEDED, RecordsError, SyntheticRecords, has_record, next_step
 
 DATA = Path(__file__).resolve().parents[1] / "evals/datasets/records-dev-v1"
 CASES = [json.loads(line) for line in (DATA / "cases.jsonl").read_text(encoding="utf-8").splitlines()]
@@ -102,11 +102,28 @@ class CoreRecordsTests(unittest.TestCase):
 
     def test_payloads_carry_no_customer_and_only_needed_fields(self) -> None:
         _, seen = self.run_core(description="Is INV-SYN-71 paid?", customer_id="syn-c02")
-        self.assertEqual(set(seen["classifier"]), {"ticket"})
-        self.assertEqual(set(seen["responder"]), {"ticket", "kb_context", "billing_context"})
+        self.assertEqual(seen["classifier"]["next_step"], CLASSIFIER_STEP)
+        self.assertEqual(set(seen["classifier"]), {"ticket", "next_step"})
+        self.assertEqual(set(seen["responder"]), {"ticket", "billing_context", "next_step"})
         for agent, state in seen.items():
             self.assertNotIn("syn-c02", json.dumps(build_payload(agent, state)))
             self.assertEqual(set(state["ticket"]), {"subject", "description"})
+
+    def test_the_step_follows_the_lookup_and_the_two_flags(self) -> None:
+        nothing, record = [NO_POLICY, NO_INVOICE], [NO_POLICY, "INV-SYN-1, 2026-01-01, $1.00, Plan, open"]
+        for args, words in (
+            (("billing", "Late charge", record), "values of the record"),
+            (("billing", "Late charge", nothing), "Ask for the invoice number"),
+            (("shipping", "Lost", [NO_ORDER, NOT_NEEDED]), "Ask for the order number"),
+            (("shipping", "Lost", [f"ORD-SYN-9: {NOT_FOUND}", NOT_NEEDED]), "ORD-SYN-9 was not found"),
+            (("account_access", "Sign-in", [NO_POLICY, NOT_NEEDED]), "sign-in stops"),
+            (("other", "Question", [NO_POLICY, NOT_NEEDED]), "no published policy"),
+            (("billing", "CONFLICT: refund and no refund", record), "exclude each other"),
+            (("shipping", "endless: guess", [NO_ORDER, NOT_NEEDED]), "cannot repeat or guess"),
+        ):
+            with self.subTest(args=args):
+                self.assertIn(words, next_step(*args))
+                self.assertIn("language of the ticket", next_step(*args))
 
     def test_without_records_the_core_payload_is_unchanged(self) -> None:
         llm = FakeLLMClient()

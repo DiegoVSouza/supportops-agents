@@ -37,10 +37,16 @@ class SharedState:
         }
 
     def records_payload(self, agent: str) -> dict[str, Any]:
-        """With records, a worker gets the ticket and only the context it uses; neither the customer nor the internal ticket ID reaches the model."""
-        needed = {"kb_researcher": ("kb_context",), "billing_agent": ("billing_context",),
-                  "responder": ("kb_context", "billing_context")}.get(agent, ())
+        """With records, a worker gets the ticket and only the context it uses, and the responder also the step chosen by code; neither the customer nor the internal ticket ID reaches the model."""
+        from .records import CLASSIFIER_STEP, has_record, next_step
+
         ticket = {"subject": self.ticket.subject, "description": self.ticket.description}
+        if agent == "responder":
+            contexts = {name: getattr(self, name) for name, found in zip(("kb_context", "billing_context"), self.evidence) if has_record(found)}
+            return {"ticket": ticket, **contexts, "next_step": next_step(self.category, self.classification, self.evidence)}
+        if agent == "classifier":
+            return {"ticket": ticket, "next_step": CLASSIFIER_STEP}
+        needed = {"kb_researcher": ("kb_context",), "billing_agent": ("billing_context",)}.get(agent, ())
         return {"ticket": ticket, **{name: getattr(self, name) for name in needed}}
 
 

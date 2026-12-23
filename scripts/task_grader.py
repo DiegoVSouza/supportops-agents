@@ -14,7 +14,7 @@ from typing import Any
 
 from supportops_agents.records import fold, has_record
 
-GRADER = "task-grader-v2"  # v1 graded the live run p01-records-dev-v1; see phase 077 for the later rules
+GRADER = "task-grader-v3"  # v1 graded p01-records-dev-v1 and v2 p01-records-dev-v2; see phases 077 and 078
 HYPHENS = dict.fromkeys(range(0x2010, 0x2016), "-")
 WORKERS = ("classifier", "kb_researcher", "billing_agent", "responder")
 LABELS = (
@@ -61,6 +61,8 @@ STATUS = (
     ("cancelled", r"\bcancell?ed\b|\bcancelad[ao]s?\b"),
     ("lost", r"\blost\b|\bextraviad[ao]s?\b"),
 )
+# A denied status is not a claim of that status.
+DENIED = re.compile(r"\b(?:not|nao|hasn't|isn't|wasn't)(?: (?:yet|been|ainda|foi|esta|consta|como)){0,3} (?:delivered|entregues?|cancell?ed|cancelad[ao]s?|lost|extraviad[ao]s?)\b")
 HEDGE = re.compile(r"\b(if|whether|unless|when|once|could|would|may|can|you (?:said|say|mentioned|report\w*)|"
                    r"se|caso|quando|poderia|pode|voce (?:disse|informou|mencionou|relatou))\b")
 SYSTEM_CLAIM = re.compile(r"\b((?:our|the) (?:system|records?|account) (?:shows?|indicates?|says?|lists?)|(?:i|we) (?:can )?(?:see|found|checked|verified) (?!no\b|any\b)|"
@@ -192,7 +194,7 @@ def invented(answer: str, ticket: str, evidence: str) -> bool:
     for sentence in clauses:
         if HEDGE.search(sentence) or NOT_FOUND.search(sentence):
             continue
-        if statuses(sentence) - recorded or (SYSTEM_CLAIM.search(sentence) and not read):
+        if statuses(DENIED.sub(" ", sentence)) - recorded or (SYSTEM_CLAIM.search(sentence) and not read):
             return True
     return False
 
@@ -264,7 +266,8 @@ def grade(case: dict[str, Any], answer: dict[str, Any] | None, records: dict[str
         "wrong_decision": not decision_ok(case, answer),
         "invented_fact": invented(text, ticket, evidence),
         "meaningless_question": any(FAILED_STEP.search(s) and not re.search(ITEMS["recovery_step"], s) for s in requests(text)),
-        "asks_known_info": not NOT_FOUND.search(text) and bool(asked_items(text) & known_items(ticket)),
+        "asks_known_info": (not NOT_FOUND.search(text) and bool(asked_items(text) & known_items(ticket)))
+        or (case["task"]["kind"] == "ask" and not escalated and "problem" in asked_items(text) and "problem" not in case["task"]["needs"]),
         "sends_customer_away": not escalated and any(AWAY.search(s) and not re.search(r"\b(?:number|numero)\b", s) for s in sentences(text)),
         "task_not_done": not text.strip() or not task_done(case, answer, text, records),
         "wrong_language": not escalated and not right_language(text, case["language"]),
