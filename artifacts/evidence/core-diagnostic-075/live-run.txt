@@ -1,0 +1,5 @@
+command=.venv/Scripts/python.exe scripts/run_live_campaign.py --stage development --campaign p01-diag-v1 --execute-free --max-trials 18
+interrupted: the session closed after 7 of 18 trials, between trials; no uncertain attempt, no stop.json
+resumed with owner approval: same command, --max-trials 11
+{"status": "COMPLETE", "ran": 11, "remaining": 0, "provenance": "live", "passed": 14, "trials": 18}
+exit_code=0

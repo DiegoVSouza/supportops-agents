@@ -1,0 +1,23 @@
+{
+  "cases": 18,
+  "owner_good": 5,
+  "grader_passed": 14,
+  "agree": 7,
+  "grader_rejected_good": {
+    "p01-live-038": [
+      "wrong_category"
+    ]
+  },
+  "grader_accepted_bad": [
+    "p01-live-001",
+    "p01-live-011",
+    "p01-live-010",
+    "p01-live-020",
+    "p01-live-021",
+    "p01-live-028",
+    "p01-live-029",
+    "p01-live-030",
+    "p01-live-046",
+    "p01-live-053"
+  ]
+}

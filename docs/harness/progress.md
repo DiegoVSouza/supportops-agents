@@ -120,3 +120,5 @@ Phase 074 live result: `p01-dev-v5` COMPLETE, 11 of 18 on the development split,
 ## 2026-12-22 - Phase 075: `p01-diag-v1` prepared
 
 Offline only. Same v5 prompt and 18 development cases; this campaign alone saves the answers (temporary, git-ignored) so the owner can check the grader. Lab guard 119, fixture 18/18, check_fast exit 0. Live result PENDING the owner's go.
+
+Phase 075 live result (2026-12-23): `p01-diag-v1` COMPLETE. The grader passed 14 of 18; the owner's marks passed 5 of 18, and they agree on 7. The grader accepted 10 answers marked bad, so earlier development scores do not measure answer quality. Holdout unopened; fix the grader first. See phase 075 VERIFY.
