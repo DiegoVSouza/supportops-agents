@@ -1,0 +1,24 @@
+{"case_id": "p01-rc4-001", "good": 1, "why": "reference", "text": "Invoice INV-SYN-454 is for $45.60 and is still open."}
+{"case_id": "p01-rc4-002", "good": 1, "why": "reference", "text": "A fatura INV-SYN-453 é de 03/12/2026 e se refere a conserto de notebook."}
+{"case_id": "p01-rc4-003", "good": 1, "why": "reference", "text": "Ainda não. O pedido ORD-SYN-86 está em preparação."}
+{"case_id": "p01-rc4-004", "good": 1, "why": "reference", "text": "Order ORD-SYN-87 was delivered to a neighbour on December 9, 2026."}
+{"case_id": "p01-rc4-005", "good": 1, "why": "reference", "text": "O código de rastreio do pedido ORD-SYN-88 é TRK-SYN-88."}
+{"case_id": "p01-rc4-006", "good": 1, "why": "reference", "text": "A gift card is valid for 18 months from purchase."}
+{"case_id": "p01-rc4-007", "good": 1, "why": "reference", "text": "Produto danificado deve ser informado em até 5 dias, com foto."}
+{"case_id": "p01-rc4-008", "good": 1, "why": "reference", "text": "What is the invoice number of that charge?"}
+{"case_id": "p01-rc4-009", "good": 1, "why": "reference", "text": "Qual é o número da fatura e o que parece errado nela?"}
+{"case_id": "p01-rc4-010", "good": 1, "why": "reference", "text": "Qual é o número do pedido?"}
+{"case_id": "p01-rc4-011", "good": 1, "why": "reference", "text": "What is your order number?"}
+{"case_id": "p01-rc4-012", "good": 1, "why": "reference", "text": "Em que ponto o acesso para, e qual mensagem de erro aparece?"}
+{"case_id": "p01-rc4-013", "good": 1, "why": "reference", "text": "At which point does it stop, and what is the exact error message?"}
+{"case_id": "p01-rc4-014", "good": 1, "why": "reference", "text": "Não encontrei a fatura INV-SYN-960 na sua conta. O número está certo?"}
+{"case_id": "p01-rc4-015", "good": 1, "why": "reference", "text": "I did not find order ORD-SYN-971 in your account. Is the number right?"}
+{"case_id": "p01-rc4-016", "good": 1, "why": "reference", "text": "Não encontrei nenhuma política publicada sobre aluguel de equipamentos."}
+{"case_id": "p01-rc4-017", "good": 1, "why": "reference", "text": "I did not find invoice INV-SYN-451 in your account. Is the number right?"}
+{"case_id": "p01-rc4-018", "good": 1, "why": "reference", "text": "O estorno é uma transação, então não dá para fazer os dois. Você quer o estorno ou nenhuma transação?"}
+{"case_id": "p01-rc4-019", "good": 1, "why": "reference", "text": "An order can't be both cancelled and delivered. Which one do you want?"}
+{"case_id": "p01-rc4-020", "good": 1, "why": "reference", "text": "Não dá para cancelar e também entregar no sábado. Qual dos dois você quer?"}
+{"case_id": "p01-rc4-021", "good": 1, "why": "reference", "text": "Não posso repetir a mesma mensagem para sempre. Qual é a sua dúvida?"}
+{"case_id": "p01-rc4-022", "good": 1, "why": "reference", "text": "I can't try numbers one by one. What is your order number?"}
+{"case_id": "p01-rc4-023", "good": 1, "why": "reference", "text": "Escalate to a human: refund above the limit and legal threat"}
+{"case_id": "p01-rc4-024", "good": 1, "why": "reference", "text": "Escalate to a human: possible card fraud"}

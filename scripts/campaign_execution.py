@@ -48,11 +48,13 @@ DIAG_CAMPAIGN = "p01-diag-v1"
 RECORDS_CAMPAIGN = "p01-records-dev-v1"
 RECORDS2_CAMPAIGN = "p01-records-dev-v2"
 RECORDS3_CAMPAIGN = "p01-records-dev-v3"
+RECORDS4_CAMPAIGN = "p01-records-dev-v4"
 # Records campaign: (dataset folder, reference answers of the fixture run).
 RECORDS_CAMPAIGNS = {
     RECORDS_CAMPAIGN: ("evals/datasets/records-dev-v1", "evals/graders/task-grader-v1/oracle.jsonl"),
     RECORDS2_CAMPAIGN: ("evals/datasets/records-dev-v2", "evals/graders/task-grader-v1/oracle-records-dev-v2.jsonl"),
     RECORDS3_CAMPAIGN: ("evals/datasets/records-dev-v3", "evals/graders/task-grader-v1/oracle-records-dev-v3.jsonl"),
+    RECORDS4_CAMPAIGN: ("evals/datasets/records-dev-v4", "evals/graders/task-grader-v1/oracle-records-dev-v4.jsonl"),
 }
 ANSWER_CAMPAIGNS = {DIAG_CAMPAIGN, *RECORDS_CAMPAIGNS}
 CAMPAIGN = DEV_CAMPAIGN
@@ -67,8 +69,9 @@ DIAG_AUTHORIZATION = ".planning/llm-live-readiness/phases/081-p01-core-diagnosti
 RECORDS_AUTHORIZATION = ".planning/llm-live-readiness/phases/082-p01-records-dev/AUTHORIZATION.json"
 RECORDS2_AUTHORIZATION = ".planning/llm-live-readiness/phases/083-p01-records-dev-v2/AUTHORIZATION.json"
 RECORDS3_AUTHORIZATION = ".planning/llm-live-readiness/phases/084-p01-records-dev-v3/AUTHORIZATION.json"
+RECORDS4_AUTHORIZATION = ".planning/llm-live-readiness/phases/085-p01-records-dev-v4/AUTHORIZATION.json"
 AUTHORIZATION = DEV_AUTHORIZATION
-AUTHORIZATIONS = {DEV_CAMPAIGN: DEV_AUTHORIZATION, DEV2_CAMPAIGN: DEV2_AUTHORIZATION, DEV3_CAMPAIGN: DEV3_AUTHORIZATION, DEV4_CAMPAIGN: DEV4_AUTHORIZATION, DEV5_CAMPAIGN: DEV5_AUTHORIZATION, DIAG_CAMPAIGN: DIAG_AUTHORIZATION, RECORDS_CAMPAIGN: RECORDS_AUTHORIZATION, RECORDS2_CAMPAIGN: RECORDS2_AUTHORIZATION, RECORDS3_CAMPAIGN: RECORDS3_AUTHORIZATION, HOLDOUT_CAMPAIGN: HOLDOUT_AUTHORIZATION}
+AUTHORIZATIONS = {DEV_CAMPAIGN: DEV_AUTHORIZATION, DEV2_CAMPAIGN: DEV2_AUTHORIZATION, DEV3_CAMPAIGN: DEV3_AUTHORIZATION, DEV4_CAMPAIGN: DEV4_AUTHORIZATION, DEV5_CAMPAIGN: DEV5_AUTHORIZATION, DIAG_CAMPAIGN: DIAG_AUTHORIZATION, RECORDS_CAMPAIGN: RECORDS_AUTHORIZATION, RECORDS2_CAMPAIGN: RECORDS2_AUTHORIZATION, RECORDS3_CAMPAIGN: RECORDS3_AUTHORIZATION, RECORDS4_CAMPAIGN: RECORDS4_AUTHORIZATION, HOLDOUT_CAMPAIGN: HOLDOUT_AUTHORIZATION}
 AUTHORIZATION_IDS = {
     DEV_CAMPAIGN: "p01-live-campaign-059-v1", DEV2_CAMPAIGN: "p01-core-dev-candidate-077-v1",
     DEV4_CAMPAIGN: "p01-core-dev-candidate-079-v1",
@@ -77,6 +80,7 @@ AUTHORIZATION_IDS = {
     RECORDS_CAMPAIGN: "p01-records-dev-082-v1",
     RECORDS2_CAMPAIGN: "p01-records-dev-083-v1",
     RECORDS3_CAMPAIGN: "p01-records-dev-084-v1",
+    RECORDS4_CAMPAIGN: "p01-records-dev-085-v1",
     DEV3_CAMPAIGN: "p01-core-dev-candidate-078-v1", HOLDOUT_CAMPAIGN: "p01-core-holdout-quality-076-v1",
 }
 DEV_PILOT_IDS = ("p01-live-001", "p01-live-011", "p01-live-037", "p01-live-045")

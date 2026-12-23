@@ -136,3 +136,7 @@ Offline only. The internal ticket ID left the payload, lookups say why there is 
 ## 2026-12-23 - `p01-records-dev-v2` result and phase 078 (Core candidate v8)
 
 Live: 9 of 24 good by a blind Opus 5.6 reviewer that had agreed with the owner on 39 of 42 earlier answers (7 of 7 with a record, 1 of 15 without). Development result. Candidate v8 lets the code choose the responder's next step. `p01-records-dev-v3` is prepared with 24 new tickets and not run: it needs an owner decision on the call cap. See phases 077 and 078 VERIFY.
+
+## 2026-12-23 - `p01-records-dev-v3` result and phase 079 (Core candidate v9)
+
+Live: 18 of 24 good by the blind reviewer, target 20; the fixed grader passed 16. Development result. Candidate v9 names the reply language, says when an order was not dispatched and separates vague charge complaints. `p01-records-dev-v4` is ready with 24 new tickets. See phases 078 and 079 VERIFY.

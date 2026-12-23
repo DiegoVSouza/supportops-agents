@@ -19,9 +19,9 @@ DATA = ROOT / "evals/datasets/records-dev-v1"
 CASES, RECORDS = tg.load(DATA)
 SOURCE = SyntheticRecords(DATA / "records.json")
 NAME = "p01-records-dev-v1"
-OLDER = (DATA, ROOT / "evals/datasets/records-dev-v2")
-NEW = "p01-records-dev-v3"
-NEW_DATA = ROOT / "evals/datasets/records-dev-v3"
+OLDER = (DATA, ROOT / "evals/datasets/records-dev-v2", ROOT / "evals/datasets/records-dev-v3")
+NEW = "p01-records-dev-v4"
+NEW_DATA = ROOT / "evals/datasets/records-dev-v4"
 
 
 class Recorder(ex.ReferenceTransport):
@@ -140,9 +140,9 @@ class NewTicketsCampaignTests(unittest.TestCase):
         self.assertEqual(owner["allocations"][NEW], {
             "stage": "development", "case_ids": [c["case_id"] for c in ex.ordered_cases(self.cases)], "trials_per_case": 1, "max_trials": 24})
         self.assertEqual((ex.AUTHORIZATION_IDS[NEW], ex.AUTHORIZATION),
-                         ("p01-records-dev-084-v1", ".planning/llm-live-readiness/phases/084-p01-records-dev-v3/AUTHORIZATION.json"))
+                         ("p01-records-dev-085-v1", ".planning/llm-live-readiness/phases/085-p01-records-dev-v4/AUTHORIZATION.json"))
         frozen = ex.guard_file_set(ROOT, ROOT.parents[1])
-        self.assertIn("projects/p01/evals/datasets/records-dev-v3/records.json", frozen)
+        self.assertIn("projects/p01/evals/datasets/records-dev-v4/records.json", frozen)
         self.assertNotIn("projects/p01/evals/datasets/records-dev-v1/records.json", frozen)
 
     def test_the_runner_and_the_boundary_share_the_call_cap_the_owner_approved(self) -> None:
@@ -179,7 +179,7 @@ class NewTicketsCampaignTests(unittest.TestCase):
             report = ex.build_report(self.cases, out, provenance="fixture")
             failed = {t["case_id"]: t["errors"] for t in ex.read_jsonl(out / "trials.jsonl") if t["errors"]}
             self.assertEqual((failed, report["live_model"]["passed"], report["dataset"]), ({}, 24, NEW))
-            self.assertNotIn("p01-rc3-", " ".join(transport.sent))
+            self.assertNotIn("p01-rc4-", " ".join(transport.sent))
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(review.main(["sheet", "--run-dir", str(out)]), 0)
             sheet = (out / "review.md").read_text(encoding="utf-8")

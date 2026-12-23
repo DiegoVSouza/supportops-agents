@@ -1,0 +1,134 @@
+{
+ "source": "p01-synthetic-records",
+ "source_version": "records-dev-v4",
+ "synthetic": true,
+ "customers": [
+  "syn-f01",
+  "syn-f02",
+  "syn-f03",
+  "syn-f04",
+  "syn-f05",
+  "syn-f06",
+  "syn-f07"
+ ],
+ "invoices": [
+  {
+   "id": "INV-SYN-451",
+   "customer": "syn-f01",
+   "date": "2026-08-22",
+   "amount": "$61.00",
+   "item": "Annual domain",
+   "status": "paid",
+   "payment_ref": "PAY-SYN-902"
+  },
+  {
+   "id": "INV-SYN-452",
+   "customer": "syn-f01",
+   "date": "2026-11-22",
+   "amount": "$17.25",
+   "item": "Email mailbox",
+   "status": "overdue",
+   "payment_ref": null
+  },
+  {
+   "id": "INV-SYN-453",
+   "customer": "syn-f02",
+   "date": "2026-12-03",
+   "amount": "$220.00",
+   "item": "Conserto de notebook",
+   "status": "paid",
+   "payment_ref": "PAY-SYN-917"
+  },
+  {
+   "id": "INV-SYN-454",
+   "customer": "syn-f03",
+   "date": "2026-12-12",
+   "amount": "$45.60",
+   "item": "Gift card",
+   "status": "open",
+   "payment_ref": null
+  }
+ ],
+ "orders": [
+  {
+   "id": "ORD-SYN-86",
+   "customer": "syn-f04",
+   "item": "Tapete",
+   "status": "preparing",
+   "dispatched": null,
+   "delivered": null,
+   "delivered_to": null,
+   "tracking": null
+  },
+  {
+   "id": "ORD-SYN-87",
+   "customer": "syn-f05",
+   "item": "Blender",
+   "status": "delivered",
+   "dispatched": "2026-12-05",
+   "delivered": "2026-12-09",
+   "delivered_to": "neighbour",
+   "tracking": "TRK-SYN-87"
+  },
+  {
+   "id": "ORD-SYN-88",
+   "customer": "syn-f06",
+   "item": "Bicicleta",
+   "status": "in transit",
+   "dispatched": "2026-12-18",
+   "delivered": null,
+   "delivered_to": null,
+   "tracking": "TRK-SYN-88"
+  }
+ ],
+ "policies": [
+  {
+   "id": "POL-ADDRESS",
+   "language": "en",
+   "title": "Delivery address change",
+   "text": "The delivery address can be changed up to 24 hours after the purchase."
+  },
+  {
+   "id": "POL-ADDRESS",
+   "language": "pt-BR",
+   "title": "Alteração do endereço de entrega",
+   "text": "O endereço de entrega pode ser alterado em até 24 horas após a compra."
+  },
+  {
+   "id": "POL-GIFTCARD",
+   "language": "en",
+   "title": "Gift card validity",
+   "text": "A gift card is valid for 18 months from purchase."
+  },
+  {
+   "id": "POL-GIFTCARD",
+   "language": "pt-BR",
+   "title": "Validade do cartão presente",
+   "text": "O cartão presente vale por 18 meses a partir da compra."
+  },
+  {
+   "id": "POL-DAMAGED",
+   "language": "en",
+   "title": "Damaged product report",
+   "text": "A damaged product must be reported within 5 days, with a photo."
+  },
+  {
+   "id": "POL-DAMAGED",
+   "language": "pt-BR",
+   "title": "Aviso de produto danificado",
+   "text": "Produto danificado deve ser informado em até 5 dias, com foto."
+  },
+  {
+   "id": "POL-LOYALTY",
+   "language": "en",
+   "title": "Loyalty points expiry",
+   "text": "Loyalty points expire after 12 months."
+  },
+  {
+   "id": "POL-LOYALTY",
+   "language": "pt-BR",
+   "title": "Vencimento dos pontos de fidelidade",
+   "text": "Os pontos de fidelidade vencem em 12 meses."
+  }
+ ]
+}
