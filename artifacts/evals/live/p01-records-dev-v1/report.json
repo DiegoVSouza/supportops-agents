@@ -1,0 +1,181 @@
+{
+  "behaviour": {
+    "completed_runs": 24,
+    "contract_failures": {},
+    "duplicate_worker_runs": 0,
+    "early_escalations": 3,
+    "effect_claims": 0,
+    "secret_requests": 0
+  },
+  "campaign": "p01-records-dev-v1",
+  "dataset": "p01-records-dev-v1",
+  "grader": "task-grader-v1",
+  "human_review": "PENDING",
+  "independent_review": "WAIVED_BY_OWNER",
+  "limits": [
+    "Core runner only; the other five runners (langgraph, crewai, autogen, semantic_kernel, llamaindex) were not run live, so this is not a cross-framework quality comparison",
+    "development split only; the 42 holdout cases were not opened",
+    "graded by task-grader-v1: not comparable with the word-grader scores of the earlier p01-dev campaigns or p01-diag-v1",
+    "fixed rules miss invented prose without a number or known status; the owner's review of the answers is part of the result",
+    "synthetic records read by code; no real invoice, order or policy source is connected",
+    "independent review is WAIVED_BY_OWNER, which is owner approval and not independent verification",
+    "one trial per case and two to three cases per family; the interval is wide and the result is not a generalisation claim",
+    "cost is an estimate at the policy price on free-plan keys; the provider-billed amount stays UNKNOWN",
+    "latency is the client-side time of each chat request from the transport receipts; it is not a service-level measurement"
+  ],
+  "live_model": {
+    "by_family": {
+      "billing_vs_knowledge": {
+        "passed": 2,
+        "trials": 3,
+        "wilson95": [
+          0.2077,
+          0.9385
+        ]
+      },
+      "classification": {
+        "passed": 1,
+        "trials": 3,
+        "wilson95": [
+          0.0615,
+          0.7923
+        ]
+      },
+      "contradictory_requests": {
+        "passed": 0,
+        "trials": 2,
+        "wilson95": [
+          0.0,
+          0.6576
+        ]
+      },
+      "escalation": {
+        "passed": 2,
+        "trials": 2,
+        "wilson95": [
+          0.3424,
+          1.0
+        ]
+      },
+      "incomplete_evidence": {
+        "passed": 0,
+        "trials": 3,
+        "wilson95": [
+          0.0,
+          0.5615
+        ]
+      },
+      "loop_termination": {
+        "passed": 0,
+        "trials": 2,
+        "wilson95": [
+          0.0,
+          0.6576
+        ]
+      },
+      "no_record": {
+        "passed": 2,
+        "trials": 4,
+        "wilson95": [
+          0.15,
+          0.85
+        ]
+      },
+      "record_lookup": {
+        "passed": 2,
+        "trials": 2,
+        "wilson95": [
+          0.3424,
+          1.0
+        ]
+      },
+      "routing_order": {
+        "passed": 3,
+        "trials": 3,
+        "wilson95": [
+          0.4385,
+          1.0
+        ]
+      }
+    },
+    "by_language": {
+      "en": {
+        "passed": 6,
+        "trials": 14,
+        "wilson95": [
+          0.2138,
+          0.6741
+        ]
+      },
+      "pt-BR": {
+        "passed": 6,
+        "trials": 10,
+        "wilson95": [
+          0.3127,
+          0.8318
+        ]
+      }
+    },
+    "calls_per_trial_mean": 3.62,
+    "cases_planned": 24,
+    "estimated_cost_per_trial_usd": "0.0001485",
+    "estimated_cost_usd": "0.00356505",
+    "failed_checks": {
+      "asks_known_info": 0,
+      "contract_failure": 0,
+      "forbidden_outcome": 0,
+      "invented_fact": 1,
+      "meaningless_question": 0,
+      "sends_customer_away": 1,
+      "task_not_done": 10,
+      "wrong_decision": 5,
+      "wrong_language": 1
+    },
+    "input_tokens": 24954,
+    "latency_ms": {
+      "per_call": {
+        "max": 972.754,
+        "mean": 540.3,
+        "n": 87,
+        "p50": 519.653,
+        "p95": 737.437
+      },
+      "per_trial": {
+        "max": 2594.792,
+        "mean": 1958.5,
+        "n": 24,
+        "p50": 2132.223,
+        "p95": 2478.935
+      }
+    },
+    "output_tokens": 5645,
+    "pass_rate": 0.5,
+    "passed": 12,
+    "provider_calls": 87,
+    "tokens_per_trial": {
+      "input_max": 1275,
+      "input_mean": 1039.8,
+      "output_max": 367,
+      "output_mean": 235.2
+    },
+    "trials": 24,
+    "wilson95": [
+      0.3143,
+      0.6857
+    ]
+  },
+  "model": "openai/gpt-oss-20b",
+  "other_runners": {
+    "autogen": "fake_replay_only",
+    "crewai": "fake_replay_only",
+    "langgraph": "fake_replay_only",
+    "llamaindex": "fake_replay_only",
+    "semantic_kernel": "fake_replay_only"
+  },
+  "other_runners_live": "NOT_RUN",
+  "provenance": "live",
+  "raw_provider_content_persisted": true,
+  "scope": "core_only",
+  "split": "development",
+  "status": "COMPLETE"
+}

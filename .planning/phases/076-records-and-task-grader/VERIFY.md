@@ -1,6 +1,6 @@
 # Verify
 
-Status: PASS for offline preparation. No provider call. Live run `p01-records-dev-v1` NOT AUTHORIZED, NOT RUN.
+Status: offline preparation PASS; live run `p01-records-dev-v1` COMPLETE on 2026-12-23 (see the last section). The sections below describe the state before the run.
 
 Evidence in `artifacts/evidence/records-task-grader-076/`: `red-records.txt` (failing before the Core change), `check-full.txt` (219 tests and six fake runners, exit 0), `fixture.txt` (24 of 24 with written reference answers: plumbing only, not quality), `capacity.txt`, and the grader results below. Lab guard: 95 tests, transport and token window: 25 tests, all passed.
 
@@ -36,3 +36,25 @@ The logical ledger holds 95 trials (380 reserved calls) of 744. This run reserve
 
 ## Limits
 The policy search and the grader vocabulary were written with the development tickets in view. Records are synthetic. One trial per case. Owner marks come from one person.
+
+# Live result, 2026-12-23
+
+The owner authorized `p01-records-dev-v1` ("faz"). It completed 24 of 24 trials in 87 provider calls (24,954 input and 5,645 output tokens, estimated USD 0.003565, paid USD 0), in a process separate from the session, with no stop. Campaign closed. Evidence: `live-run.txt`, `report.json`, `trials.jsonl`.
+
+The owner marked the 24 answers before seeing the grader's result: **12 good, 12 bad**. Three marks are doubtful (006, 015, 021).
+
+| Grader against those marks | Agreement | Bad accepted | Good rejected |
+|---|---|---|---|
+| Original run, `task-grader-v1` (`comparison.json`) | 22 of 24 | 011 | 009 |
+| Regraded with v1.1, after the marks were known | 23 of 24 | 011 | none |
+
+- 009 was a grader defect: the model writes IDs with a typographic hyphen, which v1 did not read. v1.1 reads it. The closed run keeps its original scores.
+- 011 is the announced blind spot: a wrong conclusion written without a number.
+- Two correct rejections have weak reasons: 018 fails for wording while the owner's reason is the `max_steps` stop, and 020 fails only for the language. The grader could accept similar answers.
+- Unlike the 18 earlier answers, these were new to the grader, so 22 of 24 is better evidence. It is still one reviewer, one trial per case, and tickets the author knew.
+
+By kind of ticket, owner marks: record exists 8 of 11 good; escalation 2 of 2; nothing to consult 2 of 11.
+
+Likely causes in the last group, from the prompt and payload: "ID or policy not found: say so" is applied when the ticket names no ID, the internal ticket ID in the payload is taken for a customer reference, and three runs ended at `max_steps` because the responder did not approve.
+
+This is a development result, not approved quality, and not comparable with the word-grader scores.

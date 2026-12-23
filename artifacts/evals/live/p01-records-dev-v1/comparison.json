@@ -1,0 +1,14 @@
+{
+  "cases": 24,
+  "owner_good": 12,
+  "grader_passed": 12,
+  "agree": 22,
+  "grader_rejected_good": {
+    "p01-rec-009": [
+      "task_not_done"
+    ]
+  },
+  "grader_accepted_bad": [
+    "p01-rec-011"
+  ]
+}
