@@ -1,0 +1,2 @@
+{"reason": "max_trials_required", "status": "INCOMPLETE"}
+exit_code=2

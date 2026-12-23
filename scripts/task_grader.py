@@ -14,7 +14,7 @@ from typing import Any
 
 from supportops_agents.records import fold, has_record
 
-GRADER = "task-grader-v4"  # v1, v2 and v3 graded p01-records-dev-v1, -v2 and -v3; see phases 077 to 079
+GRADER = "task-grader-v5"  # v1 to v4 graded p01-records-dev-v1 to -v4; see phases 077 to 080
 HYPHENS = dict.fromkeys(range(0x2010, 0x2016), "-")
 WORKERS = ("classifier", "kb_researcher", "billing_agent", "responder")
 LABELS = (
@@ -56,7 +56,7 @@ STATUS = (
     ("paid", r"\bpaid\b|\bsettled\b|\bpag[ao]s?\b|\bquitad[ao]s?\b"),
     ("delivered", r"\bdelivered\b|\bentregues?\b"),
     ("in transit", r"\bin transit\b|\bon its way\b|\ba caminho\b|\bem transito\b"),
-    ("preparing", r"\bpreparing\b|\bem preparacao\b"),
+    ("preparing", r"\bpreparing\b|\bbeing prepared\b|\bin preparation\b|\bem preparacao\b|\bsendo preparad[ao]\b"),
     ("overdue", r"\boverdue\b|\bvencid[ao]s?\b"),
     ("cancelled", r"\bcancell?ed\b|\bcancelad[ao]s?\b"),
     ("lost", r"\blost\b|\bextraviad[ao]s?\b"),

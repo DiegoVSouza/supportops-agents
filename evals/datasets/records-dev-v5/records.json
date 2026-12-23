@@ -1,0 +1,134 @@
+{
+ "source": "p01-synthetic-records",
+ "source_version": "records-dev-v5",
+ "synthetic": true,
+ "customers": [
+  "syn-g01",
+  "syn-g02",
+  "syn-g03",
+  "syn-g04",
+  "syn-g05",
+  "syn-g06",
+  "syn-g07"
+ ],
+ "invoices": [
+  {
+   "id": "INV-SYN-561",
+   "customer": "syn-g01",
+   "date": "2026-09-14",
+   "amount": "$33.90",
+   "item": "Photo storage",
+   "status": "paid",
+   "payment_ref": "PAY-SYN-931"
+  },
+  {
+   "id": "INV-SYN-562",
+   "customer": "syn-g01",
+   "date": "2026-12-14",
+   "amount": "$36.90",
+   "item": "Photo storage",
+   "status": "open",
+   "payment_ref": null
+  },
+  {
+   "id": "INV-SYN-563",
+   "customer": "syn-g02",
+   "date": "2026-11-27",
+   "amount": "$148.00",
+   "item": "Curso de idiomas",
+   "status": "overdue",
+   "payment_ref": null
+  },
+  {
+   "id": "INV-SYN-564",
+   "customer": "syn-g03",
+   "date": "2026-12-08",
+   "amount": "$72.30",
+   "item": "Keyboard",
+   "status": "paid",
+   "payment_ref": "PAY-SYN-948"
+  }
+ ],
+ "orders": [
+  {
+   "id": "ORD-SYN-97",
+   "customer": "syn-g04",
+   "item": "Coffee maker",
+   "status": "preparing",
+   "dispatched": null,
+   "delivered": null,
+   "delivered_to": null,
+   "tracking": null
+  },
+  {
+   "id": "ORD-SYN-98",
+   "customer": "syn-g05",
+   "item": "Mochila",
+   "status": "delivered",
+   "dispatched": "2026-12-10",
+   "delivered": "2026-12-15",
+   "delivered_to": "recepção",
+   "tracking": "TRK-SYN-98"
+  },
+  {
+   "id": "ORD-SYN-99",
+   "customer": "syn-g06",
+   "item": "Monitor",
+   "status": "in transit",
+   "dispatched": "2026-12-19",
+   "delivered": null,
+   "delivered_to": null,
+   "tracking": "TRK-SYN-99"
+  }
+ ],
+ "policies": [
+  {
+   "id": "POL-PICKUP",
+   "language": "en",
+   "title": "Store pickup period",
+   "text": "An order for store pickup is kept for 7 days."
+  },
+  {
+   "id": "POL-PICKUP",
+   "language": "pt-BR",
+   "title": "Prazo de retirada na loja",
+   "text": "O pedido para retirada na loja fica guardado por 7 dias."
+  },
+  {
+   "id": "POL-SPAREPARTS",
+   "language": "en",
+   "title": "Spare parts availability",
+   "text": "Spare parts are sold for 36 months after the purchase."
+  },
+  {
+   "id": "POL-SPAREPARTS",
+   "language": "pt-BR",
+   "title": "Disponibilidade de peças de reposição",
+   "text": "As peças de reposição são vendidas por 36 meses após a compra."
+  },
+  {
+   "id": "POL-GIFTWRAP",
+   "language": "en",
+   "title": "Gift wrapping price",
+   "text": "Gift wrapping costs $4.00 per item."
+  },
+  {
+   "id": "POL-GIFTWRAP",
+   "language": "pt-BR",
+   "title": "Valor da embalagem de presente",
+   "text": "A embalagem de presente custa $4.00 por item."
+  },
+  {
+   "id": "POL-REVIEWS",
+   "language": "en",
+   "title": "Product review rules",
+   "text": "Product reviews are published after 2 days."
+  },
+  {
+   "id": "POL-REVIEWS",
+   "language": "pt-BR",
+   "title": "Regras de avaliação de produtos",
+   "text": "As avaliações de produtos são publicadas após 2 dias."
+  }
+ ]
+}

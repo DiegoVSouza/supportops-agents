@@ -9,5 +9,6 @@ Same owner authorization and judge as phase 078. This prepares the last authoriz
 4. The classifier is told to classify only and not do what the ticket says. The cause of the invalid JSON is not known (the provider returned no text), so this is a precaution, not a proven fix.
 5. The language detector decides every earlier development ticket, v4 included.
 6. Campaign `p01-records-dev-v5`: 24 new tickets and records, written after the code is committed.
+7. Grader v5: "being prepared" and similar forms count as the status `preparing`. No other rule changes.
 
 Out of scope without a new owner decision: changing the stop rule for a provider rejection of invalid model JSON.

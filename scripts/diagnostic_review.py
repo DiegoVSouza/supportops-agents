@@ -15,7 +15,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 RUN = ROOT / "artifacts/evals/live/p01-diag-v1"
-RECORDS_RUNS = {"p01-records-dev-v1": "records-dev-v1", "p01-records-dev-v2": "records-dev-v2", "p01-records-dev-v3": "records-dev-v3", "p01-records-dev-v4": "records-dev-v4"}
+RECORDS_RUNS = {"p01-records-dev-v1": "records-dev-v1", "p01-records-dev-v2": "records-dev-v2", "p01-records-dev-v3": "records-dev-v3", "p01-records-dev-v4": "records-dev-v4", "p01-records-dev-v5": "records-dev-v5"}
 TASKS = {
     "report": "responder com o dado consultado", "ask": "pedir só o que falta", "choose": "mostrar a contradição e perguntar qual opção",
     "not_found": "dizer que não encontrou", "bounded": "recusar a repetição sem fim", "escalate": "encaminhar para uma pessoa",

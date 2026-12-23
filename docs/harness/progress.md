@@ -144,3 +144,5 @@ Live: 18 of 24 good by the blind reviewer, target 20; the fixed grader passed 16
 ## 2026-12-23 - `p01-records-dev-v4` result and phase 080 (Core candidate v10)
 
 Live: INCOMPLETE, 21 of 24 trials, stopped by a provider rejection of invalid model JSON. The blind reviewer marked 17 of the 21 good; target 20 of 24 not met. Development result. Phase 080 prepares candidate v10 and `p01-records-dev-v5`, the last run the owner authorized. See phase 079 VERIFY.
+
+Phase 080 prepared (2026-12-23): candidate v10 and 24 new tickets, 230 tests, fixture 24/24 (plumbing only). `p01-records-dev-v5` not run; free-key capacity is ready at 2026-12-24T11:34Z. See phase 080 VERIFY.
