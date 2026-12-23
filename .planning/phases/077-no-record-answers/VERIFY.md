@@ -1,6 +1,6 @@
 # Verify
 
-Status: PASS for offline preparation. No provider call. Live run `p01-records-dev-v2` NOT AUTHORIZED, NOT RUN.
+Status: PASS for offline preparation; live run `p01-records-dev-v2` COMPLETE on 2026-12-23 with a poor result, see the last section.
 
 Evidence in `artifacts/evidence/no-record-answers-077/`: `check-full.txt` (226 tests and six fake runners, exit 0), `fixture.txt` (24 of 24 with written reference answers: plumbing only, not quality), `capacity.txt`, `prompt-before-tickets.sha256`. Lab guard: 96 tests; transport and token window: 25 tests; all passed.
 
@@ -14,3 +14,6 @@ Agreement on already known labels: owner marks 16 of 18 (`p01-diag-v1`) and 23 o
 
 ## Capacity
 The logical ledger holds 119 trials (476 reserved calls) of 744. This run reserves 96 at most and leaves 172. A 168-call holdout still fits, but no other development campaign does, unless the owner raises the P01 cap.
+
+## Live result (development, not approved quality)
+24 trials, no stop, paid USD 0. Reviewer-v1 (Opus 5.6 subagent, blind, not the owner): 9 of 24 good. Grader v2: 10 of 24, same verdict on 21. By task: record 7 of 7, escalation 1 of 2, no record 1 of 15. The target of phase 077 was not met: prompt v7 made answers without a record worse. Causes and fix: phase 078. Files: `reviewer-result.json`, `live-run.txt`.

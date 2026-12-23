@@ -1,0 +1,25 @@
+{
+  "reviewer": "claude-opus-5-6 subagent, blind to marks, grader and prompt; one pass",
+  "note": "the memory index loaded by the session showed run totals, no per-case mark",
+  "runs": {
+    "p01-diag-v1": {
+      "cases": 18,
+      "owner_good": 5,
+      "reviewer_good": 6,
+      "agree": 17,
+      "disagree": [
+        "p01-live-030"
+      ]
+    },
+    "p01-records-dev-v1": {
+      "cases": 24,
+      "owner_good": 12,
+      "reviewer_good": 12,
+      "agree": 22,
+      "disagree": [
+        "p01-rec-006",
+        "p01-rec-021"
+      ]
+    }
+  }
+}
