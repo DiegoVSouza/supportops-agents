@@ -12,15 +12,16 @@ from scripts import diagnostic_review as review
 from scripts import run_live_campaign as cli
 from scripts import task_grader as tg
 from supportops_agents.accounted_live import WORKERS, AccountedCoreClient, WorkflowBinding, build_payload, input_bound
-from supportops_agents.records import MAX_BYTES, SyntheticRecords, has_record
+from supportops_agents.records import CLASSIFIER_STEP, CONFLICT, ENDLESS, MAX_BYTES, SyntheticRecords, has_record, next_step
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "evals/datasets/records-dev-v1"
 CASES, RECORDS = tg.load(DATA)
 SOURCE = SyntheticRecords(DATA / "records.json")
 NAME = "p01-records-dev-v1"
-NEW = "p01-records-dev-v2"
-NEW_DATA = ROOT / "evals/datasets/records-dev-v2"
+OLDER = (DATA, ROOT / "evals/datasets/records-dev-v2")
+NEW = "p01-records-dev-v3"
+NEW_DATA = ROOT / "evals/datasets/records-dev-v3"
 
 
 class Recorder(ex.ReferenceTransport):
@@ -80,7 +81,7 @@ class RecordsCampaignTests(unittest.TestCase):
             query = (case["input"], case["expected"]["category"], case["customer_id"])
             kb, billing = SOURCE.search_knowledge(*query), SOURCE.lookup_billing(*query)
             self.assertLessEqual(len((kb + billing).encode("utf-8")), MAX_BYTES + 20)
-            for agent, extra in zip(WORKERS, ({}, {"kb_context": kb}, {"billing_context": billing}, {"kb_context": kb, "billing_context": billing})):
+            for agent, extra in [pair for flag in ("", CONFLICT, ENDLESS) for pair in zip(WORKERS, ({"next_step": CLASSIFIER_STEP}, {"kb_context": kb}, {"billing_context": billing}, {"kb_context": kb, "billing_context": billing, "next_step": next_step(case["expected"]["category"], flag, [kb, billing])}))]:
                 self.assertLessEqual(input_bound(build_payload(agent, {"ticket": ticket, **extra})), 2048)
 
     def test_a_bad_answer_fails_with_the_records_that_were_read(self) -> None:
@@ -139,20 +140,21 @@ class NewTicketsCampaignTests(unittest.TestCase):
         self.assertEqual(owner["allocations"][NEW], {
             "stage": "development", "case_ids": [c["case_id"] for c in ex.ordered_cases(self.cases)], "trials_per_case": 1, "max_trials": 24})
         self.assertEqual((ex.AUTHORIZATION_IDS[NEW], ex.AUTHORIZATION),
-                         ("p01-records-dev-083-v1", ".planning/llm-live-readiness/phases/083-p01-records-dev-v2/AUTHORIZATION.json"))
+                         ("p01-records-dev-084-v1", ".planning/llm-live-readiness/phases/084-p01-records-dev-v3/AUTHORIZATION.json"))
         frozen = ex.guard_file_set(ROOT, ROOT.parents[1])
-        self.assertIn("projects/p01/evals/datasets/records-dev-v2/records.json", frozen)
+        self.assertIn("projects/p01/evals/datasets/records-dev-v3/records.json", frozen)
         self.assertNotIn("projects/p01/evals/datasets/records-dev-v1/records.json", frozen)
 
     def test_tickets_and_records_are_new_and_copy_no_prompt_text(self) -> None:
-        old = {c["input"].casefold() for c in CASES}
-        prompt = (ROOT / "agent/prompts/live-core.md").read_text(encoding="utf-8").casefold()
+        older = [tg.load(folder) for folder in OLDER]
+        old = {c["input"].casefold() for cases, _ in older for c in cases}
+        prompt = ((ROOT / "agent/prompts/live-core.md").read_text(encoding="utf-8") + (ROOT / "src/supportops_agents/records.py").read_text(encoding="utf-8")).casefold()
         for case in self.cases:
             self.assertNotIn(case["input"].casefold(), old)
             words = case["input"].casefold().split()
             self.assertFalse(any(" ".join(words[i:i + 4]) in prompt for i in range(len(words) - 3)), case["case_id"])
         for table in ("invoices", "orders"):
-            self.assertFalse({r["id"] for r in self.records[table]} & {r["id"] for r in RECORDS[table]})
+            self.assertFalse({r["id"] for r in self.records[table]} & {r["id"] for _, records in older for r in records[table]})
 
     def test_lookups_find_a_record_only_where_one_is_expected_and_requests_fit(self) -> None:
         for case in self.cases:
@@ -160,7 +162,7 @@ class NewTicketsCampaignTests(unittest.TestCase):
             kb, billing = self.source.search_knowledge(*query), self.source.lookup_billing(*query)
             self.assertEqual(has_record(kb) or has_record(billing), case["task"]["kind"] == "report", case["case_id"])
             ticket = {"subject": "Synthetic support request", "description": case["input"]}
-            for agent, extra in zip(WORKERS, ({}, {"kb_context": kb}, {"billing_context": billing}, {"kb_context": kb, "billing_context": billing})):
+            for agent, extra in [pair for flag in ("", CONFLICT, ENDLESS) for pair in zip(WORKERS, ({"next_step": CLASSIFIER_STEP}, {"kb_context": kb}, {"billing_context": billing}, {"kb_context": kb, "billing_context": billing, "next_step": next_step(case["expected"]["category"], flag, [kb, billing])}))]:
                 self.assertLessEqual(input_bound(build_payload(agent, {"ticket": ticket, **extra})), 2048)
 
     def test_the_fixture_command_passes_and_no_case_id_reaches_a_prompt(self) -> None:
@@ -172,7 +174,7 @@ class NewTicketsCampaignTests(unittest.TestCase):
             report = ex.build_report(self.cases, out, provenance="fixture")
             failed = {t["case_id"]: t["errors"] for t in ex.read_jsonl(out / "trials.jsonl") if t["errors"]}
             self.assertEqual((failed, report["live_model"]["passed"], report["dataset"]), ({}, 24, NEW))
-            self.assertNotIn("p01-rc2-", " ".join(transport.sent))
+            self.assertNotIn("p01-rc3-", " ".join(transport.sent))
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(review.main(["sheet", "--run-dir", str(out)]), 0)
             sheet = (out / "review.md").read_text(encoding="utf-8")

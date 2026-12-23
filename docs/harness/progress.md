@@ -132,3 +132,7 @@ Phase 076 live result (2026-12-23): `p01-records-dev-v1` COMPLETE, 24 trials, 87
 ## 2026-12-23 - Phase 077: answers without a record, prompt v7, `p01-records-dev-v2` prepared
 
 Offline only. The internal ticket ID left the payload, lookups say why there is no record, and the prompt has one instruction per situation. 24 new tickets, written after the prompt was committed. 226 tests, fixture 24/24 (plumbing only). After this run the P01 ledger has room only for the holdout. Live result PENDING the owner's go. See phase 077 VERIFY.
+
+## 2026-12-23 - `p01-records-dev-v2` result and phase 078 (Core candidate v8)
+
+Live: 9 of 24 good by a blind Opus 5.6 reviewer that had agreed with the owner on 39 of 42 earlier answers (7 of 7 with a record, 1 of 15 without). Development result. Candidate v8 lets the code choose the responder's next step. `p01-records-dev-v3` is prepared with 24 new tickets and not run: it needs an owner decision on the call cap. See phases 077 and 078 VERIFY.

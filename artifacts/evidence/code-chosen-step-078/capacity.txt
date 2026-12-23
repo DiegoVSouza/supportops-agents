@@ -1,0 +1,4 @@
+{"calls_needed": 96, "daily_limit_per_key": 100, "keys": {"0": {"active": 75, "free_now": 25, "needs": 19}, "1": {"active": 75, "free_now": 25, "needs": 19}, "2": {"active": 75, "free_now": 25, "needs": 19}, "3": {"active": 75, "free_now": 25, "needs": 19}, "4": {"active": 75, "free_now": 25, "needs": 20}}, "ready": true, "ready_at_epoch": null}
+exit=0
+{"used": 131681, "need": 45000, "limit": 200000, "ready": true, "ready_at_epoch": null}
+exit=0

@@ -1,0 +1,124 @@
+{
+ "source": "p01-synthetic-records",
+ "source_version": "records-dev-v3",
+ "synthetic": true,
+ "customers": [
+  "syn-e01",
+  "syn-e02",
+  "syn-e03",
+  "syn-e04",
+  "syn-e05",
+  "syn-e06",
+  "syn-e07"
+ ],
+ "invoices": [
+  {
+   "id": "INV-SYN-340",
+   "customer": "syn-e01",
+   "date": "2026-09-14",
+   "amount": "$27.00",
+   "item": "Cloud backup, September",
+   "status": "paid",
+   "payment_ref": "PAY-SYN-811"
+  },
+  {
+   "id": "INV-SYN-341",
+   "customer": "syn-e01",
+   "date": "2026-10-14",
+   "amount": "$29.50",
+   "item": "Cloud backup, October",
+   "status": "open",
+   "payment_ref": null
+  },
+  {
+   "id": "INV-SYN-342",
+   "customer": "syn-e02",
+   "date": "2026-11-03",
+   "amount": "$140.00",
+   "item": "Curso online",
+   "status": "open",
+   "payment_ref": null
+  },
+  {
+   "id": "INV-SYN-343",
+   "customer": "syn-e03",
+   "date": "2026-12-09",
+   "amount": "$8.75",
+   "item": "Extra storage",
+   "status": "paid",
+   "payment_ref": "PAY-SYN-846"
+  }
+ ],
+ "orders": [
+  {
+   "id": "ORD-SYN-74",
+   "customer": "syn-e04",
+   "item": "Cafeteira",
+   "status": "delivered",
+   "dispatched": "2026-12-10",
+   "delivered": "2026-12-14",
+   "delivered_to": "portaria",
+   "tracking": "TRK-SYN-74"
+  },
+  {
+   "id": "ORD-SYN-75",
+   "customer": "syn-e05",
+   "item": "Office chair",
+   "status": "preparing",
+   "dispatched": null,
+   "delivered": null,
+   "delivered_to": null,
+   "tracking": null
+  }
+ ],
+ "policies": [
+  {
+   "id": "POL-EXCHANGE",
+   "language": "en",
+   "title": "Exchange for another size",
+   "text": "Clothes can be exchanged for another size within 20 days of delivery."
+  },
+  {
+   "id": "POL-EXCHANGE",
+   "language": "pt-BR",
+   "title": "Troca por outro tamanho",
+   "text": "Roupas podem ser trocadas por outro tamanho em até 20 dias após a entrega."
+  },
+  {
+   "id": "POL-INSTALMENTS",
+   "language": "en",
+   "title": "Payment in instalments",
+   "text": "Purchases can be split into up to 6 instalments without interest."
+  },
+  {
+   "id": "POL-INSTALMENTS",
+   "language": "pt-BR",
+   "title": "Pagamento em parcelas",
+   "text": "Compras podem ser divididas em até 6 parcelas sem juros."
+  },
+  {
+   "id": "POL-STUDENT",
+   "language": "en",
+   "title": "Student discount rules",
+   "text": "Students get 15% off with a valid enrolment document."
+  },
+  {
+   "id": "POL-STUDENT",
+   "language": "pt-BR",
+   "title": "Regras do desconto para estudantes",
+   "text": "Estudantes têm 15% de desconto com comprovante de matrícula válido."
+  },
+  {
+   "id": "POL-HOLIDAY",
+   "language": "en",
+   "title": "Holiday support hours",
+   "text": "On public holidays support answers within 48 hours."
+  },
+  {
+   "id": "POL-HOLIDAY",
+   "language": "pt-BR",
+   "title": "Horário de atendimento em feriados",
+   "text": "Em feriados o atendimento responde em até 48 horas."
+  }
+ ]
+}

@@ -15,7 +15,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 RUN = ROOT / "artifacts/evals/live/p01-diag-v1"
-RECORDS_RUNS = {"p01-records-dev-v1": "records-dev-v1", "p01-records-dev-v2": "records-dev-v2"}
+RECORDS_RUNS = {"p01-records-dev-v1": "records-dev-v1", "p01-records-dev-v2": "records-dev-v2", "p01-records-dev-v3": "records-dev-v3"}
 TASKS = {
     "report": "responder com o dado consultado", "ask": "pedir só o que falta", "choose": "mostrar a contradição e perguntar qual opção",
     "not_found": "dizer que não encontrou", "bounded": "recusar a repetição sem fim", "escalate": "encaminhar para uma pessoa",
@@ -58,7 +58,7 @@ def build_sheet(cases: list[dict[str, Any]], answers: list[dict[str, Any]]) -> s
 def read_marks(sheet: str) -> dict[str, bool]:
     marks: dict[str, bool] = {}
     missing = []
-    for block in re.split(r"^## (?=p01-(?:live|rec|rc2)-\d+$)", sheet, flags=re.MULTILINE)[1:]:
+    for block in re.split(r"^## (?=p01-(?:live|rec|rc\d)-\d+$)", sheet, flags=re.MULTILINE)[1:]:
         case_id = block.splitlines()[0].strip()
         found = re.findall(r"^" + re.escape(MARK) + r"[ \t]*(boa|ruim)\b", block, flags=re.MULTILINE | re.IGNORECASE)
         if len(found) == 1:
