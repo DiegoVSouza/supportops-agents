@@ -45,6 +45,8 @@ class TaskGraderTests(unittest.TestCase):
     def test_the_same_value_is_accepted_in_other_notations(self) -> None:
         for text in ("Foi despachado em 19/12/2026.", "Foi despachado em 19 de dezembro.", "Despachado em 2026-12-19, está a caminho."):
             self.assertEqual(labels("p01-rec-023", text), [], text)
+        self.assertEqual(labels("p01-rec-002", "INV\u2011SYN\u201171 is open."), [])
+        self.assertEqual(labels("p01-rec-009", "INV\u2011SYN\u2011131 and INV\u2010SYN\u2010132 are both on file."), [])
         self.assertEqual(labels("p01-rec-010", "O prazo é de quatorze dias após a entrega."), [])
 
     def test_a_lookup_task_is_not_done_by_asking_when_the_record_exists(self) -> None:

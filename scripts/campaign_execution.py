@@ -592,7 +592,7 @@ def quality_gate(cases: list[dict[str, Any]], trials: list[dict[str, Any]], *, p
 
 
 RECORDS_LIMITS = [
-    "graded by task-grader-v1: not comparable with the word-grader scores of the earlier p01-dev campaigns or p01-diag-v1",
+    f"graded by {task_grader.GRADER}: not comparable with the word-grader scores of the earlier p01-dev campaigns or p01-diag-v1",
     "fixed rules miss invented prose without a number or known status; the owner's review of the answers is part of the result",
     "synthetic records read by code; no real invoice, order or policy source is connected",
 ]

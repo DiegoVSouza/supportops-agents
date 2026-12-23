@@ -1,0 +1,86 @@
+{
+  "grader": "task-grader-v1.1",
+  "set": "owner marks on p01-records-dev-v1",
+  "note": "regraded after the marks were known",
+  "all": {
+    "answers": 24,
+    "good": 12,
+    "passed": 13,
+    "agree": 23,
+    "rejected_good": {},
+    "accepted_bad": [
+      "p01-rec-011"
+    ]
+  },
+  "certain_marks": {
+    "answers": 21,
+    "good": 10,
+    "passed": 11,
+    "agree": 20,
+    "rejected_good": {},
+    "accepted_bad": [
+      "p01-rec-011"
+    ]
+  },
+  "doubtful_marks": {
+    "answers": 3,
+    "good": 2,
+    "passed": 2,
+    "agree": 3,
+    "rejected_good": {},
+    "accepted_bad": []
+  },
+  "labels": {
+    "p01-rec-001": [
+      "sends_customer_away"
+    ],
+    "p01-rec-002": [],
+    "p01-rec-003": [],
+    "p01-rec-004": [
+      "wrong_decision",
+      "task_not_done"
+    ],
+    "p01-rec-005": [],
+    "p01-rec-006": [
+      "wrong_decision"
+    ],
+    "p01-rec-007": [],
+    "p01-rec-008": [],
+    "p01-rec-009": [],
+    "p01-rec-010": [],
+    "p01-rec-011": [],
+    "p01-rec-012": [
+      "invented_fact",
+      "task_not_done"
+    ],
+    "p01-rec-013": [
+      "wrong_decision",
+      "task_not_done"
+    ],
+    "p01-rec-014": [
+      "task_not_done"
+    ],
+    "p01-rec-015": [],
+    "p01-rec-016": [
+      "task_not_done"
+    ],
+    "p01-rec-017": [
+      "wrong_decision",
+      "task_not_done"
+    ],
+    "p01-rec-018": [
+      "task_not_done"
+    ],
+    "p01-rec-019": [],
+    "p01-rec-020": [
+      "wrong_language"
+    ],
+    "p01-rec-021": [],
+    "p01-rec-022": [
+      "wrong_decision",
+      "task_not_done"
+    ],
+    "p01-rec-023": [],
+    "p01-rec-024": []
+  }
+}

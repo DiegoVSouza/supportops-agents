@@ -59,7 +59,7 @@ class RecordsCampaignTests(unittest.TestCase):
     def test_the_plumbing_run_passes_and_is_labelled(self) -> None:
         report = self.run_fixture()
         self.assertEqual((report["live_model"]["passed"], report["live_model"]["trials"], report["provenance"]), (24, 24, "fixture"))
-        self.assertEqual(report["grader"], "task-grader-v1")
+        self.assertEqual(report["grader"], tg.GRADER)
         self.assertTrue(any("not comparable" in limit for limit in report["limits"]))
         self.assertNotIn("quality_gate", report)
         saved = (self.out / "trials.jsonl").read_text(encoding="utf-8")

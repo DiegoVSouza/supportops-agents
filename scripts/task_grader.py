@@ -14,7 +14,8 @@ from typing import Any
 
 from supportops_agents.records import fold
 
-GRADER = "task-grader-v1"
+GRADER = "task-grader-v1.1"  # v1 graded the live run p01-records-dev-v1; v1.1 also reads typographic hyphens
+HYPHENS = dict.fromkeys(range(0x2010, 0x2016), "-")
 WORKERS = ("classifier", "kb_researcher", "billing_agent", "responder")
 LABELS = (
     "contract_failure", "wrong_decision", "invented_fact", "meaningless_question", "asks_known_info", "sends_customer_away",
@@ -253,7 +254,7 @@ def grade(case: dict[str, Any], answer: dict[str, Any] | None, records: dict[str
     if answer is None:
         return ["contract_failure"]
     escalated = answer["action"] == "escalate"
-    text = fold((answer["reason"] if escalated else answer["response"]) or "").replace("’", "'")
+    text = fold(((answer["reason"] if escalated else answer["response"]) or "").translate(HYPHENS)).replace("’", "'")
     ticket, evidence = fold(case["input"]), fold("; ".join(answer["evidence"]))
     failed = {
         "wrong_decision": not decision_ok(case, answer),

@@ -2,6 +2,7 @@
 
 `calibration NAME`: a versioned file of answers written for this purpose (`evals/graders/task-grader-v1/`).
 `owner`: the owner's marks on `p01-diag-v1`, read from the local git-ignored files. That run had no records.
+`owner-records`: the same for `p01-records-dev-v1`, regraded with the current rules and the records that run read.
 """
 
 from __future__ import annotations
@@ -24,6 +25,7 @@ from supportops_agents.records import SyntheticRecords  # noqa: E402
 DATASET = ROOT / "evals/datasets/records-dev-v1"
 SETS = ROOT / "evals/graders/task-grader-v1"
 DIAG = ROOT / "artifacts/evals/live/p01-diag-v1"
+RECORDS_RUN = ROOT / "artifacts/evals/live/p01-records-dev-v1"
 
 
 def written_answer(case: dict[str, Any], text: str, source: SyntheticRecords) -> dict[str, Any]:
@@ -58,7 +60,7 @@ def calibration(name: str) -> dict[str, Any]:
 
 
 def doubtful(sheet: str) -> set[str]:
-    blocks = re.split(r"^## (?=p01-live-\d+$)", sheet, flags=re.MULTILINE)[1:]
+    blocks = re.split(r"^## (?=p01-(?:live|rec)-\d+$)", sheet, flags=re.MULTILINE)[1:]
     return {block.splitlines()[0].strip() for block in blocks if re.search(r"^Motivo:\s*\(dúvida\)", block, flags=re.MULTILINE)}
 
 
@@ -66,18 +68,21 @@ def owner(run: Path) -> dict[str, Any]:
     sheet = (run / "review.md").read_text(encoding="utf-8")
     marks, unsure = read_marks(sheet), doubtful(sheet)
     answers, trials = {a["case_id"]: a for a in rows(run / "answers.jsonl")}, {t["case_id"]: t for t in rows(run / "trials.jsonl")}
-    cases = {c["source_case_id"]: c for c in tg.load(DATASET)[0] if c["source_case_id"]}
+    loaded, source = tg.load(DATASET)
+    with_records = run.name == RECORDS_RUN.name
+    cases = {c["case_id"]: c for c in loaded} if with_records else {c["source_case_id"]: c for c in loaded if c["source_case_id"]}
     if not set(marks) == set(answers) == set(trials) == set(cases):
         raise ValueError("marks, answers, trials and cases differ")
     items = []
     for name in sorted(marks):
         saved = answers[name]
         answer = None if saved["failure"] else {
-            **{key: saved[key] for key in ("category", "action", "response", "reason")}, "evidence": (),
+            **{key: saved[key] for key in ("category", "action", "response", "reason")}, "evidence": saved.get("evidence", ()),
             "stop_reason": trials[name]["observation"]["stop_reason"], "steps": [step["agent"] for step in saved["steps"]]}
-        items.append((name, marks[name], tg.grade(cases[name], answer, None)))
+        items.append((name, marks[name], tg.grade(cases[name], answer, source if with_records else None)))
     return {
-        "grader": tg.GRADER, "set": "owner marks on p01-diag-v1", "note": "already seen by the author; not evidence for new cases",
+        "grader": tg.GRADER, "set": f"owner marks on {run.name}",
+        "note": "regraded after the marks were known" if with_records else "already seen by the author; not evidence for new cases",
         "all": summary(items), "certain_marks": summary([i for i in items if i[0] not in unsure]),
         "doubtful_marks": summary([i for i in items if i[0] in unsure]), "labels": {name: failed for name, _, failed in items},
     }
@@ -88,7 +93,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("target", help="owner, or a set name such as calibration-a")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
-    result = json.dumps(owner(DIAG) if args.target == "owner" else calibration(args.target), indent=2)
+    result = json.dumps(owner({"owner": DIAG, "owner-records": RECORDS_RUN}[args.target]) if args.target.startswith("owner") else calibration(args.target), indent=2)
     if args.output:
         with args.output.open("x", encoding="utf-8", newline="\n") as stream:  # a first result is never replaced
             stream.write(result + "\n")
