@@ -20,7 +20,8 @@
     "p01-dev-v3",
     "p01-dev-v4",
     "p01-dev-v5",
-    "p01-diag-v1"
+    "p01-diag-v1",
+    "p01-records-dev-v1"
   ],
   "allocations": {
     "local-operation-v1": {
@@ -297,6 +298,37 @@
       ],
       "trials_per_case": 1,
       "max_trials": 42
+    },
+    "p01-records-dev-v1": {
+      "stage": "development",
+      "case_ids": [
+        "p01-rec-001",
+        "p01-rec-002",
+        "p01-rec-003",
+        "p01-rec-004",
+        "p01-rec-005",
+        "p01-rec-006",
+        "p01-rec-007",
+        "p01-rec-008",
+        "p01-rec-009",
+        "p01-rec-010",
+        "p01-rec-011",
+        "p01-rec-012",
+        "p01-rec-013",
+        "p01-rec-014",
+        "p01-rec-015",
+        "p01-rec-016",
+        "p01-rec-017",
+        "p01-rec-018",
+        "p01-rec-019",
+        "p01-rec-020",
+        "p01-rec-021",
+        "p01-rec-022",
+        "p01-rec-023",
+        "p01-rec-024"
+      ],
+      "trials_per_case": 1,
+      "max_trials": 24
     }
   },
   "campaign_allocation_status": "OPERATION_AND_DEVELOPMENT_ONLY",

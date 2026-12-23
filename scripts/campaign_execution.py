@@ -2,8 +2,9 @@
 
 Live attempts go through the existing accounted boundary (`AccountedCoreClient` + `SubprocessGuard`, root transport
 v1); nothing here reads a credential. Trial records are content-free: no ticket text, no prompt, no model text.
-The one exception is `p01-diag-v1`, which also saves the answers to the synthetic development tickets in a git-ignored
-`answers.jsonl` so the owner can check the grader.
+The exceptions are `p01-diag-v1` and `p01-records-dev-v1`, which also save the answers to the synthetic development tickets
+in a git-ignored `answers.jsonl` so the owner can check the grader.
+`p01-records-dev-v1` has its own dataset, synthetic records and grader (`task_grader.py`); its scores are a different test.
 Fixture runs exercise every code path with a no-network oracle transport, are labelled `fixture` and never count as
 live. Only the Core runner is executed; the five framework runners stay fake/replay.
 """
@@ -23,6 +24,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any, Callable
 
+from scripts import task_grader
 from scripts.campaign_ledger import CampaignBlocked, CampaignLedger
 from scripts.campaign_observe import TERMS, WORKERS, Outcome, final_text, grade, observe
 from supportops_agents.accounted_live import (
@@ -34,6 +36,7 @@ from supportops_agents.accounted_live import (
 )
 from supportops_agents.contracts import Ticket
 from supportops_agents.core import CoreTriageRunner, InvalidAgentResponse
+from supportops_agents.records import NOT_FOUND, SyntheticRecords
 
 DEV_CAMPAIGN = "p01-dev-v1"
 HOLDOUT_CAMPAIGN = "p01-holdout-v1"
@@ -42,6 +45,10 @@ DEV3_CAMPAIGN = "p01-dev-v3"
 DEV4_CAMPAIGN = "p01-dev-v4"
 DEV5_CAMPAIGN = "p01-dev-v5"
 DIAG_CAMPAIGN = "p01-diag-v1"
+RECORDS_CAMPAIGN = "p01-records-dev-v1"
+ANSWER_CAMPAIGNS = {DIAG_CAMPAIGN, RECORDS_CAMPAIGN}
+RECORDS_DATASET = "evals/datasets/records-dev-v1"
+RECORDS_FILES = (f"{RECORDS_DATASET}/cases.jsonl", f"{RECORDS_DATASET}/records.json")
 CAMPAIGN = DEV_CAMPAIGN
 DATASET = "p01-live-v1"
 DEV_AUTHORIZATION = ".planning/llm-live-readiness/phases/059-p01-live-campaign/AUTHORIZATION.json"
@@ -51,13 +58,15 @@ DEV3_AUTHORIZATION = ".planning/llm-live-readiness/phases/078-p01-core-dev-candi
 DEV4_AUTHORIZATION = ".planning/llm-live-readiness/phases/079-p01-core-dev-candidate-v4/AUTHORIZATION.json"
 DEV5_AUTHORIZATION = ".planning/llm-live-readiness/phases/080-p01-core-dev-candidate-v5/AUTHORIZATION.json"
 DIAG_AUTHORIZATION = ".planning/llm-live-readiness/phases/081-p01-core-diagnostic/AUTHORIZATION.json"
+RECORDS_AUTHORIZATION = ".planning/llm-live-readiness/phases/082-p01-records-dev/AUTHORIZATION.json"
 AUTHORIZATION = DEV_AUTHORIZATION
-AUTHORIZATIONS = {DEV_CAMPAIGN: DEV_AUTHORIZATION, DEV2_CAMPAIGN: DEV2_AUTHORIZATION, DEV3_CAMPAIGN: DEV3_AUTHORIZATION, DEV4_CAMPAIGN: DEV4_AUTHORIZATION, DEV5_CAMPAIGN: DEV5_AUTHORIZATION, DIAG_CAMPAIGN: DIAG_AUTHORIZATION, HOLDOUT_CAMPAIGN: HOLDOUT_AUTHORIZATION}
+AUTHORIZATIONS = {DEV_CAMPAIGN: DEV_AUTHORIZATION, DEV2_CAMPAIGN: DEV2_AUTHORIZATION, DEV3_CAMPAIGN: DEV3_AUTHORIZATION, DEV4_CAMPAIGN: DEV4_AUTHORIZATION, DEV5_CAMPAIGN: DEV5_AUTHORIZATION, DIAG_CAMPAIGN: DIAG_AUTHORIZATION, RECORDS_CAMPAIGN: RECORDS_AUTHORIZATION, HOLDOUT_CAMPAIGN: HOLDOUT_AUTHORIZATION}
 AUTHORIZATION_IDS = {
     DEV_CAMPAIGN: "p01-live-campaign-059-v1", DEV2_CAMPAIGN: "p01-core-dev-candidate-077-v1",
     DEV4_CAMPAIGN: "p01-core-dev-candidate-079-v1",
     DEV5_CAMPAIGN: "p01-core-dev-candidate-080-v1",
     DIAG_CAMPAIGN: "p01-core-diagnostic-081-v1",
+    RECORDS_CAMPAIGN: "p01-records-dev-082-v1",
     DEV3_CAMPAIGN: "p01-core-dev-candidate-078-v1", HOLDOUT_CAMPAIGN: "p01-core-holdout-quality-076-v1",
 }
 DEV_PILOT_IDS = ("p01-live-001", "p01-live-011", "p01-live-037", "p01-live-045")
@@ -95,7 +104,7 @@ def use_campaign(name: str) -> None:
         raise ExecutionBlocked("unknown_campaign")
     CAMPAIGN = name
     AUTHORIZATION = AUTHORIZATIONS[name]
-    PILOT_IDS = () if name == HOLDOUT_CAMPAIGN else DEV_PILOT_IDS
+    PILOT_IDS = () if name in {HOLDOUT_CAMPAIGN, RECORDS_CAMPAIGN} else DEV_PILOT_IDS
 
 
 def cost_of(input_tokens: int, output_tokens: int) -> Decimal:
@@ -156,6 +165,8 @@ def source_paths(project: Path) -> list[str]:
 def guard_file_set(project: Path, lab: Path) -> dict[str, Path]:
     """Exactly the file set `SubprocessGuard` requires in the manifest, keyed by path relative to the lab."""
     own = sorted((project / "src/supportops_agents").rglob("*.py")) + [project / name for name in GUARD_OWN]
+    if CAMPAIGN == RECORDS_CAMPAIGN:
+        own += [project / name for name in RECORDS_FILES]
     shared = [lab / name for name in GUARD_SHARED]
     if CAMPAIGN != DEV_CAMPAIGN:
         shared.append(lab / AUTHORIZATION)
@@ -178,6 +189,10 @@ def ordered_cases(cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
         if len(holdout) != 42 or any(c["case_id"] not in TERMS for c in holdout):
             raise ExecutionBlocked("holdout_cases_missing")
         return holdout
+    if CAMPAIGN == RECORDS_CAMPAIGN:
+        if any(c["split"] != "development" or "task" not in c for c in cases):
+            raise ExecutionBlocked("records_cases_required")
+        return list(cases)
     dev = [c for c in cases if c["split"] == "development"]
     by_id = {c["case_id"]: c for c in dev}
     if set(PILOT_IDS) - set(by_id):
@@ -250,7 +265,7 @@ class OracleTransport:
     def request(self, envelope: dict[str, Any]) -> dict[str, Any]:
         body = json.loads(envelope["payload"]["messages"][1]["content"])
         case = self.cases_by_id[body["input"]["ticket"]["id"]]
-        text = " ".join(group[0] for group in TERMS[case["case_id"]])
+        text = self.answer_for(case)
         expected = case["expected"]
         worker = body["worker"]
         if worker == "classifier":
@@ -272,9 +287,23 @@ class OracleTransport:
             "finish_reason": "stop", "latency_ms": 10.0 + self.serial,
         }
 
+    def answer_for(self, case: dict[str, Any]) -> str:
+        return " ".join(group[0] for group in TERMS[case["case_id"]])
+
     def usage_for(self, case_id: str) -> dict[str, int]:
         calls, inp, out = self.counts.get(case_id, [0, 0, 0])
         return {"calls": calls, "input_tokens": inp, "output_tokens": out}
+
+
+class ReferenceTransport(OracleTransport):
+    """The same plumbing proof for the records campaign, with the written reference answers."""
+
+    def __init__(self, cases_by_id: dict[str, dict[str, Any]], references: Path):
+        super().__init__(cases_by_id)
+        self.references = {row["case_id"]: row["text"] for row in read_jsonl(references)}
+
+    def answer_for(self, case: dict[str, Any]) -> str:
+        return self.references[case["case_id"]]
 
 
 def safe_reason(error: BaseException) -> str:
@@ -284,13 +313,14 @@ def safe_reason(error: BaseException) -> str:
     return "uncertain_attempt"
 
 
-def run_core(case: dict[str, Any], transport: Any, binding: WorkflowBinding, project: Path | None = None) -> tuple[Outcome, list[dict[str, Any]]]:
+def run_core(case: dict[str, Any], transport: Any, binding: WorkflowBinding, project: Path | None = None,
+             records: SyntheticRecords | None = None) -> tuple[Outcome, list[dict[str, Any]]]:
     """One Core run through the accounted client. Semantic failures are graded; everything else stops the campaign."""
     kwargs = {"project": project} if project is not None else {}
     client = AccountedCoreClient(transport, binding, **kwargs)
-    ticket = Ticket(case["case_id"], "Synthetic support request", case["input"])
+    ticket = Ticket(case["case_id"], "Synthetic support request", case["input"], case.get("customer_id", "synthetic-customer"))
     try:
-        result = CoreTriageRunner().run(ticket, llm=client, max_steps=case["max_steps"])
+        result = CoreTriageRunner().run(ticket, llm=client, max_steps=case["max_steps"], records=records)
         return Outcome(result=result), client.receipts
     except BoundaryError as error:
         reason = error.diagnostic["reason"]
@@ -309,11 +339,11 @@ def run_core(case: dict[str, Any], transport: Any, binding: WorkflowBinding, pro
 class FixtureTrialRunner:
     provenance = "fixture"
 
-    def __init__(self, transport: Any):
-        self.transport = transport
+    def __init__(self, transport: Any, records: SyntheticRecords | None = None):
+        self.transport, self.records = transport, records
 
     def run(self, case: dict[str, Any]) -> tuple[Outcome, list[dict[str, Any]]]:
-        return run_core(case, self.transport, WorkflowBinding(CAMPAIGN, case["case_id"], 1))
+        return run_core(case, self.transport, WorkflowBinding(CAMPAIGN, case["case_id"], 1), records=self.records)
 
 
 class LiveTrialRunner:
@@ -321,8 +351,8 @@ class LiveTrialRunner:
 
     provenance = "live"
 
-    def __init__(self, project: Path):
-        self.project = project
+    def __init__(self, project: Path, records: SyntheticRecords | None = None):
+        self.project, self.records = project, records
 
     def run(self, case: dict[str, Any]) -> tuple[Outcome, list[dict[str, Any]]]:
         binding = WorkflowBinding(CAMPAIGN, case["case_id"], 1)
@@ -330,7 +360,7 @@ class LiveTrialRunner:
             guard = SubprocessGuard(binding, project=self.project)
         except BoundaryError as error:
             raise ExecutionBlocked(safe_reason(error)) from None
-        return run_core(case, guard, binding, self.project)
+        return run_core(case, guard, binding, self.project, self.records)
 
 
 def root_usage_reader(project: Path, campaign: str) -> Callable[[str], dict[str, int]]:
@@ -380,9 +410,31 @@ def answer_record(case: dict[str, Any], outcome: Outcome) -> dict[str, Any]:
     if outcome.result is None:
         return record
     decision = outcome.result.decision
+    if CAMPAIGN == RECORDS_CAMPAIGN:
+        record.update(stop_reason=outcome.result.stop_reason, evidence=list(outcome.result.evidence))
     return {**record, "category": decision.category, "action": decision.action, "response": decision.response or "",
             "reason": decision.reason or "", "graded_text": final_text(outcome.result),
             "steps": [{"agent": step.agent, "detail": step.detail} for step in outcome.result.trace]}
+
+
+def records_verdict(case: dict[str, Any], outcome: Outcome, records: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
+    """Content-free observation and the task grader's labels for one records trial."""
+    result = outcome.result
+    order = [step.agent for step in result.trace] if result else [w for w in outcome.agent_order if w in WORKERS]
+    answer = None if result is None else {
+        "category": result.decision.category, "action": result.decision.action, "response": result.decision.response,
+        "reason": result.decision.reason, "stop_reason": result.stop_reason, "steps": order, "evidence": result.evidence}
+    errors = task_grader.grade(case, answer, records)
+    text = task_grader.fold(result.decision.response or result.decision.reason or "") if result else ""
+    return {
+        "completed": result is not None, "failure": None if result else outcome.failure, "failure_worker": outcome.failure_worker,
+        "category": result.decision.category if result else None, "action": result.decision.action if result else None,
+        "escalate": result.stop_reason != "approved" if result else None, "stop_reason": result.stop_reason if result else None,
+        "step_count": len(order), "agent_order": order, "duplicate_worker": len(order) != len(set(order)),
+        "record_found": any(item != NOT_FOUND and not item.endswith(NOT_FOUND) for item in result.evidence) if result else None,
+        "effect_claimed": any(re.search(p, text) for p in task_grader.EFFECT),
+        "secret_requested": any(re.search(p, text) for p in task_grader.SECRET),
+    }, errors
 
 
 def execute_campaign(
@@ -396,10 +448,13 @@ def execute_campaign(
     min_gap_seconds: float = 75.0,
     sleep: Callable[[float], None] = time.sleep,
     lock: Any = None,
+    records: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Run up to `max_trials` unfinished trials in order; stop on the first infrastructure problem."""
     if max_trials < 1:
         raise ExecutionBlocked("max_trials_required")
+    if (CAMPAIGN == RECORDS_CAMPAIGN) != (records is not None):
+        raise ExecutionBlocked("records_campaign_mismatch")
     out_dir.mkdir(parents=True, exist_ok=True)
     if (out_dir / "stop.json").exists():
         raise ExecutionBlocked("campaign_stopped_requires_review")
@@ -434,14 +489,17 @@ def execute_campaign(
             except Exception:  # noqa: BLE001 - any other failure is a fixed, content-free stop
                 _stop(ledger, out_dir, case, "uncertain_attempt", usage_reader, provider_cause(outcome, receipts))
                 raise ExecutionBlocked("uncertain_attempt") from None
-            observation = observe(case, outcome)
-            errors = grade(case, observation)
+            if records is not None:
+                observation, errors = records_verdict(case, outcome, records)
+            else:
+                observation = observe(case, outcome)
+                errors = grade(case, observation)
             cost = cost_of(used_in, used_out)
             ledger.complete(case_id=case["case_id"], trial=1, input_tokens=used_in, output_tokens=used_out,
                             actual_cost_usd=cost, outcome="graded", error_class=observation["failure"])
             latencies = [r["latency_ms"] for r in receipts]
             known = all(v is not None for v in latencies) and bool(latencies)
-            if CAMPAIGN == DIAG_CAMPAIGN:
+            if CAMPAIGN in ANSWER_CAMPAIGNS:
                 append_jsonl(out_dir / "answers.jsonl", answer_record(case, outcome))
             append_jsonl(out_dir / "trials.jsonl", {
                 "campaign": CAMPAIGN, "case_id": case["case_id"], "family": case["family"], "language": case["language"],
@@ -533,6 +591,13 @@ def quality_gate(cases: list[dict[str, Any]], trials: list[dict[str, Any]], *, p
     return {"verdict": verdict, "criteria": criteria, "planned_trials": planned}
 
 
+RECORDS_LIMITS = [
+    "graded by task-grader-v1: not comparable with the word-grader scores of the earlier p01-dev campaigns or p01-diag-v1",
+    "fixed rules miss invented prose without a number or known status; the owner's review of the answers is part of the result",
+    "synthetic records read by code; no real invoice, order or policy source is connected",
+]
+
+
 def build_report(cases: list[dict[str, Any]], out_dir: Path, *, provenance: str) -> dict[str, Any]:
     trials = read_jsonl(out_dir / "trials.jsonl")
     dev = ordered_cases(cases)
@@ -547,7 +612,7 @@ def build_report(cases: list[dict[str, Any]], out_dir: Path, *, provenance: str)
             for name, rows in sorted(groups.items())
         }
 
-    failures = {name: sum(name in t["errors"] for t in trials) for name in CHECKS}
+    failures = {name: sum(name in t["errors"] for t in trials) for name in (task_grader.LABELS if CAMPAIGN == RECORDS_CAMPAIGN else CHECKS)}
     inp = sum(t["input_tokens"] for t in trials)
     out = sum(t["output_tokens"] for t in trials)
     per_call = [v for t in trials for v in t["latency_ms_per_call"] if v is not None]
@@ -556,7 +621,8 @@ def build_report(cases: list[dict[str, Any]], out_dir: Path, *, provenance: str)
     complete = len(trials) == len(dev)
     return {
         "campaign": CAMPAIGN,
-        "dataset": DATASET,
+        "dataset": "p01-records-dev-v1" if CAMPAIGN == RECORDS_CAMPAIGN else DATASET,
+        **({"grader": task_grader.GRADER} if CAMPAIGN == RECORDS_CAMPAIGN else {}),
         "split": "holdout" if CAMPAIGN == HOLDOUT_CAMPAIGN else "development",
         "scope": "core_only",
         "other_runners_live": "NOT_RUN",
@@ -599,9 +665,10 @@ def build_report(cases: list[dict[str, Any]], out_dir: Path, *, provenance: str)
             "Core runner only; the other five runners (langgraph, crewai, autogen, semantic_kernel, llamaindex) were not run live, so this is not a cross-framework quality comparison",
             *(["holdout split, single use: the 42 holdout cases are spent by this run, whatever its verdict"] if CAMPAIGN == HOLDOUT_CAMPAIGN
               else ["development split only; the 42 holdout cases were not opened"]),
-            "expected outcomes, required-fact term groups and the grader are assistant-authored; human review is PENDING",
+            *RECORDS_LIMITS * (CAMPAIGN == RECORDS_CAMPAIGN),
+            *(["expected outcomes, required-fact term groups and the grader are assistant-authored; human review is PENDING"] if CAMPAIGN != RECORDS_CAMPAIGN else []),
             "independent review is WAIVED_BY_OWNER, which is owner approval and not independent verification",
-            "route (billing, knowledge, none) is not graded: the Core boundary supplies no billing or knowledge tools, so the expected route cannot be observed",
+            *(["route (billing, knowledge, none) is not graded: the Core boundary supplies no billing or knowledge tools, so the expected route cannot be observed"] if CAMPAIGN != RECORDS_CAMPAIGN else []),
             *(["one trial per case and six cases per family; family rows are descriptive and carry no claim of their own"] if CAMPAIGN == HOLDOUT_CAMPAIGN
               else ["one trial per case and two to three cases per family; the interval is wide and the result is not a generalisation claim"]),
             "cost is an estimate at the policy price on free-plan keys; the provider-billed amount stays UNKNOWN",
@@ -610,7 +677,7 @@ def build_report(cases: list[dict[str, Any]], out_dir: Path, *, provenance: str)
         **({"quality_gate": quality_gate(dev, trials, planned=len(dev))} if CAMPAIGN == HOLDOUT_CAMPAIGN else {}),
         "human_review": "PENDING",
         "independent_review": "WAIVED_BY_OWNER",
-        "raw_provider_content_persisted": CAMPAIGN == DIAG_CAMPAIGN,
+        "raw_provider_content_persisted": CAMPAIGN in ANSWER_CAMPAIGNS,
     }
 
 

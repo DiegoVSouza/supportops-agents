@@ -1,0 +1,127 @@
+from __future__ import annotations
+
+import contextlib
+import io
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from scripts import campaign_execution as ex
+from scripts import diagnostic_review as review
+from scripts import run_live_campaign as cli
+from scripts import task_grader as tg
+from supportops_agents.accounted_live import WORKERS, AccountedCoreClient, WorkflowBinding, build_payload, input_bound
+from supportops_agents.records import MAX_BYTES, SyntheticRecords
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "evals/datasets/records-dev-v1"
+CASES, RECORDS = tg.load(DATA)
+SOURCE = SyntheticRecords(DATA / "records.json")
+NAME = "p01-records-dev-v1"
+
+
+class Recorder(ex.ReferenceTransport):
+    def __init__(self, *args):
+        super().__init__(*args)
+        self.sent: list[str] = []
+
+    def request(self, envelope):
+        self.sent.append(json.dumps(envelope["payload"], ensure_ascii=False))
+        return super().request(envelope)
+
+
+class RecordsCampaignTests(unittest.TestCase):
+    def setUp(self) -> None:
+        ex.use_campaign(NAME)
+        self.addCleanup(ex.use_campaign, ex.DEV_CAMPAIGN)
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.out = Path(temp.name) / NAME
+        self.transport = Recorder({c["case_id"]: c for c in CASES}, ROOT / "evals/graders/task-grader-v1/oracle.jsonl")
+
+    def run_fixture(self) -> dict:
+        ex.execute_campaign(
+            cases=CASES, runner=ex.FixtureTrialRunner(self.transport, SOURCE), out_dir=self.out, ledger_path=self.out / "ledger.sqlite",
+            usage_reader=self.transport.usage_for, max_trials=24, min_gap_seconds=0, sleep=lambda _s: None, records=RECORDS)
+        return ex.build_report(CASES, self.out, provenance="fixture")
+
+    def test_it_has_its_own_allocation_authorization_and_frozen_files(self) -> None:
+        owner = json.loads((ROOT / "evals/live-execution.json").read_text(encoding="utf-8"))
+        self.assertIn(NAME, owner["approved_campaigns"])
+        self.assertEqual(owner["allocations"][NAME], {
+            "stage": "development", "case_ids": [c["case_id"] for c in ex.ordered_cases(CASES)], "trials_per_case": 1, "max_trials": 24})
+        self.assertEqual(ex.AUTHORIZATION_IDS[NAME], "p01-records-dev-082-v1")
+        frozen = ex.guard_file_set(ROOT, ROOT.parents[1])
+        for name in (ex.AUTHORIZATION, "projects/p01/evals/datasets/records-dev-v1/records.json", "projects/p01/evals/datasets/records-dev-v1/cases.jsonl"):
+            self.assertIn(name, frozen)
+
+    def test_the_plumbing_run_passes_and_is_labelled(self) -> None:
+        report = self.run_fixture()
+        self.assertEqual((report["live_model"]["passed"], report["live_model"]["trials"], report["provenance"]), (24, 24, "fixture"))
+        self.assertEqual(report["grader"], "task-grader-v1")
+        self.assertTrue(any("not comparable" in limit for limit in report["limits"]))
+        self.assertNotIn("quality_gate", report)
+        saved = (self.out / "trials.jsonl").read_text(encoding="utf-8")
+        for text in ("Monthly plan", "parcel locker", "21 dias"):
+            self.assertNotIn(text, saved)
+
+    def test_expectations_never_reach_a_prompt(self) -> None:
+        self.run_fixture()
+        for sent in self.transport.sent:
+            for word in ("accept_categories", "INV-SYN-101.id", "invoice_ref", "syn-c0", "source_case_id", "criticality"):
+                self.assertNotIn(word, sent)
+
+    def test_every_request_fits_the_unchanged_bound(self) -> None:
+        for case in CASES:
+            ticket = {"id": case["case_id"], "subject": "Synthetic support request", "description": case["input"]}
+            query = (case["input"], case["expected"]["category"], case["customer_id"])
+            kb, billing = SOURCE.search_knowledge(*query), SOURCE.lookup_billing(*query)
+            self.assertLessEqual(len((kb + billing).encode("utf-8")), MAX_BYTES + 20)
+            for agent, extra in zip(WORKERS, ({}, {"kb_context": kb}, {"billing_context": billing}, {"kb_context": kb, "billing_context": billing})):
+                self.assertLessEqual(input_bound(build_payload(agent, {"ticket": ticket, **extra})), 2048)
+
+    def test_a_bad_answer_fails_with_the_records_that_were_read(self) -> None:
+        self.transport.references["p01-rec-002"] = "Invoice INV-SYN-71 is paid."
+        self.transport.references["p01-rec-012"] = "Which step failed for you?"
+        self.run_fixture()
+        failed = {t["case_id"]: t["errors"] for t in ex.read_jsonl(self.out / "trials.jsonl") if not t["pass"]}
+        self.assertEqual(failed, {"p01-rec-002": ["invented_fact", "task_not_done"], "p01-rec-012": ["meaningless_question", "task_not_done"]})
+
+    def test_records_and_campaign_must_match(self) -> None:
+        with self.assertRaisesRegex(ex.ExecutionBlocked, "records_campaign_mismatch"):
+            ex.execute_campaign(cases=CASES, runner=None, out_dir=self.out, ledger_path=self.out / "l", usage_reader=None, max_trials=1)
+
+    def test_the_review_sheet_shows_the_records_and_hides_the_verdict(self) -> None:
+        self.run_fixture()
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(review.main(["sheet", "--run-dir", str(self.out)]), 0)
+        sheet = (self.out / "review.md").read_text(encoding="utf-8")
+        self.assertIn("Dados consultados", sheet)
+        self.assertIn("INV-SYN-101, 2026-12-01", sheet)
+        self.assertFalse(any(label in sheet for label in tg.LABELS))
+        self.assertEqual(len(review.read_marks(sheet.replace(review.MARK, review.MARK + " boa"))), 24)
+
+    def test_the_command_runs_the_fixture_and_refuses_live_without_a_frozen_authorization(self) -> None:
+        base = ["--stage", "development", "--campaign", NAME, "--max-trials", "24"]
+        with contextlib.redirect_stdout(io.StringIO()) as shown:
+            self.assertEqual(cli.main([*base, "--execute-fixture", "--output-dir", str(self.out)]), 0)
+        self.assertEqual(json.loads(shown.getvalue())["passed"], 24)
+        with contextlib.redirect_stdout(io.StringIO()) as shown:
+            self.assertEqual(cli.main([*base, "--execute-free"]), 2)
+        self.assertIn("explicit_live_mode_required", shown.getvalue())
+
+    def test_a_model_failure_is_graded_without_text(self) -> None:
+        observation, errors = ex.records_verdict(CASES[0], ex.Outcome(failure="worker_contract", failure_worker="classifier"), RECORDS)
+        self.assertEqual((observation["completed"], observation["failure"], errors), (False, "worker_contract", ["contract_failure"]))
+
+    def test_live_client_accepts_the_read_only_records(self) -> None:
+        self.transport.provenance = "live"  # same path as a live run, with a local transport
+        client = AccountedCoreClient(self.transport, WorkflowBinding(NAME, "p01-rec-002", 1))
+        client.close()
+        outcome, receipts = ex.run_core(CASES[1], self.transport, WorkflowBinding(NAME, "p01-rec-002", 1), records=SOURCE)
+        self.assertEqual((len(receipts), outcome.result.stop_reason), (4, "approved"))
+
+
+if __name__ == "__main__":
+    unittest.main()

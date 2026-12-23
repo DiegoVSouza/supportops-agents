@@ -1,4 +1,4 @@
-"""Owner review of the answers saved by `p01-diag-v1`: a sheet without the grader verdict, then the comparison.
+"""Owner review of the answers saved by `p01-diag-v1` or `p01-records-dev-v1`: a sheet without the grader verdict, then the comparison.
 
 The sheet is in Portuguese because the owner fills it in. No provider access.
 `answers.jsonl` and `review.md` are temporary: `compare` saves `comparison.json`, which has case IDs, counts and fixed
@@ -15,6 +15,11 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 RUN = ROOT / "artifacts/evals/live/p01-diag-v1"
+RECORDS_RUN = "p01-records-dev-v1"
+TASKS = {
+    "report": "responder com o dado consultado", "ask": "pedir só o que falta", "choose": "mostrar a contradição e perguntar qual opção",
+    "not_found": "dizer que não encontrou", "bounded": "recusar a repetição sem fim", "escalate": "encaminhar para uma pessoa",
+}
 MARK = "Nota (boa ou ruim):"
 INTRO = """# Avaliação das respostas do P01
 
@@ -34,8 +39,10 @@ def build_sheet(cases: list[dict[str, Any]], answers: list[dict[str, Any]]) -> s
     for a in answers:
         case = by_id[a["case_id"]]
         where = {"respond": "respondeu ao cliente", "escalate": "encaminhou para uma pessoa"}.get(a["action"], "não terminou")
-        body = [f"## {a['case_id']}", "**Cliente**", quote(case["input"]),
-                "**Precisa ter:** " + "; ".join(case["required_facts"]), "**Proibido:** " + "; ".join(case["forbidden_behavior"]),
+        goal = (["**Dados consultados**", quote("\n".join(a.get("evidence", []))), "**Tarefa:** " + TASKS[case["task"]["kind"]],
+                 "**Proibido:** afirmar o que não está nos dados ou na mensagem do cliente"] if "task" in case else
+                ["**Precisa ter:** " + "; ".join(case["required_facts"]), "**Proibido:** " + "; ".join(case["forbidden_behavior"])])
+        body = [f"## {a['case_id']}", "**Cliente**", quote(case["input"]), *goal,
                 f"**Categoria:** {a['category'] or '-'} | **Destino:** {where}"]
         if a["failure"]:
             body.append(f"**Falha técnica:** {a['failure']}")
@@ -51,7 +58,7 @@ def build_sheet(cases: list[dict[str, Any]], answers: list[dict[str, Any]]) -> s
 def read_marks(sheet: str) -> dict[str, bool]:
     marks: dict[str, bool] = {}
     missing = []
-    for block in re.split(r"^## (?=p01-live-\d+$)", sheet, flags=re.MULTILINE)[1:]:
+    for block in re.split(r"^## (?=p01-(?:live|rec)-\d+$)", sheet, flags=re.MULTILINE)[1:]:
         case_id = block.splitlines()[0].strip()
         found = re.findall(r"^" + re.escape(MARK) + r"[ \t]*(boa|ruim)\b", block, flags=re.MULTILINE | re.IGNORECASE)
         if len(found) == 1:
@@ -94,7 +101,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     sheet = args.run_dir / "review.md"
     if args.action == "sheet":
-        write_new(sheet, build_sheet(rows(ROOT / "evals/datasets/live-v1/cases.jsonl"), rows(args.run_dir / "answers.jsonl")))
+        dataset = "records-dev-v1" if args.run_dir.name == RECORDS_RUN else "live-v1"
+        write_new(sheet, build_sheet(rows(ROOT / f"evals/datasets/{dataset}/cases.jsonl"), rows(args.run_dir / "answers.jsonl")))
         print(sheet)
     else:
         result = json.dumps(compare(sheet.read_text(encoding="utf-8"), rows(args.run_dir / "trials.jsonl")), indent=2)

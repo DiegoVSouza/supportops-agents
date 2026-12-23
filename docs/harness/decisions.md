@@ -53,3 +53,7 @@ Owner direction: "bora uma de desenvolvimento". It is not a go for a live campai
 ## 2026-12-22 - Core candidate v3 and `p01-dev-v3`
 
 Owner reply "1" (another development round); not a live go. The prompt now defines the five categories and asks answers to name the record or step, state a conflict and not repeat endlessly. Same 18 development cases, so overfitting is possible; no quality claim. Root admission in lab phase 078 (template only).
+
+## 2026-12-23 - Records read by code, task grader, new development dataset
+
+Lookups run in code before the two workers, with the customer from the ticket context; the model cannot call them or choose a customer. The 2,048 input bound is unchanged, so each worker gets only the ticket and its own context, and a lookup returns at most 200 bytes. The 18 development tickets have new IDs in `records-dev-v1` because the task changed, plus six new tickets, four of them without a record. `p01-holdout-v1` must not run with this candidate: its cases have no records and it uses the word grader.

@@ -122,3 +122,7 @@ Phase 074 live result: `p01-dev-v5` COMPLETE, 11 of 18 on the development split,
 Offline only. Same v5 prompt and 18 development cases; this campaign alone saves the answers (temporary, git-ignored) so the owner can check the grader. Lab guard 119, fixture 18/18, check_fast exit 0. Live result PENDING the owner's go.
 
 Phase 075 live result (2026-12-23): `p01-diag-v1` COMPLETE. The grader passed 14 of 18; the owner's marks passed 5 of 18, and they agree on 7. The grader accepted 10 answers marked bad, so earlier development scores do not measure answer quality. Holdout unopened; fix the grader first. See phase 075 VERIFY.
+
+## 2026-12-23 - Phase 076: synthetic records, task grader, prompt v6, `p01-records-dev-v1` prepared
+
+Offline only. Read-only synthetic invoices, orders and policies feed `kb_researcher` and `billing_agent`. The task grader agrees with the owner on 16 of 18 already seen answers (10 of 10 certain marks), but accepted 10 of 14 bad answers written to probe it, so a pass still needs a second reading. 219 tests, fixture 24/24 (plumbing only). Scores of the word grader and the task grader are different tests. Holdout unopened; its rebuild plan and the live run await the owner. See phase 076 VERIFY.

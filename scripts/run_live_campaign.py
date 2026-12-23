@@ -392,7 +392,15 @@ def execute_development(args: argparse.Namespace) -> int:
             raise ex.ExecutionBlocked("campaign_stage_mismatch")
         config = read_object(ROOT / "evals/live-campaign.json")
         cases_path = ROOT / config["cases_path"]
-        cases = read_cases(cases_path, read_object(ROOT / config["dataset_manifest"]))
+        records = source = None
+        if campaign == ex.RECORDS_CAMPAIGN:
+            from supportops_agents.records import SyntheticRecords
+            folder = ROOT / ex.RECORDS_DATASET
+            cases_path = folder / "cases.jsonl"
+            cases, records = ex.task_grader.load(folder)
+            source = SyntheticRecords(folder / "records.json")
+        else:
+            cases = read_cases(cases_path, read_object(ROOT / config["dataset_manifest"]))
         live_dir = ROOT / "artifacts/evals/live" / campaign
         if args.freeze:
             manifest = ex.freeze(ROOT, lab, live_dir, cases_path, cases)
@@ -403,8 +411,10 @@ def execute_development(args: argparse.Namespace) -> int:
         if args.execute_fixture:
             if args.output_dir is None or ROOT in args.output_dir.resolve().parents:
                 raise ex.ExecutionBlocked("fixture_output_outside_repository_required")
-            transport = ex.OracleTransport({c["case_id"]: c for c in cases})
-            runner, reader, lock = ex.FixtureTrialRunner(transport), transport.usage_for, None
+            by_id = {c["case_id"]: c for c in cases}
+            transport = (ex.ReferenceTransport(by_id, ROOT / "evals/graders/task-grader-v1/oracle.jsonl")
+                         if records else ex.OracleTransport(by_id))
+            runner, reader, lock = ex.FixtureTrialRunner(transport, source), transport.usage_for, None
             out_dir, ledger_path, provenance = args.output_dir, args.output_dir / "ledger.sqlite", "fixture"
         else:
             if os.getenv("LLM_MODE", "fake") != "live":
@@ -413,13 +423,13 @@ def execute_development(args: argparse.Namespace) -> int:
             sys.path.insert(0, str(lab / "scripts/harness"))
             from live_free_account import machine_lease
 
-            runner, reader = ex.LiveTrialRunner(ROOT), ex.root_usage_reader(ROOT, ex.CAMPAIGN)
+            runner, reader = ex.LiveTrialRunner(ROOT, source), ex.root_usage_reader(ROOT, ex.CAMPAIGN)
             lock = machine_lease(lab / ".runtime/llm-live-readiness/campaign.lock")
             out_dir, ledger_path, provenance = live_dir, ROOT / "artifacts/evals/live/ledger.sqlite", "live"
         try:
             progress = ex.execute_campaign(
                 cases=cases, runner=runner, out_dir=out_dir, ledger_path=ledger_path, usage_reader=reader,
-                max_trials=args.max_trials, lock=lock,
+                max_trials=args.max_trials, lock=lock, records=records,
                 min_gap_seconds=0 if provenance == "fixture" else 75.0,
                 sleep=(lambda _seconds: None) if provenance == "fixture" else time.sleep,
             )
@@ -450,7 +460,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--freeze", action="store_true", help="write the manifest that binds the committed sources")
     parser.add_argument("--execute-free", action="store_true", help="live Groq trials through the root account")
     parser.add_argument("--execute-fixture", action="store_true", help="plumbing run with a no-network oracle transport")
-    parser.add_argument("--campaign", choices=("p01-dev-v1", "p01-dev-v2", "p01-dev-v3", "p01-dev-v4", "p01-dev-v5", "p01-diag-v1", "p01-holdout-v1"), help="sealed campaign for --freeze and --execute-*; default p01-dev-v1")
+    parser.add_argument("--campaign", choices=("p01-dev-v1", "p01-dev-v2", "p01-dev-v3", "p01-dev-v4", "p01-dev-v5", "p01-diag-v1", "p01-records-dev-v1", "p01-holdout-v1"), help="sealed campaign for --freeze and --execute-*; default p01-dev-v1")
     parser.add_argument("--max-trials", type=int, default=0)
     parser.add_argument("--output-dir", type=Path)
     args = parser.parse_args(argv)
