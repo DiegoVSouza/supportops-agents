@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from scripts import campaign_execution as ex
 from scripts.campaign_observe import Outcome, grade, observe
 from supportops_agents.accounted_live import WORKERS, build_payload, input_bound
-from supportops_agents.records import MAX_BYTES, NOT_FOUND
+from supportops_agents.records import MAX_BYTES, NO_POLICY
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = [
@@ -48,7 +48,7 @@ class CandidatePromptTests(unittest.TestCase):
     def test_every_case_fits_the_input_bound_with_the_largest_lookup(self) -> None:
         # Since v6 a worker gets the ticket and only its own context. One full lookup plus a "not found" is the usual maximum.
         contexts = {"classifier": {}, "kb_researcher": {"kb_context": "y" * MAX_BYTES}, "billing_agent": {"billing_context": "y" * MAX_BYTES},
-                    "responder": {"kb_context": NOT_FOUND, "billing_context": "y" * MAX_BYTES}}
+                    "responder": {"kb_context": NO_POLICY, "billing_context": "y" * MAX_BYTES}}
         for case in CASES:
             for agent in WORKERS:
                 ticket = {"id": case["case_id"], "subject": "Synthetic support request", "description": case["input"]}
@@ -143,11 +143,13 @@ class FactCandidateTests(unittest.TestCase):
         self.assertEqual(ex.AUTHORIZATION_IDS["p01-dev-v5"], "p01-core-dev-candidate-080-v1")
         self.assertIn(ex.AUTHORIZATION, ex.guard_file_set(ROOT, ROOT.parents[1]))
 
-    def test_v6_answers_from_the_contexts_and_drops_the_meaningless_question(self) -> None:
+    def test_the_prompt_answers_from_the_records_and_drops_the_meaningless_question(self) -> None:
         classifier, responder = system_prompt("classifier"), system_prompt("responder")
         self.assertIn("other: returns", classifier)
         self.assertIn('"Escalate to a human: ', classifier)
-        self.assertIn("values in the contexts", responder)
+        self.assertIn("Record: give its values", responder)
+        for situation in ("exclude each other", "Endless repeat", "not found: say which", "No number given: ask"):
+            self.assertIn(situation, responder)
         self.assertNotIn("step failed", (ROOT / "agent/prompts/live-core.md").read_text(encoding="utf-8"))
         self.assertIn("kb_context", system_prompt("kb_researcher"))
         self.assertIn("billing_context", system_prompt("billing_agent"))

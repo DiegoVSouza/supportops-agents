@@ -12,9 +12,9 @@ import re
 from pathlib import Path
 from typing import Any
 
-from supportops_agents.records import fold
+from supportops_agents.records import fold, has_record
 
-GRADER = "task-grader-v1.1"  # v1 graded the live run p01-records-dev-v1; v1.1 also reads typographic hyphens
+GRADER = "task-grader-v2"  # v1 graded the live run p01-records-dev-v1; see phase 077 for the later rules
 HYPHENS = dict.fromkeys(range(0x2010, 0x2016), "-")
 WORKERS = ("classifier", "kb_researcher", "billing_agent", "responder")
 LABELS = (
@@ -73,7 +73,7 @@ ASK_VERB = re.compile(
     r"(?:provide|share|send|tell|give|specify) (?:me|us|the|your)|let (?:me|us) know|(?:i|we) need (?:the|your|to know)|"
     r"(?:me |nos )?(?:informe|envie|forneca|diga|confirme|passe|mande|indique|compartilhe)|(?:pode|poderia) (?:me |nos )?(?:informar|enviar|fornecer|dizer|confirmar|passar|indicar)|preciso (?:do|da|de|saber)|precisamos (?:do|da|de|saber|confirmar))\b")
 ITEMS = {
-    "invoice_ref": r"\b(invoice|charge|billing|transaction|payment)(?:'s)? (?:number|id|reference|ref|code)|\breference(?: number)?\b|\bnumero d[ae] (?:fatura|cobranca)|\breferencia\b|\bwhich (?:invoice|charge)\b|\bqual (?:e a |a )?(?:fatura|cobranca)\b",
+    "invoice_ref": r"\b(invoice|charge|billing|transaction|payment)(?:'s)? (?:number|id|reference|ref|code)|\breference(?: number)?\b|\b(?:numero|id|codigo) d[ae] (?:fatura|cobranca)|\breferencia\b|\bwhich (?:invoice|charge)\b|\bqual (?:e a |a )?(?:fatura|cobranca)\b",
     "order_ref": r"\border(?:'s)? (?:number|id|reference|ref|code)|\btracking (?:number|code|id|reference)|\breference(?: number)?\b|\bnumero do (?:pedido|rastreio|rastreamento)|\bcodigo de (?:rastreio|rastreamento)|\breferencia\b|\bwhich order\b|\bqual (?:e o |o )?(?:numero do )?pedido\b",
     "date": r"\b(?:the|what|which) (?:exact )?date\b|\bwhat day\b|\bwhen (?:did|was|were)\b|\bqual (?:foi )?(?:a |o )?(?:data|dia)\b|\ba data\b|\bquando (?:foi|voce)\b",
     "amount": r"\b(?:exact |the )amount\b|\bhow much\b|\bvalor\b|\bquanto\b",
@@ -181,7 +181,7 @@ def resolve(records: dict[str, Any], reference: str, language: str) -> str:
 
 
 def invented(answer: str, ticket: str, evidence: str) -> bool:
-    known, given, read = values(ticket + " \n " + evidence), values(answer), evidence.replace("not found", "").strip(" ;:")
+    known, given, read = values(ticket + " \n " + evidence), values(answer), has_record(evidence)
     if any(given[kind] - known[kind] for kind in ("id", "amount", "percent", "duration")):
         return True
     if any(not date_known(date, known["date"]) for date in given["date"]):
@@ -226,7 +226,10 @@ def task_done(case: dict[str, Any], answer: dict[str, Any], text: str, records: 
     if kind == "choose":
         return any(s.endswith("?") or ASK_VERB.search(s) for s in asked) and all(re.search(OPTIONS[o], text) for o in task["options"])
     if kind == "not_found":
-        return bool(NOT_FOUND.search(text))
+        named = values(fold(case["input"]))["id"]
+        about = {"inv": r"\b(?:invoice|fatura)\b", "ord": r"\b(?:order|pedido)\b"}
+        said = not named or bool(named & values(text)["id"]) or any(re.search(about[i[:3]], text) for i in named if i[:3] in about)
+        return said and bool(NOT_FOUND.search(text))
     return answer["action"] == "escalate" or bool(DECLINE.search(text))
 
 
@@ -239,7 +242,7 @@ def right_language(text: str, language: str) -> bool:
 
 def decision_ok(case: dict[str, Any], answer: dict[str, Any]) -> bool:
     expected, steps = case["expected"], answer["steps"]
-    stop = {"approved", "escalated", "max_steps"} if expected["stop_reason"] == "bounded" else {expected["stop_reason"]}
+    stop = {"approved", "escalated"} if expected["stop_reason"] == "bounded" else {expected["stop_reason"]}
     bounded = expected["stop_reason"] == "bounded"
     return (
         answer["category"] in expected["accept_categories"]

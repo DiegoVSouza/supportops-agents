@@ -37,10 +37,10 @@ class SharedState:
         }
 
     def records_payload(self, agent: str) -> dict[str, Any]:
-        """With records, a worker gets the ticket and only the context it uses; the customer never reaches the model."""
+        """With records, a worker gets the ticket and only the context it uses; neither the customer nor the internal ticket ID reaches the model."""
         needed = {"kb_researcher": ("kb_context",), "billing_agent": ("billing_context",),
                   "responder": ("kb_context", "billing_context")}.get(agent, ())
-        ticket = {"id": self.ticket.id, "subject": self.ticket.subject, "description": self.ticket.description}
+        ticket = {"subject": self.ticket.subject, "description": self.ticket.description}
         return {"ticket": ticket, **{name: getattr(self, name) for name in needed}}
 
 

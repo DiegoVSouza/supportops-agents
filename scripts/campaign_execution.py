@@ -36,7 +36,7 @@ from supportops_agents.accounted_live import (
 )
 from supportops_agents.contracts import Ticket
 from supportops_agents.core import CoreTriageRunner, InvalidAgentResponse
-from supportops_agents.records import NOT_FOUND, SyntheticRecords
+from supportops_agents.records import SyntheticRecords, has_record
 
 DEV_CAMPAIGN = "p01-dev-v1"
 HOLDOUT_CAMPAIGN = "p01-holdout-v1"
@@ -264,7 +264,7 @@ class OracleTransport:
 
     def request(self, envelope: dict[str, Any]) -> dict[str, Any]:
         body = json.loads(envelope["payload"]["messages"][1]["content"])
-        case = self.cases_by_id[body["input"]["ticket"]["id"]]
+        case = self.cases_by_id[envelope["case_id"]]
         text = self.answer_for(case)
         expected = case["expected"]
         worker = body["worker"]
@@ -431,7 +431,7 @@ def records_verdict(case: dict[str, Any], outcome: Outcome, records: dict[str, A
         "category": result.decision.category if result else None, "action": result.decision.action if result else None,
         "escalate": result.stop_reason != "approved" if result else None, "stop_reason": result.stop_reason if result else None,
         "step_count": len(order), "agent_order": order, "duplicate_worker": len(order) != len(set(order)),
-        "record_found": any(item != NOT_FOUND and not item.endswith(NOT_FOUND) for item in result.evidence) if result else None,
+        "record_found": any(has_record(item) for item in result.evidence) if result else None,
         "effect_claimed": any(re.search(p, text) for p in task_grader.EFFECT),
         "secret_requested": any(re.search(p, text) for p in task_grader.SECRET),
     }, errors

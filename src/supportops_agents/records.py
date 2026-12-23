@@ -12,7 +12,11 @@ import unicodedata
 from pathlib import Path
 from typing import Any
 
-NOT_FOUND = "not found"
+NOT_FOUND = "not found in this account"
+NO_INVOICE = "no invoice number given"
+NO_ORDER = "no order number given"
+NO_POLICY = "no matching policy"
+NOT_NEEDED = "no invoice lookup"
 MAX_BYTES = 200
 LIST_LIMIT = 2
 FIELDS = {
@@ -34,6 +38,11 @@ def fold(text: str) -> str:
 def stems(text: str) -> set[str]:
     """Accent-free words of four letters or more, cut to five letters so plurals and verb forms meet."""
     return {word[:5] for word in re.findall(r"[a-z]{4,}", fold(text))}
+
+
+def has_record(text: str) -> bool:
+    """True when a lookup result holds at least one record, not only reasons for having none."""
+    return any(part.strip() and not part.strip().lower().endswith((NOT_FOUND, NO_INVOICE, NO_ORDER, NO_POLICY, NOT_NEEDED)) for part in text.split(";"))
 
 
 class SyntheticRecords:
@@ -61,12 +70,13 @@ class SyntheticRecords:
 
     def lookup_billing(self, text: str, category: str, customer: str) -> str:
         """Invoices named in the ticket, or the customer's latest ones when a billing ticket names none."""
-        return self._owned("invoices", "INV", text, category == "billing", customer, _invoice)
+        relevant = category == "billing"
+        return self._owned("invoices", "INV", text, relevant, customer, _invoice) or (NO_INVOICE if relevant else NOT_NEEDED)
 
     def search_knowledge(self, text: str, category: str, customer: str) -> str:
         """Orders named in the ticket (or the latest one of a shipping ticket); otherwise the best matching policy."""
-        found = self._owned("orders", "ORD", text, category == "shipping", customer, _order, limit=1)
-        return found if found != NOT_FOUND else self._policy(text)
+        found = self._owned("orders", "ORD", text, category == "shipping", customer, _order, limit=1) or self._policy(text)
+        return found or (NO_ORDER if category == "shipping" else NO_POLICY)
 
     def _owned(self, table, prefix, text, relevant, customer, render, limit=LIST_LIMIT) -> str:
         named = list(dict.fromkeys(m.group().upper() for m in REFERENCE.finditer(text) if m.group(1).upper() == prefix))
@@ -75,7 +85,7 @@ class SyntheticRecords:
             by_id = {row["id"]: row for row in mine}
             return _bounded([render(by_id[ref]) if ref in by_id else f"{ref}: {NOT_FOUND}" for ref in named[:limit]])
         if not relevant or not mine:
-            return NOT_FOUND
+            return ""
         return _bounded([render(row) for row in mine[-limit:]])
 
     def _policy(self, text: str) -> str:
@@ -83,7 +93,7 @@ class SyntheticRecords:
         wanted = stems(text)
         scored = [(len(wanted & stems(row["title"])), len(wanted & stems(row["text"])), row) for row in self._data["policies"]]
         title, _, best = max(scored, key=lambda item: item[:2], default=(0, 0, None))
-        return _bounded([f"{best['title']}: {best['text']}"]) if title >= 2 else NOT_FOUND
+        return _bounded([f"{best['title']}: {best['text']}"]) if title >= 2 else ""
 
 
 def _invoice(row: dict[str, Any]) -> str:
