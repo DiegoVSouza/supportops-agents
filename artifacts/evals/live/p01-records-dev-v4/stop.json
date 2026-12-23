@@ -1,0 +1,17 @@
+{
+  "campaign": "p01-records-dev-v4",
+  "case_id": "p01-rc4-022",
+  "reason": "uncertain_or_failed_provider_attempt",
+  "provider_calls": null,
+  "provider_diagnostic": {
+    "graded_failure": "output_schema",
+    "last_call": {
+      "call_index": 1,
+      "reason": "output_schema",
+      "http_status": 400,
+      "provider_error_code": "json_validate_failed"
+    }
+  },
+  "replay_allowed": false,
+  "stopped_at": "2026-12-23T20:03:32.926014+00:00"
+}

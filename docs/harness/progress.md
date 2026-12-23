@@ -140,3 +140,7 @@ Live: 9 of 24 good by a blind Opus 5.6 reviewer that had agreed with the owner o
 ## 2026-12-23 - `p01-records-dev-v3` result and phase 079 (Core candidate v9)
 
 Live: 18 of 24 good by the blind reviewer, target 20; the fixed grader passed 16. Development result. Candidate v9 names the reply language, says when an order was not dispatched and separates vague charge complaints. `p01-records-dev-v4` is ready with 24 new tickets. See phases 078 and 079 VERIFY.
+
+## 2026-12-23 - `p01-records-dev-v4` result and phase 080 (Core candidate v10)
+
+Live: INCOMPLETE, 21 of 24 trials, stopped by a provider rejection of invalid model JSON. The blind reviewer marked 17 of the 21 good; target 20 of 24 not met. Development result. Phase 080 prepares candidate v10 and `p01-records-dev-v5`, the last run the owner authorized. See phase 079 VERIFY.
