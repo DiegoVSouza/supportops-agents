@@ -9,6 +9,7 @@ from types import SimpleNamespace
 from scripts import campaign_execution as ex
 from scripts.campaign_observe import Outcome, grade, observe
 from supportops_agents.accounted_live import WORKERS, build_payload, input_bound
+from supportops_agents.records import MAX_BYTES, NOT_FOUND
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = [
@@ -44,19 +45,14 @@ class CandidatePromptTests(unittest.TestCase):
         self.assertIn("escalate", prompts["classifier"])
         self.assertNotIn("escalate", prompts["kb_researcher"])
 
-    def test_every_case_fits_the_input_bound_with_accumulated_state(self) -> None:
-        # A 20-word summary and two short contexts, the lengths the prompt asks for.
+    def test_every_case_fits_the_input_bound_with_the_largest_lookup(self) -> None:
+        # Since v6 a worker gets the ticket and only its own context. One full lookup plus a "not found" is the usual maximum.
+        contexts = {"classifier": {}, "kb_researcher": {"kb_context": "y" * MAX_BYTES}, "billing_agent": {"billing_context": "y" * MAX_BYTES},
+                    "responder": {"kb_context": NOT_FOUND, "billing_context": "y" * MAX_BYTES}}
         for case in CASES:
             for agent in WORKERS:
-                upstream = state(case, classification="x" * 130, context="y" * 60)
-                if agent == "classifier":  # first step: nothing has accumulated yet
-                    upstream = state(case)
-                elif agent != "responder":
-                    upstream["billing_context"] = ""
-                    if agent == "kb_researcher":
-                        upstream["kb_context"] = ""
-                payload = build_payload(agent, upstream)
-                self.assertLessEqual(input_bound(payload), 2048)
+                ticket = {"id": case["case_id"], "subject": "Synthetic support request", "description": case["input"]}
+                self.assertLessEqual(input_bound(build_payload(agent, {"ticket": ticket, **contexts[agent]})), 2048)
 
     def test_the_prompt_copies_no_case_text(self) -> None:
         prompt = (ROOT / "agent/prompts/live-core.md").read_text(encoding="utf-8").casefold()
@@ -147,12 +143,14 @@ class FactCandidateTests(unittest.TestCase):
         self.assertEqual(ex.AUTHORIZATION_IDS["p01-dev-v5"], "p01-core-dev-candidate-080-v1")
         self.assertIn(ex.AUTHORIZATION, ex.guard_file_set(ROOT, ROOT.parents[1]))
 
-    def test_the_prompt_asks_for_both_halves_of_an_answer(self) -> None:
+    def test_v6_answers_from_the_contexts_and_drops_the_meaningless_question(self) -> None:
         classifier, responder = system_prompt("classifier"), system_prompt("responder")
         self.assertIn("other: returns", classifier)
         self.assertIn('"Escalate to a human: ', classifier)
-        self.assertIn("to verify and ask", responder)
-        self.assertNotIn("verify it, or ask", responder)
+        self.assertIn("values in the contexts", responder)
+        self.assertNotIn("step failed", (ROOT / "agent/prompts/live-core.md").read_text(encoding="utf-8"))
+        self.assertIn("kb_context", system_prompt("kb_researcher"))
+        self.assertIn("billing_context", system_prompt("billing_agent"))
 
     def test_the_observation_says_which_required_fact_is_missing_without_text(self) -> None:
         case = next(c for c in CASES if c["case_id"] == "p01-live-037")
