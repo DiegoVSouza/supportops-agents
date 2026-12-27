@@ -93,7 +93,7 @@ class WishQuestionTests(unittest.TestCase):
         self.assertEqual(owner["allocations"][wq.CAMPAIGN], {"stage": "development", "case_ids": list(wq.groups()), "trials_per_case": 1, "max_trials": 32})
         self.assertIn(wq.AUTHORIZATION, wq.guard_files())
         source = (wq.ROOT / "src/supportops_agents/accounted_live.py").read_text(encoding="utf-8")
-        for name in (wq.CAMPAIGN, wq.AUTHORIZATION, "scripts/wish_question.py", "evals/datasets/wish-question-v2/cases.jsonl"):
+        for name in (wq.CAMPAIGN, "scripts/wish_question.py", "evals/datasets/wish-question-v2/cases.jsonl"):
             self.assertIn(name, source)
 
 

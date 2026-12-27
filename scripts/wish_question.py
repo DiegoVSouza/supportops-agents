@@ -13,6 +13,7 @@ import os
 import subprocess
 import sys
 import time
+from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,15 +24,20 @@ for entry in (ROOT, ROOT / "src", LAB / "scripts/harness"):
 
 from scripts import campaign_execution as ex  # noqa: E402
 from scripts.campaign_ledger import CampaignLease, CampaignLedger  # noqa: E402
-from supportops_agents.accounted_live import MODEL, BoundaryError, SubprocessGuard, WorkflowBinding, build_payload, input_bound, validate_output  # noqa: E402
+from scripts.openrouter_transport import OpenRouterTransport, Spend, read_key  # noqa: E402
+from supportops_agents.accounted_live import MODEL, BoundaryError, build_payload, input_bound, validate_output  # noqa: E402
 from supportops_agents.records import CLASSIFIER_STEP, WISHES_STEP, settled_category, wishes_conflict  # noqa: E402
 
 CAMPAIGN = "p01-wish-question-v2"
-AUTHORIZATION = ".planning/llm-live-readiness/phases/095-p01-wish-question-2/AUTHORIZATION.json"
+AUTHORIZATION_ID = "p01-wish-question-096-v1"
+AUTHORIZATION = ".planning/llm-live-readiness/phases/096-p01-wish-question-openrouter/AUTHORIZATION.json"
 CASES = ROOT / "evals/datasets/wish-question-v2/cases.jsonl"
 QUESTIONS = {"current": CLASSIFIER_STEP, "wishes": WISHES_STEP}
 OUT = ROOT / "artifacts/evals/live" / CAMPAIGN
-GAP_SECONDS = 75
+GAP_SECONDS = 5
+MAX_CALLS = 128
+PAID_CAP_USD = Decimal("0.10")
+SPEND = ROOT / "artifacts/evals/live/openrouter-spend.jsonl"
 
 
 def groups() -> dict[str, list[dict]]:
@@ -53,7 +59,7 @@ def payload(text: str, question: str) -> dict:
 
 def guard_files() -> dict[str, Path]:
     own = sorted((ROOT / "src/supportops_agents").rglob("*.py")) + [ROOT / name for name in ex.GUARD_OWN]
-    own += [ROOT / "scripts/wish_question.py", CASES]
+    own += [ROOT / "scripts/wish_question.py", ROOT / "scripts/openrouter_transport.py", CASES]
     shared = [LAB / name for name in (*ex.GUARD_SHARED, AUTHORIZATION)]
     return {path.relative_to(LAB).as_posix(): path for path in own + shared}
 
@@ -64,13 +70,25 @@ def freeze() -> dict:
         ex.git(repository, "ls-files", "--error-unmatch", "--", *paths)
         ex.git(repository, "diff", "--quiet", "HEAD", "--", *paths)
     manifest = {
-        "authorization_id": "p01-wish-question-095-v1", "campaign_id": CAMPAIGN, "candidate_commit": ex.git(ROOT, "rev-parse", "HEAD"),
-        "stage": "development", "sampling_order": list(groups()), "trials_per_case": 1, "model": MODEL, "max_provider_calls": 128,
+        "authorization_id": AUTHORIZATION_ID, "campaign_id": CAMPAIGN, "candidate_commit": ex.git(ROOT, "rev-parse", "HEAD"),
+        "stage": "development", "sampling_order": list(groups()), "trials_per_case": 1, "model": MODEL, "max_provider_calls": MAX_CALLS,
+        "provider": "openrouter", "upstream_provider": "groq", "max_paid_usd": str(PAID_CAP_USD),
         "files_sha256": {name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in guard_files().items()}, "frozen_at": ex.utc_now()}
     OUT.mkdir(parents=True, exist_ok=True)
     with (OUT / "manifest.json").open("x", encoding="utf-8", newline="\n") as stream:
         stream.write(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
     return manifest
+
+
+def verify_frozen() -> None:
+    """The run uses exactly the frozen files and the committed authorization of the owner."""
+    manifest = json.loads((OUT / "manifest.json").read_text(encoding="utf-8"))
+    hashes = {name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in guard_files().items()}
+    allowed = json.loads((LAB / AUTHORIZATION).read_text(encoding="utf-8"))
+    ex.git(ROOT, "diff", "--quiet", "HEAD", "--", str(OUT / "manifest.json"))
+    if (manifest["files_sha256"] != hashes or manifest["authorization_id"] != AUTHORIZATION_ID or allowed["authorization_id"] != AUTHORIZATION_ID
+            or allowed["campaign"] != CAMPAIGN or allowed["max_attempts"] != MAX_CALLS or Decimal(allowed["authorized_paid_spend_usd"]) != PAID_CAP_USD):
+        raise ex.ExecutionBlocked("frozen_files_changed")
 
 
 def decode(result: dict, sent: dict) -> dict | None:
@@ -124,7 +142,7 @@ def score(answers: list[dict]) -> dict:
     return report
 
 
-def run(transport_for, ledger: CampaignLedger, out: Path, usage_reader, sleep=time.sleep) -> dict:
+def run(transport_for, ledger: CampaignLedger, out: Path, usage_reader, paid=lambda: Decimal(0), sleep=time.sleep) -> dict:
     if ledger.reserved_trials() or (out / "answers.jsonl").exists():
         raise ex.ExecutionBlocked("campaign_already_started_no_replay")
     totals, calls, reason = [0, 0], 0, None
@@ -156,7 +174,7 @@ def run(transport_for, ledger: CampaignLedger, out: Path, usage_reader, sleep=ti
                         outcome="graded" if rejected else "ok", error_class="output_schema" if rejected else None)
         print(json.dumps({"case_id": case_id, "calls": calls}), flush=True)
     report = {**score(ex.read_jsonl(out / "answers.jsonl")), "status": "COMPLETE" if reason is None else "INCOMPLETE", "stop_reason": reason,
-              "calls_in_finished_trials": calls, "input_tokens": totals[0], "output_tokens": totals[1], "paid_usd": "0.00"}
+              "calls_in_finished_trials": calls, "input_tokens": totals[0], "output_tokens": totals[1], "paid_usd_upper_bound": str(paid())}
     report["adopt"] = report["adopt"] and reason is None
     (out / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
     return report
@@ -166,7 +184,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--freeze", action="store_true")
-    mode.add_argument("--execute-free", action="store_true")
+    mode.add_argument("--execute-paid", action="store_true")
     args = parser.parse_args()
     if args.freeze:
         print(json.dumps({"status": "FROZEN", "candidate_commit": freeze()["candidate_commit"]}))
@@ -175,11 +193,16 @@ def main() -> int:
         raise ex.ExecutionBlocked("explicit_live_mode_required")
     from live_free_account import machine_lease
 
+    verify_frozen()
+    spend = Spend(SPEND, CAMPAIGN, PAID_CAP_USD, MAX_CALLS)
+    transport = OpenRouterTransport(read_key(LAB / ".env"), spend)
+    transport.preflight()
+
     ledger = CampaignLedger(ROOT / "artifacts/evals/live/ledger.sqlite", campaign_id=CAMPAIGN)
     if ledger.totals()["requests"] + 4 * len(groups()) > ex.LEDGER_CAPS["requests"]:
         raise ex.ExecutionBlocked("capacity")
     with machine_lease(LAB / ".runtime/llm-live-readiness/campaign.lock"), CampaignLease(ROOT / "artifacts/evals/live/campaign.lock", campaign_id=CAMPAIGN):
-        report = run(lambda case_id: SubprocessGuard(WorkflowBinding(CAMPAIGN, case_id, 1), project=ROOT), ledger, OUT, ex.root_usage_reader(ROOT, CAMPAIGN))
+        report = run(lambda _case: transport, ledger, OUT, spend.usage, spend.spent)
     print(json.dumps(report))
     return 0 if report["status"] == "COMPLETE" else 2
 
@@ -187,6 +210,6 @@ def main() -> int:
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
-    except (ex.ExecutionBlocked, OSError, subprocess.SubprocessError) as error:
+    except (ex.ExecutionBlocked, BoundaryError, OSError, subprocess.SubprocessError) as error:
         print(json.dumps({"status": "INCOMPLETE", "reason": ex.safe_reason(error)}))
         raise SystemExit(2)
