@@ -1,0 +1,27 @@
+{
+  "scope": "offline replay of saved classifier outputs of p01-records-dev-v3 to v6; step and category only, not answer quality; same tickets used to write the rules",
+  "cases": 81,
+  "old": {
+    "step": 75,
+    "category": 75,
+    "problem_question": 78
+  },
+  "new": {
+    "step": 81,
+    "category": 78,
+    "problem_question": 81
+  },
+  "bad_answers": 22,
+  "bad_with_wrong_old_decision_now_right": [
+    "p01-rc4-008",
+    "p01-rc4-018",
+    "p01-rc5-002",
+    "p01-rc5-016",
+    "p01-rc5-017",
+    "p01-rc6-001",
+    "p01-rc6-004",
+    "p01-rc6-008",
+    "p01-rc6-018"
+  ],
+  "good_now_with_wrong_decision": []
+}

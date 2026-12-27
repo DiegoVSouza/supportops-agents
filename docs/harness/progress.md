@@ -156,3 +156,7 @@ Phase 081 prepared (2026-12-27): candidate v11 restores the plain conflict rule,
 ## 2026-12-27 - `p01-records-dev-v6` result
 
 Live: INCOMPLETE, 21 of 24 trials. The blind reviewer marked 15 of the 21 good; target 20 of 24 not met. Development result. The stop was a local delay: the account guard starts 30 git processes before every call, on a machine with the CPU at 100%. No authorized run remains, and a full holdout no longer fits the 1,000-attempt limit. See phase 081 VERIFY.
+
+## 2026-12-27 - Phase 082: code decides more (Core candidate v12)
+
+Offline only. Code now settles the category of a named invoice or order, false and missed contradictions, and what to ask; records label dates and the receiver. On the saved outputs of v3 to v6 the next step is right in 81 of 81 (75 before), on the same tickets used to write the rules. The account guard uses 2 git processes per call instead of 30 (lab phase 088). A live run needs a new owner authorization and a higher call limit. See phase 082 VERIFY.

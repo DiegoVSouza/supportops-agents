@@ -73,7 +73,7 @@ class CoreTriageRunner:
                 raise ValueError("fixture dispatch requires a fake client and explicit fixture context")
 
         if records is not None:
-            from .records import SyntheticRecords
+            from .records import SyntheticRecords, settled_category
             if type(records) is not SyntheticRecords or fixture_dispatcher is not None:
                 raise ValueError("records must be the read-only synthetic source, without a fixture dispatcher")
 
@@ -95,6 +95,8 @@ class CoreTriageRunner:
             if agent == "classifier":
                 state.category = _required_text(output, "category", agent)
                 state.classification = _required_text(output, "summary", agent)
+                if records is not None:
+                    state.category = settled_category(state.category, ticket.description)
                 reason = output.get("escalate")
                 if reason:
                     state.escalation_reason = str(reason)

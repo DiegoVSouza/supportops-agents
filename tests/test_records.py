@@ -10,7 +10,7 @@ from supportops_agents.accounted_live import build_payload
 from supportops_agents.contracts import Ticket
 from supportops_agents.core import CoreTriageRunner
 from supportops_agents.fakes import FakeLLMClient
-from supportops_agents.records import CLASSIFIER_STEP, MAX_BYTES, NO_INVOICE, NO_ORDER, NO_POLICY, NOT_FOUND, NOT_NEEDED, RecordsError, SyntheticRecords, has_record, language_of, next_step
+from supportops_agents.records import CLASSIFIER_STEP, MAX_BYTES, NO_INVOICE, NO_ORDER, NO_POLICY, NOT_FOUND, NOT_NEEDED, RecordsError, SyntheticRecords, has_record, language_of, next_step, settled_category, wishes_conflict
 
 DATA = Path(__file__).resolve().parents[1] / "evals/datasets/records-dev-v1"
 CASES = [json.loads(line) for line in (DATA / "cases.jsonl").read_text(encoding="utf-8").splitlines()]
@@ -114,17 +114,57 @@ class CoreRecordsTests(unittest.TestCase):
         for args, words in (
             (("billing", "Late charge", record), "values of the record"),
             (("billing", "Late charge", nothing), "Ask for the invoice number"),
-            (("billing", "VAGUE: odd bill", nothing), "what looks wrong"),
             (("shipping", "Lost", [NO_ORDER, NOT_NEEDED]), "Ask for the order number"),
             (("shipping", "Lost", [f"ORD-SYN-9: {NOT_FOUND}", NOT_NEEDED]), "ORD-SYN-9 was not found"),
-            (("account_access", "Sign-in", [NO_POLICY, NOT_NEEDED]), "where sign-in stops"),
+            (("account_access", "Sign-in", [NO_POLICY, NOT_NEEDED]), "the exact error message and which device"),
             (("other", "Question", [NO_POLICY, NOT_NEEDED]), "no published policy"),
-            (("billing", "CONFLICT: refund and no refund", record), "cannot both be done"),
             (("shipping", "endless: guess", [NO_ORDER, NOT_NEEDED]), "cannot repeat or guess"),
         ):
             with self.subTest(args=args):
                 self.assertIn(words, next_step(*args, "Where is my order?"))
                 self.assertTrue(next_step(*args, "Where is my order?").endswith("Write in English."))
+
+    def test_a_named_reference_decides_the_category(self) -> None:
+        for model, ticket, right in (("other", "Who signed for ORD-SYN-9?", "shipping"), ("other", "What is inv-syn-9 for?", "billing"),
+                                     ("billing", "INV-SYN-9 charged ORD-SYN-9 twice", "billing"), ("technical", "The app closes", "technical")):
+            self.assertEqual(settled_category(model, ticket), right, ticket)
+        llm = FakeLLMClient()
+        llm.complete = lambda agent, state, real=llm.complete: {**real(agent, state), **({"category": "other"} if agent == "classifier" else {})}
+        result = CoreTriageRunner().run(Ticket("case", "Request", "Is INV-SYN-71 paid?", customer_id="syn-c02"), llm=llm,
+                                        records=SyntheticRecords(DATA / "records.json"))
+        self.assertEqual(result.decision.category, "billing")
+
+    def test_a_conflict_needs_two_wishes(self) -> None:
+        for summary, ticket, conflict in (
+            ("CONFLICT: x", "Is INV-SYN-9 paid? What was it for?", False),
+            ("CONFLICT: x", "Vocês publicam uma regra sobre fotos?", False),
+            ("CONFLICT: x", "Cancel it, and deliver it on Monday.", True),
+            ("CONFLICT: x", "Cancele. Pode entregar na segunda?", True),
+            ("Refund", "Quero o reembolso, mas não gere transação.", True),
+            ("Refund", "Give me my money back and don’t create any transaction.", True),
+            ("Refund", "You promised a refund and there is no transaction yet.", False),
+            ("Refund", "O estorno não apareceu nas movimentações.", False),
+            ("Refund", "I want a refund without waiting two weeks.", False),
+            ("Late", "I don't want any more transactions on my card.", False),
+        ):
+            self.assertEqual(wishes_conflict(summary, ticket), conflict, ticket)
+
+    def test_it_asks_only_for_what_the_ticket_does_not_say(self) -> None:
+        for category, ticket, asked, skipped in (
+            ("billing", "My bill looks strange.", "what looks wrong", "device"),
+            ("billing", "I was billed after I cancelled the plan.", "invoice number. Ask nothing else", "what looks wrong"),
+            ("account_access", "I cannot sign in.", "error message and which device", "tried"),
+            ("account_access", "A tela mostra senha inválida no celular.", "already tried", "error message"),
+            ("technical", "The app says error 5 and I tried to reinstall it.", "since when", "error message"),
+        ):
+            step = next_step(category, "x", [NO_POLICY, NO_INVOICE], ticket)
+            self.assertIn(asked, step, ticket)
+            self.assertNotIn(skipped, step, ticket)
+
+    def test_dates_and_the_receiver_are_labelled(self) -> None:
+        records = SyntheticRecords(DATA.parent / "records-dev-v6/records.json")
+        self.assertIn("received by front desk", records.search_knowledge("ORD-SYN-109", "shipping", "syn-h05"))
+        self.assertIn("dated 2026-12-03", records.lookup_billing("INV-SYN-673", "billing", "syn-h02"))
 
     def test_the_language_of_every_development_ticket_is_detected(self) -> None:
         for folder in sorted(DATA.parent.glob("records-dev-*")):
