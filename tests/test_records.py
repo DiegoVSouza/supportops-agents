@@ -154,6 +154,7 @@ class CoreRecordsTests(unittest.TestCase):
         for group in (probes, probes["second_group"], probes["third_group"]):
             for ticket in group["not_both"]:
                 self.assertFalse(wishes_conflict("", ticket), ticket)
+        self.assertFalse(wishes_conflict("", "Cancelem a caneca, mas entreguem o bule na sexta como combinado."))
         for ticket in ("Cancel the order today and deliver it tomorrow.", "Cancela meu pedido e me entrega ele na sexta.",
                        "Pode cancelar. E não esqueça de entregar na terça.", "I want my money returned, with no transaction anywhere."):
             self.assertTrue(wishes_conflict("", ticket), ticket)
