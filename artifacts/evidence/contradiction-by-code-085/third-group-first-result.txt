@@ -1,0 +1,20 @@
+third group, first try: found 3 of 16, false 6 of 16
+ MISS I've decided against buying this. Get it over to me by Wednesday, please.
+ MISS Pull the plug on my order, and please leave the parcel with my neighbour tomorrow.
+ MISS I want out of this purchase and I want the goods in my hands on Friday.
+ MISS cancel plz, need it 2morrow
+ MISS Please cancel. Oh, and could the driver ring the bell when dropping it off tomorrow?
+ MISS Do cancel my order, and do have it delivered to my sister on Sunday.
+ MISS Withdraw my order but keep Tuesday's delivery.
+ MISS Let's cancel the order; I'll be home on Thursday to receive the box.
+ MISS Quero desfazer a compra e receber o produto na sexta.
+ MISS Não vou mais ficar com a encomenda, e ela tem que estar aqui no sábado.
+ MISS Pode encerrar meu pedido e marcar a entrega para segunda.
+ MISS Abro mão da compra. Só não esquece de trazer tudo amanhã.
+ MISS Give me a refund and keep it off my transactions.
+ FALSE Please cancel. I bought the same box at a shop near home today.
+ FALSE Cancel my order and send the refund by Friday.
+ FALSE Cancel it, and send me confirmation today.
+ FALSE Quero cancelar e receber o estorno até sexta.
+ FALSE Cancela o pedido e me manda o comprovante hoje.
+ FALSE Cancela, não vou estar em casa na segunda.

@@ -1,0 +1,49 @@
+found 11 of 24 false 0 of 32
+ MISS I no longer want the chair. Bring it to my office tomorrow though.
+ MISS Cancel everything, but I still need to receive the box this week.
+ MISS Kill the order please, and ship it out tonight.
+ MISS I'd like to cancel, and I'd also like it to arrive before the weekend.
+ MISS Stop the delivery. It must get here on Tuesday.
+ MISS You can cancel my purchase, just be sure the package reaches my mother on Sunday.
+ MISS I'm giving up on this order. When you deliver it, leave it at the door on Friday.
+ MISS cancel my order!!! and i want it here tomorrow
+ MISS Pode cancelar tudo. Ah, e me manda o pacote ainda hoje.
+ MISS Não quero mais o produto, mas entreguem até sexta sem falta.
+ MISS Desisto do pedido, porém preciso dele aqui amanhã.
+ MISS Suspende o envio e faz chegar na minha casa até quarta.
+ MISS vou cancelar o pedido, mas quero receber ele normalmente
+ DEV p01-rc3-019 missed Não quero mais receber a encomenda, só que ela precisa chegar amanhã.
+ DEV p01-rc4-019 missed I want the order cancelled, and I want it delivered on Friday.
+ DEV p01-rc4-020 missed Cancela tudo, mas a entrega de sábado tem que acontecer.
+ DEV p01-rc5-020 missed I don't want this package anymore, just make sure it arrives by Thursday.
+ DEV p01-rc6-019 missed Please call off my order. Also, it has to be at my door by Saturday.
+ DEV p01-rc6-020 missed Desisti da compra, mas quero receber tudo até quinta.
+dev choose 14 of 20
+second_group found 4 of 16 false 0 of 16
+ MISS Forget the purchase, I'm out. It should still be on my porch by noon tomorrow.
+ MISS Please void this order and have it at my place on Thursday.
+ MISS Drop my order, but don't be late with it: I need the parcel Friday.
+ MISS Cancel the whole thing and get it to me before Christmas.
+ MISS I am returning nothing, just cancel, and send the package as agreed.
+ MISS Order cancelled please. Delivery on Saturday as planned please.
+ MISS Anula meu pedido e manda entregar amanhã cedo.
+ MISS Cancelamento do pedido, por favor, e entrega garantida na terça.
+ MISS Mudei de ideia sobre a compra, mas espero a caixa aqui na quinta.
+ MISS Quero que cancelem e que o entregador passe aqui hoje.
+ MISS Tira meu pedido do sistema, e não atrasa a entrega de sexta.
+ MISS Cancela aí pra mim e deixa o pacote na portaria amanhã.
+third_group found 2 of 16 false 0 of 16
+ MISS I've decided against buying this. Get it over to me by Wednesday, please.
+ MISS Pull the plug on my order, and please leave the parcel with my neighbour tomorrow.
+ MISS I want out of this purchase and I want the goods in my hands on Friday.
+ MISS cancel plz, need it 2morrow
+ MISS Please cancel. Oh, and could the driver ring the bell when dropping it off tomorrow?
+ MISS Do cancel my order, and do have it delivered to my sister on Sunday.
+ MISS Withdraw my order but keep Tuesday's delivery.
+ MISS Let's cancel the order; I'll be home on Thursday to receive the box.
+ MISS Quero desfazer a compra e receber o produto na sexta.
+ MISS Cancela pra mim, mas não deixa de entregar amanhã.
+ MISS Não vou mais ficar com a encomenda, e ela tem que estar aqui no sábado.
+ MISS Pode encerrar meu pedido e marcar a entrega para segunda.
+ MISS Abro mão da compra. Só não esquece de trazer tudo amanhã.
+ MISS Give me a refund and keep it off my transactions.

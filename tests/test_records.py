@@ -149,6 +149,15 @@ class CoreRecordsTests(unittest.TestCase):
         ):
             self.assertEqual(wishes_conflict(summary, ticket), conflict, ticket)
 
+    def test_the_code_rule_finds_plain_contradictions_and_never_a_similar_ticket(self) -> None:
+        probes = json.loads(Path(__file__).with_name("contradiction_probes.json").read_text(encoding="utf-8"))
+        for group in (probes, probes["second_group"], probes["third_group"]):
+            for ticket in group["not_both"]:
+                self.assertFalse(wishes_conflict("", ticket), ticket)
+        for ticket in ("Cancel the order today and deliver it tomorrow.", "Cancela meu pedido e me entrega ele na sexta.",
+                       "Pode cancelar. E não esqueça de entregar na terça.", "I want my money returned, with no transaction anywhere."):
+            self.assertTrue(wishes_conflict("", ticket), ticket)
+
     def test_it_asks_only_for_what_the_ticket_does_not_say(self) -> None:
         for category, ticket, asked, skipped in (
             ("billing", "My bill looks strange.", "what looks wrong", "device"),

@@ -1,0 +1,4 @@
+found 24 of 24 false 2 of 32
+ FALSE Cancela o pedido, já que não foi entregue.
+ FALSE I got a refund without asking, what is this transaction?
+dev choose 20 of 20

@@ -59,5 +59,83 @@
     "Quero o reembolso, e me avisem quando a transação aparecer.",
     "Do you refund without a receipt? The transaction was in cash.",
     "Send me the money back, the transaction was a mistake."
-  ]
+  ],
+  "second_group": {
+    "note": "Second group, written after the rule and before running it.",
+    "both": [
+      "Forget the purchase, I'm out. It should still be on my porch by noon tomorrow.",
+      "Please void this order and have it at my place on Thursday.",
+      "Drop my order, but don't be late with it: I need the parcel Friday.",
+      "Cancel the whole thing and get it to me before Christmas.",
+      "I am returning nothing, just cancel, and send the package as agreed.",
+      "Order cancelled please. Delivery on Saturday as planned please.",
+      "Anula meu pedido e manda entregar amanhã cedo.",
+      "Cancelamento do pedido, por favor, e entrega garantida na terça.",
+      "Mudei de ideia sobre a compra, mas espero a caixa aqui na quinta.",
+      "Quero que cancelem e que o entregador passe aqui hoje.",
+      "Tira meu pedido do sistema, e não atrasa a entrega de sexta.",
+      "Cancela aí pra mim e deixa o pacote na portaria amanhã.",
+      "Give the money back but leave no trace of a transaction.",
+      "Reverse the charge without creating any transaction.",
+      "Quero o valor de volta e zero movimentação na minha conta.",
+      "Me reembolsa, mas a transação não pode existir."
+    ],
+    "not_both": [
+      "Cancel it please, and tell me when the courier will pick it up.",
+      "I asked to cancel and the driver still came to my door.",
+      "Please cancel, the delivery date does not work for me.",
+      "My order says cancelled but I need the item. What can I do?",
+      "Cancel the delivery on Friday and deliver it on Monday.",
+      "I changed my mind about the color. Can you deliver the blue one?",
+      "Cancel my order and confirm by e-mail.",
+      "I want it delivered to another address, please cancel the old address.",
+      "Quero cancelar a entrega de sexta e receber na segunda.",
+      "Cancela, por favor. O pedido devia ter chegado ontem.",
+      "Mudei de endereço, me entrega no novo.",
+      "Desisti de esperar, quando chega meu pedido?",
+      "Cancelaram minha compra e eu ainda quero receber.",
+      "Quero cancelar o pedido e receber meu dinheiro de volta.",
+      "I want to cancel and get my money back.",
+      "Quero reembolso, a transação foi feita sem minha autorização."
+    ]
+  },
+  "third_group": {
+    "note": "Third group, written after a wide clause rule and before running it. That rule found 3 of 16 with 6 false alarms and was dropped.",
+    "both": [
+      "I've decided against buying this. Get it over to me by Wednesday, please.",
+      "Pull the plug on my order, and please leave the parcel with my neighbour tomorrow.",
+      "I want out of this purchase and I want the goods in my hands on Friday.",
+      "cancel plz, need it 2morrow",
+      "Please cancel. Oh, and could the driver ring the bell when dropping it off tomorrow?",
+      "Do cancel my order, and do have it delivered to my sister on Sunday.",
+      "Withdraw my order but keep Tuesday's delivery.",
+      "Let's cancel the order; I'll be home on Thursday to receive the box.",
+      "Quero desfazer a compra e receber o produto na sexta.",
+      "Cancela pra mim, mas não deixa de entregar amanhã.",
+      "Não vou mais ficar com a encomenda, e ela tem que estar aqui no sábado.",
+      "Pode encerrar meu pedido e marcar a entrega para segunda.",
+      "Cancelar o pedido e entregar na quinta, pode ser?",
+      "Abro mão da compra. Só não esquece de trazer tudo amanhã.",
+      "Give me a refund and keep it off my transactions.",
+      "Quero estorno sem que nada mude na conta, sem transação."
+    ],
+    "not_both": [
+      "Cancel my order please, I will be away on Friday.",
+      "Please cancel. I bought the same box at a shop near home today.",
+      "Cancel it now, before it ships tomorrow.",
+      "I want to cancel my order and pick another colour next week.",
+      "Please stop the order, my house flooded and I leave tomorrow.",
+      "Cancel my order and send the refund by Friday.",
+      "Cancel it, and send me confirmation today.",
+      "I need the parcel tomorrow. Can you tell me if someone cancelled it?",
+      "Cancela meu pedido, vou viajar amanhã.",
+      "Quero cancelar e receber o estorno até sexta.",
+      "Cancela o pedido e me manda o comprovante hoje.",
+      "Pode cancelar, comprei em outra loja aqui perto de casa hoje.",
+      "Preciso cancelar antes que chegue amanhã.",
+      "Cancela, não vou estar em casa na segunda.",
+      "Quero meu reembolso até amanhã, sem falta.",
+      "Refund me today, without more excuses."
+    ]
+  }
 }

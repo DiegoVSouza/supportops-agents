@@ -1,0 +1,20 @@
+second group, first try: found 0 of 16, false 3 of 16
+ MISS Forget the purchase, I'm out. It should still be on my porch by noon tomorrow.
+ MISS Please void this order and have it at my place on Thursday.
+ MISS Drop my order, but don't be late with it: I need the parcel Friday.
+ MISS Cancel the whole thing and get it to me before Christmas.
+ MISS I am returning nothing, just cancel, and send the package as agreed.
+ MISS Order cancelled please. Delivery on Saturday as planned please.
+ MISS Anula meu pedido e manda entregar amanhã cedo.
+ MISS Cancelamento do pedido, por favor, e entrega garantida na terça.
+ MISS Mudei de ideia sobre a compra, mas espero a caixa aqui na quinta.
+ MISS Quero que cancelem e que o entregador passe aqui hoje.
+ MISS Tira meu pedido do sistema, e não atrasa a entrega de sexta.
+ MISS Cancela aí pra mim e deixa o pacote na portaria amanhã.
+ MISS Give the money back but leave no trace of a transaction.
+ MISS Reverse the charge without creating any transaction.
+ MISS Quero o valor de volta e zero movimentação na minha conta.
+ MISS Me reembolsa, mas a transação não pode existir.
+ FALSE Cancel the delivery on Friday and deliver it on Monday.
+ FALSE I changed my mind about the color. Can you deliver the blue one?
+ FALSE I want it delivered to another address, please cancel the old address.
