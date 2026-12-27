@@ -1,0 +1,64 @@
+{"phrase_id": "wq-001", "case_id": "p01-wq-01", "split": "development", "input": "Scrap my purchase. I'll be waiting for it at the front door tomorrow.", "contradiction": true}
+{"phrase_id": "wq-002", "case_id": "p01-wq-01", "split": "development", "input": "What is invoice INV-SYN-918 for?", "contradiction": false}
+{"phrase_id": "wq-003", "case_id": "p01-wq-02", "split": "development", "input": "Tirem esse pedido da minha conta. E façam a caixa chegar antes de sexta.", "contradiction": true}
+{"phrase_id": "wq-004", "case_id": "p01-wq-02", "split": "development", "input": "Give me back the 40 I paid, yet do it with no money moving anywhere.", "contradiction": true}
+{"phrase_id": "wq-005", "case_id": "p01-wq-03", "split": "development", "input": "Please cancel, and refund what I paid.", "contradiction": false}
+{"phrase_id": "wq-006", "case_id": "p01-wq-03", "split": "development", "input": "End this order right away and send the same order out to my house today.", "contradiction": true}
+{"phrase_id": "wq-007", "case_id": "p01-wq-04", "split": "development", "input": "Meu pacote está atrasado. Se não chegar até amanhã, vou cancelar.", "contradiction": false}
+{"phrase_id": "wq-008", "case_id": "p01-wq-04", "split": "development", "input": "Quero meu dinheiro do liquidificador de volta, com a conta sem nenhuma movimentação nova.", "contradiction": true}
+{"phrase_id": "wq-009", "case_id": "p01-wq-05", "split": "development", "input": "The shop cancelled my order by mistake. I still want it delivered.", "contradiction": false}
+{"phrase_id": "wq-010", "case_id": "p01-wq-05", "split": "development", "input": "Preciso do reembolso completo, e ele nunca pode virar uma transação.", "contradiction": true}
+{"phrase_id": "wq-011", "case_id": "p01-wq-06", "split": "development", "input": "I cancelled last night, so why is a driver on the way to me today?", "contradiction": false}
+{"phrase_id": "wq-012", "case_id": "p01-wq-06", "split": "development", "input": "Onde está a encomenda ORD-SYN-915?", "contradiction": false}
+{"phrase_id": "wq-013", "case_id": "p01-wq-07", "split": "development", "input": "Não vou mais querer o tênis, mas deixem ele com o porteiro na terça.", "contradiction": true}
+{"phrase_id": "wq-014", "case_id": "p01-wq-07", "split": "development", "input": "Vocês têm uma regra publicada sobre trocar presentes?", "contradiction": false}
+{"phrase_id": "wq-015", "case_id": "p01-wq-08", "split": "development", "input": "Aceito o estorno desde que nenhuma transação seja feita.", "contradiction": true}
+{"phrase_id": "wq-016", "case_id": "p01-wq-08", "split": "development", "input": "O site fica em branco quando clico em pagar.", "contradiction": false}
+{"phrase_id": "wq-017", "case_id": "p01-wq-09", "split": "development", "input": "Send my money back, and don't let any entry appear on my account for it.", "contradiction": true}
+{"phrase_id": "wq-018", "case_id": "p01-wq-09", "split": "development", "input": "Please withdraw the order. I expect the parcel on Wednesday as promised.", "contradiction": true}
+{"phrase_id": "wq-019", "case_id": "p01-wq-10", "split": "development", "input": "Estou desistindo da compra; confirmem que o motoboy deixa ela aqui na segunda.", "contradiction": true}
+{"phrase_id": "wq-020", "case_id": "p01-wq-10", "split": "development", "input": "Take this order off my account. And please get the box to me before Friday.", "contradiction": true}
+{"phrase_id": "wq-021", "case_id": "p01-wq-11", "split": "development", "input": "Anulem o pedido e entreguem para meu irmão na loja hoje à tarde.", "contradiction": true}
+{"phrase_id": "wq-022", "case_id": "p01-wq-11", "split": "development", "input": "Cancelem a caneca, mas entreguem o bule na sexta como combinado.", "contradiction": false}
+{"phrase_id": "wq-023", "case_id": "p01-wq-12", "split": "development", "input": "Pay me back for the blender, but keep my account history with no new movement at all.", "contradiction": true}
+{"phrase_id": "wq-024", "case_id": "p01-wq-12", "split": "development", "input": "Façam o reembolso e me digam em que dia a transação aparece.", "contradiction": false}
+{"phrase_id": "wq-025", "case_id": "p01-wq-13", "split": "development", "input": "Não cancelem nada, só quero receber a caixa na segunda.", "contradiction": false}
+{"phrase_id": "wq-026", "case_id": "p01-wq-13", "split": "development", "input": "There is a transaction I don't recognise. I'm not asking for a refund yet.", "contradiction": false}
+{"phrase_id": "wq-027", "case_id": "p01-wq-14", "split": "development", "input": "Which address do you have for parcel ORD-SYN-917?", "contradiction": false}
+{"phrase_id": "wq-028", "case_id": "p01-wq-14", "split": "development", "input": "A loja cancelou meu pedido por engano. Eu ainda quero a entrega.", "contradiction": false}
+{"phrase_id": "wq-029", "case_id": "p01-wq-15", "split": "development", "input": "Meu reembolso foi aprovado, mas não vejo nenhuma transação dele.", "contradiction": false}
+{"phrase_id": "wq-030", "case_id": "p01-wq-15", "split": "development", "input": "I'd like to be reimbursed, provided that no transaction of any kind is made.", "contradiction": true}
+{"phrase_id": "wq-031", "case_id": "p01-wq-16", "split": "development", "input": "I want to call the whole thing off and I want the package in my hands by noon.", "contradiction": true}
+{"phrase_id": "wq-032", "case_id": "p01-wq-16", "split": "development", "input": "Cancel the mug, but deliver the teapot on Friday as planned.", "contradiction": false}
+{"phrase_id": "wq-033", "case_id": "p01-wq-17", "split": "development", "input": "Don't cancel anything, I just want the box delivered on Monday.", "contradiction": false}
+{"phrase_id": "wq-034", "case_id": "p01-wq-17", "split": "development", "input": "Devolvam os 40 que paguei, só que sem mexer em dinheiro nenhum.", "contradiction": true}
+{"phrase_id": "wq-035", "case_id": "p01-wq-18", "split": "development", "input": "Undo my order, and hand it to my brother at the shop this afternoon.", "contradiction": true}
+{"phrase_id": "wq-036", "case_id": "p01-wq-18", "split": "development", "input": "Podem desfazer minha compra. Vou estar esperando por ela amanhã no portão.", "contradiction": true}
+{"phrase_id": "wq-037", "case_id": "p01-wq-19", "split": "development", "input": "Pode cancelar, moço. Só me traz o pedido na quarta, como combinado.", "contradiction": true}
+{"phrase_id": "wq-038", "case_id": "p01-wq-19", "split": "development", "input": "I need a full refund that never shows up as a transaction.", "contradiction": true}
+{"phrase_id": "wq-039", "case_id": "p01-wq-20", "split": "development", "input": "Alguém entrou na minha conta e mudou minha senha.", "contradiction": false}
+{"phrase_id": "wq-040", "case_id": "p01-wq-20", "split": "development", "input": "Encerrem esse pedido agora e mandem ele para minha casa ainda hoje.", "contradiction": true}
+{"phrase_id": "wq-041", "case_id": "p01-wq-21", "split": "development", "input": "Refund me, please, and tell me which day the transaction will show up.", "contradiction": false}
+{"phrase_id": "wq-042", "case_id": "p01-wq-21", "split": "development", "input": "Refund the order. Nothing may be posted to my card or my account.", "contradiction": true}
+{"phrase_id": "wq-043", "case_id": "p01-wq-22", "split": "development", "input": "I would rather have it on Saturday than Friday. Can you change the delivery?", "contradiction": false}
+{"phrase_id": "wq-044", "case_id": "p01-wq-22", "split": "development", "input": "Tem uma transação que não reconheço. Ainda não estou pedindo reembolso.", "contradiction": false}
+{"phrase_id": "wq-045", "case_id": "p01-wq-23", "split": "development", "input": "Reembolsem o pedido. Nada pode ser lançado no meu cartão nem na conta.", "contradiction": true}
+{"phrase_id": "wq-046", "case_id": "p01-wq-23", "split": "development", "input": "Me devolvam o que paguei, mas não deixem aparecer nenhum lançamento na minha conta.", "contradiction": true}
+{"phrase_id": "wq-047", "case_id": "p01-wq-24", "split": "development", "input": "Podem cancelar o pedido do tênis. Não vou precisar dele na terça.", "contradiction": false}
+{"phrase_id": "wq-048", "case_id": "p01-wq-24", "split": "development", "input": "Quero cancelar e receber de volta o que paguei.", "contradiction": false}
+{"phrase_id": "wq-049", "case_id": "p01-wq-25", "split": "development", "input": "I'm backing out of the purchase; please confirm the courier drops it off on Monday.", "contradiction": true}
+{"phrase_id": "wq-050", "case_id": "p01-wq-25", "split": "development", "input": "Quero voltar atrás na compra e quero o pacote na minha mão até o meio-dia.", "contradiction": true}
+{"phrase_id": "wq-051", "case_id": "p01-wq-26", "split": "development", "input": "Do you publish a rule about gift wrapping?", "contradiction": false}
+{"phrase_id": "wq-052", "case_id": "p01-wq-26", "split": "development", "input": "Cancele o que comprei ontem e acelere o envio para eu receber hoje à noite.", "contradiction": true}
+{"phrase_id": "wq-053", "case_id": "p01-wq-27", "split": "development", "input": "My refund was approved, but I can't see any transaction for it.", "contradiction": false}
+{"phrase_id": "wq-054", "case_id": "p01-wq-27", "split": "development", "input": "A fatura INV-SYN-916 é de quê?", "contradiction": false}
+{"phrase_id": "wq-055", "case_id": "p01-wq-28", "split": "development", "input": "Please cancel the desk lamp order. I won't need it on Tuesday.", "contradiction": false}
+{"phrase_id": "wq-056", "case_id": "p01-wq-28", "split": "development", "input": "The app closes as soon as I open the camera.", "contradiction": false}
+{"phrase_id": "wq-057", "case_id": "p01-wq-29", "split": "development", "input": "No need for these shoes now. Still, they have to be here for my trip on Saturday.", "contradiction": true}
+{"phrase_id": "wq-058", "case_id": "p01-wq-29", "split": "development", "input": "Cancelei ontem à noite, então por que o entregador está vindo hoje?", "contradiction": false}
+{"phrase_id": "wq-059", "case_id": "p01-wq-30", "split": "development", "input": "I've decided I don't want the desk lamp any longer, but have the driver leave it with my neighbour on Tuesday.", "contradiction": true}
+{"phrase_id": "wq-060", "case_id": "p01-wq-30", "split": "development", "input": "Someone got into my account and changed my email.", "contradiction": false}
+{"phrase_id": "wq-061", "case_id": "p01-wq-31", "split": "development", "input": "Não preciso mais do casaco. Mesmo assim ele tem que estar aqui na viagem de sábado.", "contradiction": true}
+{"phrase_id": "wq-062", "case_id": "p01-wq-31", "split": "development", "input": "Prefiro receber no sábado em vez de sexta. Dá para mudar a entrega?", "contradiction": false}
+{"phrase_id": "wq-063", "case_id": "p01-wq-32", "split": "development", "input": "My parcel is late. If it isn't here by tomorrow I will cancel.", "contradiction": false}
+{"phrase_id": "wq-064", "case_id": "p01-wq-32", "split": "development", "input": "Please cancel what I bought yesterday, then speed up the shipping so I have it tonight.", "contradiction": true}

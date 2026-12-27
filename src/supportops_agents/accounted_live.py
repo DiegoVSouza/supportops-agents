@@ -564,6 +564,9 @@ class SubprocessGuard:
             if self.binding.campaign_id == "p01-records-dev-v7":
                 own += [self.project / "evals/datasets/records-dev-v7" / name for name in ("cases.jsonl", "records.json")]
                 shared.append(root / ".planning/llm-live-readiness/phases/089-p01-records-dev-v7/AUTHORIZATION.json")
+            if self.binding.campaign_id == "p01-wish-question-v1":
+                own += [self.project / name for name in ("scripts/wish_question.py", "evals/datasets/wish-question-v1/cases.jsonl")]
+                shared.append(root / ".planning/llm-live-readiness/phases/093-p01-wish-question/AUTHORIZATION.json")
             if self.binding.campaign_id == "p01-holdout-v2":
                 own.append(self.project / "evals/datasets/holdout-v2/seal.json")
                 shared.append(root / ".planning/llm-live-readiness/phases/091-p01-holdout-v2/AUTHORIZATION.json")
@@ -621,7 +624,7 @@ class SubprocessGuard:
                 or Decimal(reservation["reserved_cost_usd"]) < Decimal("0.0009216")
             ):
                 raise ValueError
-            if sum(row["reserved_calls"] for row in latest.values()) > 1180:
+            if sum(row["reserved_calls"] for row in latest.values()) > 1308:
                 raise ValueError
             if (
                 sum(
