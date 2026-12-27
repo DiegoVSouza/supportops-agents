@@ -388,16 +388,25 @@ def execute_development(args: argparse.Namespace) -> int:
     try:
         campaign = args.campaign or ex.DEV_CAMPAIGN
         ex.use_campaign(campaign)
-        if args.stage != ("holdout" if campaign == ex.HOLDOUT_CAMPAIGN else "development"):
+        if args.stage != ("holdout" if campaign in ex.HOLDOUT_CAMPAIGNS else "development"):
             raise ex.ExecutionBlocked("campaign_stage_mismatch")
         config = read_object(ROOT / "evals/live-campaign.json")
         cases_path = ROOT / config["cases_path"]
         records = source = None
         if campaign in ex.RECORDS_CAMPAIGNS:
             from supportops_agents.records import SyntheticRecords
-            folder = ROOT / ex.RECORDS_CAMPAIGNS[campaign][0]
+            folder, references = ROOT / ex.RECORDS_CAMPAIGNS[campaign][0], ROOT / ex.RECORDS_CAMPAIGNS[campaign][1]
+            if campaign == ex.HOLDOUT2_CAMPAIGN:
+                from scripts import sealed_holdout
+                try:
+                    folder = sealed_holdout.sealed_folder()
+                    cases, records = sealed_holdout.load_sealed(folder)
+                except sealed_holdout.SealBroken as error:
+                    raise ex.ExecutionBlocked(str(error)) from None
+                references = folder / ex.RECORDS_CAMPAIGNS[campaign][1]
+            else:
+                cases, records = ex.task_grader.load(folder)
             cases_path = folder / "cases.jsonl"
-            cases, records = ex.task_grader.load(folder)
             source = SyntheticRecords(folder / "records.json")
         else:
             cases = read_cases(cases_path, read_object(ROOT / config["dataset_manifest"]))
@@ -412,7 +421,7 @@ def execute_development(args: argparse.Namespace) -> int:
             if args.output_dir is None or ROOT in args.output_dir.resolve().parents:
                 raise ex.ExecutionBlocked("fixture_output_outside_repository_required")
             by_id = {c["case_id"]: c for c in cases}
-            transport = (ex.ReferenceTransport(by_id, ROOT / ex.RECORDS_CAMPAIGNS[campaign][1])
+            transport = (ex.ReferenceTransport(by_id, references)
                          if records else ex.OracleTransport(by_id))
             runner, reader, lock = ex.FixtureTrialRunner(transport, source), transport.usage_for, None
             out_dir, ledger_path, provenance = args.output_dir, args.output_dir / "ledger.sqlite", "fixture"
@@ -460,7 +469,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--freeze", action="store_true", help="write the manifest that binds the committed sources")
     parser.add_argument("--execute-free", action="store_true", help="live Groq trials through the root account")
     parser.add_argument("--execute-fixture", action="store_true", help="plumbing run with a no-network oracle transport")
-    parser.add_argument("--campaign", choices=("p01-dev-v1", "p01-dev-v2", "p01-dev-v3", "p01-dev-v4", "p01-dev-v5", "p01-diag-v1", "p01-records-dev-v1", "p01-records-dev-v2", "p01-records-dev-v3", "p01-records-dev-v4", "p01-records-dev-v5", "p01-records-dev-v6", "p01-records-dev-v7", "p01-holdout-v1"), help="sealed campaign for --freeze and --execute-*; default p01-dev-v1")
+    parser.add_argument("--campaign", choices=("p01-dev-v1", "p01-dev-v2", "p01-dev-v3", "p01-dev-v4", "p01-dev-v5", "p01-diag-v1", "p01-records-dev-v1", "p01-records-dev-v2", "p01-records-dev-v3", "p01-records-dev-v4", "p01-records-dev-v5", "p01-records-dev-v6", "p01-records-dev-v7", "p01-holdout-v1", "p01-holdout-v2"), help="sealed campaign for --freeze and --execute-*; default p01-dev-v1")
     parser.add_argument("--max-trials", type=int, default=0)
     parser.add_argument("--output-dir", type=Path)
     args = parser.parse_args(argv)

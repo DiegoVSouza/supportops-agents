@@ -1,0 +1,1 @@
+{"status": "COMPLETE", "ran": 42, "remaining": 0, "provenance": "fixture", "passed": 42, "trials": 42}

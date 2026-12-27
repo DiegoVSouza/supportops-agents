@@ -1,0 +1,24 @@
+{
+  "cases": 42,
+  "dataset": "p01-holdout-v2",
+  "families": {
+    "contradictory_requests": 7,
+    "escalation": 7,
+    "incomplete_evidence": 7,
+    "loop_termination": 7,
+    "no_record": 7,
+    "record_lookup": 7
+  },
+  "grader": "task-grader-v6",
+  "languages": {
+    "en": 21,
+    "pt-BR": 21
+  },
+  "problems": 0,
+  "sha256": {
+    "cases.jsonl": "fe0ae5d8b657eeaba1cf6d550cf2c431407385fa3def8a6a6819b1221317a19e",
+    "records.json": "cf68e0361e83359aeb5d238d49fc48da2225c5c2e84ea1bffbf3b58281a19cc4",
+    "references.jsonl": "ac8ad6bc4c32f2a2a5ba12c54f890e41efe4ee73fb7087d3b439c760e50c9ba2"
+  },
+  "status": "valid"
+}

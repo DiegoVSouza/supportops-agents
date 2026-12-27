@@ -564,6 +564,9 @@ class SubprocessGuard:
             if self.binding.campaign_id == "p01-records-dev-v7":
                 own += [self.project / "evals/datasets/records-dev-v7" / name for name in ("cases.jsonl", "records.json")]
                 shared.append(root / ".planning/llm-live-readiness/phases/089-p01-records-dev-v7/AUTHORIZATION.json")
+            if self.binding.campaign_id == "p01-holdout-v2":
+                own.append(self.project / "evals/datasets/holdout-v2/seal.json")
+                shared.append(root / ".planning/llm-live-readiness/phases/091-p01-holdout-v2/AUTHORIZATION.json")
             if self.binding.campaign_id == "p01-framework-smoke-v3":
                 own.append(self.project / "scripts/framework_smoke.py")
                 shared.append(root / ".planning/llm-live-readiness/phases/069-p01-framework-smoke-completion/AUTHORIZATION.json")

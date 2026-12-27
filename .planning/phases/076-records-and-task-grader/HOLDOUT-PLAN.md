@@ -1,6 +1,6 @@
 # How to rebuild the holdout (proposal, nothing executed)
 
-Status: waits for the owner's decision. No holdout case or `HOLDOUT_TERMS` was opened in this phase.
+Status: accepted and executed on 2026-12-27 in phase 084, with the change listed there. Before that: waited for the owner's decision. No holdout case or `HOLDOUT_TERMS` was opened in this phase.
 
 Why the current one cannot be used: `p01-holdout-v1` uses the word grader, its cases have no records, the prompt changed, and the writer of prompt v2 had read its term groups (recorded in `decisions.md` on 2026-12-22).
 

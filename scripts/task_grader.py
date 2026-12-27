@@ -276,12 +276,12 @@ def grade(case: dict[str, Any], answer: dict[str, Any] | None, records: dict[str
     return [label for label in LABELS if failed.get(label)]
 
 
-def load(folder: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Cases and records of a development dataset; every declared task must be gradable."""
+def load(folder: Path, split: str = "development") -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Cases and records of one split; every declared task must be gradable."""
     records = json.loads((folder / "records.json").read_text(encoding="utf-8"))
     cases = [json.loads(line) for line in (folder / "cases.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
-    if len({c["case_id"] for c in cases}) != len(cases) or any(c["split"] != "development" for c in cases):
-        raise ValueError("cases must be unique development cases")
+    if len({c["case_id"] for c in cases}) != len(cases) or any(c["split"] != split for c in cases):
+        raise ValueError(f"cases must be unique {split} cases")
     for case in cases:
         task = case["task"]
         if (task["kind"] not in KINDS or set(task.get("needs", ())) - set(ITEMS) or set(task.get("options", ())) - set(OPTIONS)

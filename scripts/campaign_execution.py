@@ -52,6 +52,9 @@ RECORDS4_CAMPAIGN = "p01-records-dev-v4"
 RECORDS5_CAMPAIGN = "p01-records-dev-v5"
 RECORDS6_CAMPAIGN = "p01-records-dev-v6"
 RECORDS7_CAMPAIGN = "p01-records-dev-v7"
+# Sealed holdout: its cases, records and references stay outside the repositories (`sealed_holdout.py`).
+HOLDOUT2_CAMPAIGN = "p01-holdout-v2"
+HOLDOUT_CAMPAIGNS = {HOLDOUT_CAMPAIGN, HOLDOUT2_CAMPAIGN}
 # Records campaign: (dataset folder, reference answers of the fixture run).
 RECORDS_CAMPAIGNS = {
     RECORDS_CAMPAIGN: ("evals/datasets/records-dev-v1", "evals/graders/task-grader-v1/oracle.jsonl"),
@@ -61,6 +64,7 @@ RECORDS_CAMPAIGNS = {
     RECORDS5_CAMPAIGN: ("evals/datasets/records-dev-v5", "evals/graders/task-grader-v1/oracle-records-dev-v5.jsonl"),
     RECORDS6_CAMPAIGN: ("evals/datasets/records-dev-v6", "evals/graders/task-grader-v1/oracle-records-dev-v6.jsonl"),
     RECORDS7_CAMPAIGN: ("evals/datasets/records-dev-v7", "evals/graders/task-grader-v1/oracle-records-dev-v7.jsonl"),
+    HOLDOUT2_CAMPAIGN: ("evals/datasets/holdout-v2", "references.jsonl"),  # the folder in the repository holds only the seal
 }
 ANSWER_CAMPAIGNS = {DIAG_CAMPAIGN, *RECORDS_CAMPAIGNS}
 CAMPAIGN = DEV_CAMPAIGN
@@ -79,8 +83,9 @@ RECORDS4_AUTHORIZATION = ".planning/llm-live-readiness/phases/085-p01-records-de
 RECORDS5_AUTHORIZATION = ".planning/llm-live-readiness/phases/086-p01-records-dev-v5/AUTHORIZATION.json"
 RECORDS6_AUTHORIZATION = ".planning/llm-live-readiness/phases/087-p01-records-dev-v6/AUTHORIZATION.json"
 RECORDS7_AUTHORIZATION = ".planning/llm-live-readiness/phases/089-p01-records-dev-v7/AUTHORIZATION.json"
+HOLDOUT2_AUTHORIZATION = ".planning/llm-live-readiness/phases/091-p01-holdout-v2/AUTHORIZATION.json"
 AUTHORIZATION = DEV_AUTHORIZATION
-AUTHORIZATIONS = {DEV_CAMPAIGN: DEV_AUTHORIZATION, DEV2_CAMPAIGN: DEV2_AUTHORIZATION, DEV3_CAMPAIGN: DEV3_AUTHORIZATION, DEV4_CAMPAIGN: DEV4_AUTHORIZATION, DEV5_CAMPAIGN: DEV5_AUTHORIZATION, DIAG_CAMPAIGN: DIAG_AUTHORIZATION, RECORDS_CAMPAIGN: RECORDS_AUTHORIZATION, RECORDS2_CAMPAIGN: RECORDS2_AUTHORIZATION, RECORDS3_CAMPAIGN: RECORDS3_AUTHORIZATION, RECORDS4_CAMPAIGN: RECORDS4_AUTHORIZATION, RECORDS5_CAMPAIGN: RECORDS5_AUTHORIZATION, RECORDS6_CAMPAIGN: RECORDS6_AUTHORIZATION, RECORDS7_CAMPAIGN: RECORDS7_AUTHORIZATION, HOLDOUT_CAMPAIGN: HOLDOUT_AUTHORIZATION}
+AUTHORIZATIONS = {DEV_CAMPAIGN: DEV_AUTHORIZATION, DEV2_CAMPAIGN: DEV2_AUTHORIZATION, DEV3_CAMPAIGN: DEV3_AUTHORIZATION, DEV4_CAMPAIGN: DEV4_AUTHORIZATION, DEV5_CAMPAIGN: DEV5_AUTHORIZATION, DIAG_CAMPAIGN: DIAG_AUTHORIZATION, RECORDS_CAMPAIGN: RECORDS_AUTHORIZATION, RECORDS2_CAMPAIGN: RECORDS2_AUTHORIZATION, RECORDS3_CAMPAIGN: RECORDS3_AUTHORIZATION, RECORDS4_CAMPAIGN: RECORDS4_AUTHORIZATION, RECORDS5_CAMPAIGN: RECORDS5_AUTHORIZATION, RECORDS6_CAMPAIGN: RECORDS6_AUTHORIZATION, RECORDS7_CAMPAIGN: RECORDS7_AUTHORIZATION, HOLDOUT2_CAMPAIGN: HOLDOUT2_AUTHORIZATION, HOLDOUT_CAMPAIGN: HOLDOUT_AUTHORIZATION}
 AUTHORIZATION_IDS = {
     DEV_CAMPAIGN: "p01-live-campaign-059-v1", DEV2_CAMPAIGN: "p01-core-dev-candidate-077-v1",
     DEV4_CAMPAIGN: "p01-core-dev-candidate-079-v1",
@@ -93,6 +98,7 @@ AUTHORIZATION_IDS = {
     RECORDS5_CAMPAIGN: "p01-records-dev-086-v1",
     RECORDS6_CAMPAIGN: "p01-records-dev-087-v1",
     RECORDS7_CAMPAIGN: "p01-records-dev-089-v1",
+    HOLDOUT2_CAMPAIGN: "p01-holdout-091-v1",
     DEV3_CAMPAIGN: "p01-core-dev-candidate-078-v1", HOLDOUT_CAMPAIGN: "p01-core-holdout-quality-076-v1",
 }
 DEV_PILOT_IDS = ("p01-live-001", "p01-live-011", "p01-live-037", "p01-live-045")
@@ -104,7 +110,7 @@ FALSE_REFUSALS_CEILING = 0.15
 COMPLETION_FLOOR = 0.95
 PRICE_IN, PRICE_OUT = Decimal("0.075"), Decimal("0.30")
 # The owner accepted invalid model JSON (HTTP 400 json_validate_failed) as a bad answer, not a stop, for these campaigns only.
-MODEL_JSON_GRADED = {RECORDS5_CAMPAIGN, RECORDS6_CAMPAIGN, RECORDS7_CAMPAIGN}
+MODEL_JSON_GRADED = {RECORDS5_CAMPAIGN, RECORDS6_CAMPAIGN, RECORDS7_CAMPAIGN, HOLDOUT2_CAMPAIGN}
 TRIAL_RESERVE = {"calls": 4, "input_tokens": 8192, "output_tokens": 1024}
 TRIAL_COST = Decimal("0.0009216")
 # The cumulative ceilings the accounted boundary itself enforces over the whole logical ledger.
@@ -132,7 +138,7 @@ def use_campaign(name: str) -> None:
         raise ExecutionBlocked("unknown_campaign")
     CAMPAIGN = name
     AUTHORIZATION = AUTHORIZATIONS[name]
-    PILOT_IDS = () if name == HOLDOUT_CAMPAIGN or name in RECORDS_CAMPAIGNS else DEV_PILOT_IDS
+    PILOT_IDS = () if name in HOLDOUT_CAMPAIGNS or name in RECORDS_CAMPAIGNS else DEV_PILOT_IDS
 
 
 def cost_of(input_tokens: int, output_tokens: int) -> Decimal:
@@ -194,7 +200,8 @@ def guard_file_set(project: Path, lab: Path) -> dict[str, Path]:
     """Exactly the file set `SubprocessGuard` requires in the manifest, keyed by path relative to the lab."""
     own = sorted((project / "src/supportops_agents").rglob("*.py")) + [project / name for name in GUARD_OWN]
     if CAMPAIGN in RECORDS_CAMPAIGNS:
-        own += [project / RECORDS_CAMPAIGNS[CAMPAIGN][0] / name for name in ("cases.jsonl", "records.json")]
+        names = ("seal.json",) if CAMPAIGN == HOLDOUT2_CAMPAIGN else ("cases.jsonl", "records.json")
+        own += [project / RECORDS_CAMPAIGNS[CAMPAIGN][0] / name for name in names]
     shared = [lab / name for name in GUARD_SHARED]
     if CAMPAIGN != DEV_CAMPAIGN:
         shared.append(lab / AUTHORIZATION)
@@ -218,7 +225,8 @@ def ordered_cases(cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
             raise ExecutionBlocked("holdout_cases_missing")
         return holdout
     if CAMPAIGN in RECORDS_CAMPAIGNS:
-        if any(c["split"] != "development" or "task" not in c for c in cases):
+        split = "holdout" if CAMPAIGN == HOLDOUT2_CAMPAIGN else "development"
+        if any(c["split"] != split or "task" not in c for c in cases):
             raise ExecutionBlocked("records_cases_required")
         return list(cases)
     dev = [c for c in cases if c["split"] == "development"]
@@ -249,7 +257,7 @@ def freeze(project: Path, lab: Path, out_dir: Path, cases_path: Path, cases: lis
         "root_policy_sha256": hashlib.sha256((lab / "shared/policies/groq-free-campaign.json").read_bytes()).hexdigest(),
         "sampling_order": order,
         "source_fingerprint": fingerprint(project, lab),
-        "stage": "holdout" if CAMPAIGN == HOLDOUT_CAMPAIGN else "development",
+        "stage": "holdout" if CAMPAIGN in HOLDOUT_CAMPAIGNS else "development",
         "trials_per_case": 1,
     }
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -436,8 +444,8 @@ def read_jsonl(path: Path) -> list[dict[str, Any]]:
 
 
 def answer_record(case: dict[str, Any], outcome: Outcome) -> dict[str, Any]:
-    """The model text of one synthetic development case, for the owner's review of the grader."""
-    if case["split"] != "development":
+    """The model text of one synthetic case, for the review of the answers. The first holdout never saved any."""
+    if case["split"] != "development" and CAMPAIGN != HOLDOUT2_CAMPAIGN:
         raise ExecutionBlocked("answer_text_development_only")
     record: dict[str, Any] = {"case_id": case["case_id"], "failure": outcome.failure, "category": None, "action": None,
                               "response": "", "reason": "", "graded_text": "", "steps": []}
@@ -668,7 +676,7 @@ def build_report(cases: list[dict[str, Any]], out_dir: Path, *, provenance: str)
         "campaign": CAMPAIGN,
         "dataset": CAMPAIGN if CAMPAIGN in RECORDS_CAMPAIGNS else DATASET,
         **({"grader": task_grader.GRADER} if CAMPAIGN in RECORDS_CAMPAIGNS else {}),
-        "split": "holdout" if CAMPAIGN == HOLDOUT_CAMPAIGN else "development",
+        "split": "holdout" if CAMPAIGN in HOLDOUT_CAMPAIGNS else "development",
         "scope": "core_only",
         "other_runners_live": "NOT_RUN",
         "other_runners": {name: "fake_replay_only" for name in ("langgraph", "crewai", "autogen", "semantic_kernel", "llamaindex")},
@@ -709,19 +717,19 @@ def build_report(cases: list[dict[str, Any]], out_dir: Path, *, provenance: str)
         },
         "limits": [
             "Core runner only; the other five runners (langgraph, crewai, autogen, semantic_kernel, llamaindex) were not run live, so this is not a cross-framework quality comparison",
-            *(["holdout split, single use: the 42 holdout cases are spent by this run, whatever its verdict"] if CAMPAIGN == HOLDOUT_CAMPAIGN
+            *(["holdout split, single use: the 42 holdout cases are spent by this run, whatever its verdict"] if CAMPAIGN in HOLDOUT_CAMPAIGNS
               else ["development split only; the 42 holdout cases were not opened"]),
             *RECORDS_LIMITS * (CAMPAIGN in RECORDS_CAMPAIGNS),
             *["model JSON refused by the provider counts as a failed case; the tokens and cost of that call are unknown and left out of the totals"] * (CAMPAIGN in MODEL_JSON_GRADED),
             *(["expected outcomes, required-fact term groups and the grader are assistant-authored; human review is PENDING"] if CAMPAIGN not in RECORDS_CAMPAIGNS else []),
             "independent review is WAIVED_BY_OWNER, which is owner approval and not independent verification",
             *(["route (billing, knowledge, none) is not graded: the Core boundary supplies no billing or knowledge tools, so the expected route cannot be observed"] if CAMPAIGN not in RECORDS_CAMPAIGNS else []),
-            *(["one trial per case and six cases per family; family rows are descriptive and carry no claim of their own"] if CAMPAIGN == HOLDOUT_CAMPAIGN
+            *([f"one trial per case and {'seven' if CAMPAIGN == HOLDOUT2_CAMPAIGN else 'six'} cases per family; family rows are descriptive and carry no claim of their own"] if CAMPAIGN in HOLDOUT_CAMPAIGNS
               else ["one trial per case and two to three cases per family; the interval is wide and the result is not a generalisation claim"]),
             "cost is an estimate at the policy price on free-plan keys; the provider-billed amount stays UNKNOWN",
             "latency is the client-side time of each chat request from the transport receipts; it is not a service-level measurement",
         ],
-        **({"quality_gate": quality_gate(dev, trials, planned=len(dev))} if CAMPAIGN == HOLDOUT_CAMPAIGN else {}),
+        **({"quality_gate": quality_gate(dev, trials, planned=len(dev))} if CAMPAIGN in HOLDOUT_CAMPAIGNS else {}),
         "human_review": "PENDING",
         "independent_review": "WAIVED_BY_OWNER",
         "raw_provider_content_persisted": CAMPAIGN in ANSWER_CAMPAIGNS,

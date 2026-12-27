@@ -166,3 +166,5 @@ Phase 083 prepared (2026-12-27): 24 new tickets for `p01-records-dev-v7` with ca
 ## 2026-12-27 - `p01-records-dev-v7` result
 
 Live: COMPLETE, 24 of 24 trials, 90 calls, paid USD 0. The blind reviewer marked 20 of 24 good, exactly the development target; the grader also passed 20 and agrees on 20 cases. Development result, one run, wide interval. Main gap: contradictions (1 of 3). The holdout still needs a redesign, a higher provider-attempt limit and its own authorization. See phase 083 VERIFY.
+
+Phase 084 prepared (2026-12-27): 42 new sealed holdout cases, checked and never shown to the tuning session. Run not authorized; with the current candidate a pass is unlikely because of contradictions. See phase 084 VERIFY.

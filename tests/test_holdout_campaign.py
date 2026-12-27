@@ -69,7 +69,7 @@ class HoldoutCampaignTests(unittest.TestCase):
         self.assertEqual(ex.PILOT_IDS, ex.DEV_PILOT_IDS)
         self.assertEqual(ex.AUTHORIZATION, ex.DEV_AUTHORIZATION)
         with self.assertRaises(ex.ExecutionBlocked):
-            ex.use_campaign("p01-holdout-v2")
+            ex.use_campaign("p01-holdout-unknown")
 
     def test_oracle_passes_every_trial_and_clears_the_gate(self) -> None:
         self.assertEqual(self.run_campaign(self.oracle()), {"ran": 42, "remaining": 0})

@@ -73,3 +73,7 @@ Owner reply "faz" to: "Posso preparar essa correção, subir o teto de 1.028 par
 ## 2026-12-27 - One more development run and call cap 1,180
 
 Owner reply "faz" to: "Posso subir o teto do P01 de 1.092 para 1.180 chamadas e rodar a `p01-records-dev-v7` uma vez, com até 96 chamadas gratuitas e JSON inválido contando como resposta ruim?" The cap covers 916 calls already reserved, 96 for this run and 168 kept for the holdout, which still needs its own authorization. The separate limit of 1,000 provider attempts is unchanged: 838 used, up to 934 after this run, so it must be decided before the holdout.
+
+## 2026-12-27 - New sealed holdout, attempt limit 1,096, first push
+
+Owner reply "faz tudo ai" to a list of four decisions. (1) `p01-holdout-v1` is retired unopened and `p01-holdout-v2` was written by a separate agent and sealed outside the public repositories; phase 084. (2) The provider-attempt limit rises from 1,000 to 1,096, enough for one holdout; lab phase 090. (3) The saved answers stay for now, as recommended in the same list. (4) Push, after two short phrases of saved answers were removed from the unpushed history; `commit-map-2026-12-27.md` lists old and new commit ids. The holdout run is not authorized.

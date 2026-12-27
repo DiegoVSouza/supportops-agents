@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 from pathlib import Path
 from typing import Any
@@ -58,7 +59,7 @@ def build_sheet(cases: list[dict[str, Any]], answers: list[dict[str, Any]]) -> s
 def read_marks(sheet: str) -> dict[str, bool]:
     marks: dict[str, bool] = {}
     missing = []
-    for block in re.split(r"^## (?=p01-(?:live|rec|rc\d)-\d+$)", sheet, flags=re.MULTILINE)[1:]:
+    for block in re.split(r"^## (?=p01-(?:live|rec|rc\d|h2)-\d+$)", sheet, flags=re.MULTILINE)[1:]:
         case_id = block.splitlines()[0].strip()
         found = re.findall(r"^" + re.escape(MARK) + r"[ \t]*(boa|ruim)\b", block, flags=re.MULTILINE | re.IGNORECASE)
         if len(found) == 1:
@@ -102,7 +103,8 @@ def main(argv: list[str] | None = None) -> int:
     sheet = args.run_dir / "review.md"
     if args.action == "sheet":
         dataset = RECORDS_RUNS.get(args.run_dir.name, "live-v1")
-        write_new(sheet, build_sheet(rows(ROOT / f"evals/datasets/{dataset}/cases.jsonl"), rows(args.run_dir / "answers.jsonl")))
+        folder = Path(os.environ["P01_SEALED_HOLDOUT"]) if args.run_dir.name == "p01-holdout-v2" else ROOT / f"evals/datasets/{dataset}"
+        write_new(sheet, build_sheet(rows(folder / "cases.jsonl"), rows(args.run_dir / "answers.jsonl")))
         print(sheet)
     else:
         result = json.dumps(compare(sheet.read_text(encoding="utf-8"), rows(args.run_dir / "trials.jsonl")), indent=2)
