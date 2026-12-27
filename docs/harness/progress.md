@@ -162,3 +162,7 @@ Live: INCOMPLETE, 21 of 24 trials. The blind reviewer marked 15 of the 21 good; 
 Offline only. Code now settles the category of a named invoice or order, false and missed contradictions, and what to ask; records label dates and the receiver. On the saved outputs of v3 to v6 the next step is right in 81 of 81 (75 before), on the same tickets used to write the rules. The account guard uses 2 git processes per call instead of 30 (lab phase 088). A live run needs a new owner authorization and a higher call limit. See phase 082 VERIFY.
 
 Phase 083 prepared (2026-12-27): 24 new tickets for `p01-records-dev-v7` with candidate v12 unchanged, call cap 1,180 (fixture 24/24, plumbing only). See phase 083 VERIFY.
+
+## 2026-12-27 - `p01-records-dev-v7` result
+
+Live: COMPLETE, 24 of 24 trials, 90 calls, paid USD 0. The blind reviewer marked 20 of 24 good, exactly the development target; the grader also passed 20 and agrees on 20 cases. Development result, one run, wide interval. Main gap: contradictions (1 of 3). The holdout still needs a redesign, a higher provider-attempt limit and its own authorization. See phase 083 VERIFY.
