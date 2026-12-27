@@ -1,0 +1,125 @@
+{
+  "source": "p01-synthetic-records",
+  "source_version": "records-dev-v7",
+  "synthetic": true,
+  "customers": [
+    "syn-j01",
+    "syn-j02",
+    "syn-j03",
+    "syn-j04",
+    "syn-j05",
+    "syn-j06",
+    "syn-j07"
+  ],
+  "invoices": [
+    {
+      "id": "INV-SYN-783",
+      "customer": "syn-j01",
+      "date": "2026-09-22",
+      "amount": "$41.30",
+      "item": "Wall clock",
+      "status": "paid",
+      "payment_ref": "PAY-SYN-971"
+    },
+    {
+      "id": "INV-SYN-784",
+      "customer": "syn-j01",
+      "date": "2026-12-09",
+      "amount": "$26.90",
+      "item": "Water bottle",
+      "status": "paid",
+      "payment_ref": "PAY-SYN-974"
+    },
+    {
+      "id": "INV-SYN-785",
+      "customer": "syn-j02",
+      "date": "2026-11-27",
+      "amount": "$73.80",
+      "item": "Cafeteira",
+      "status": "open",
+      "payment_ref": null
+    }
+  ],
+  "orders": [
+    {
+      "id": "ORD-SYN-121",
+      "customer": "syn-j04",
+      "item": "Rain jacket",
+      "status": "in transit",
+      "dispatched": "2026-12-20",
+      "delivered": null,
+      "delivered_to": null,
+      "tracking": "TRK-SYN-121"
+    },
+    {
+      "id": "ORD-SYN-122",
+      "customer": "syn-j05",
+      "item": "Mochila",
+      "status": "delivered",
+      "dispatched": "2026-12-13",
+      "delivered": "2026-12-17",
+      "delivered_to": "portaria",
+      "tracking": "TRK-SYN-122"
+    },
+    {
+      "id": "ORD-SYN-123",
+      "customer": "syn-j06",
+      "item": "Desk fan",
+      "status": "in transit",
+      "dispatched": "2026-12-23",
+      "delivered": null,
+      "delivered_to": null,
+      "tracking": "TRK-SYN-123"
+    }
+  ],
+  "policies": [
+    {
+      "id": "POL-RECEIPTFIX",
+      "language": "en",
+      "title": "Receipt correction",
+      "text": "A receipt correction can be requested up to 20 days after the purchase."
+    },
+    {
+      "id": "POL-RECEIPTFIX",
+      "language": "pt-BR",
+      "title": "Correção de nota fiscal",
+      "text": "A correção da nota fiscal pode ser pedida em até 20 dias após a compra."
+    },
+    {
+      "id": "POL-ASSEMBLY",
+      "language": "en",
+      "title": "Express assembly time",
+      "text": "Express assembly takes up to 2 days."
+    },
+    {
+      "id": "POL-ASSEMBLY",
+      "language": "pt-BR",
+      "title": "Prazo da montagem expressa",
+      "text": "A montagem expressa leva até 2 dias."
+    },
+    {
+      "id": "POL-SAMPLES",
+      "language": "en",
+      "title": "Fabric sample request",
+      "text": "Fabric samples are sent within 8 days."
+    },
+    {
+      "id": "POL-SAMPLES",
+      "language": "pt-BR",
+      "title": "Pedido de amostra de tecido",
+      "text": "As amostras de tecido são enviadas em até 8 dias."
+    },
+    {
+      "id": "POL-LOCKER",
+      "language": "en",
+      "title": "Locker pickup deadline",
+      "text": "A locker keeps the parcel for 3 days."
+    },
+    {
+      "id": "POL-LOCKER",
+      "language": "pt-BR",
+      "title": "Prazo de retirada no armário",
+      "text": "O armário guarda o pacote por 3 dias."
+    }
+  ]
+}

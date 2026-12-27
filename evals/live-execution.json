@@ -26,7 +26,8 @@
     "p01-records-dev-v3",
     "p01-records-dev-v4",
     "p01-records-dev-v5",
-    "p01-records-dev-v6"
+    "p01-records-dev-v6",
+    "p01-records-dev-v7"
   ],
   "allocations": {
     "local-operation-v1": {
@@ -486,6 +487,37 @@
         "p01-rc6-022",
         "p01-rc6-023",
         "p01-rc6-024"
+      ],
+      "trials_per_case": 1,
+      "max_trials": 24
+    },
+    "p01-records-dev-v7": {
+      "stage": "development",
+      "case_ids": [
+        "p01-rc7-001",
+        "p01-rc7-002",
+        "p01-rc7-003",
+        "p01-rc7-004",
+        "p01-rc7-005",
+        "p01-rc7-006",
+        "p01-rc7-007",
+        "p01-rc7-008",
+        "p01-rc7-009",
+        "p01-rc7-010",
+        "p01-rc7-011",
+        "p01-rc7-012",
+        "p01-rc7-013",
+        "p01-rc7-014",
+        "p01-rc7-015",
+        "p01-rc7-016",
+        "p01-rc7-017",
+        "p01-rc7-018",
+        "p01-rc7-019",
+        "p01-rc7-020",
+        "p01-rc7-021",
+        "p01-rc7-022",
+        "p01-rc7-023",
+        "p01-rc7-024"
       ],
       "trials_per_case": 1,
       "max_trials": 24

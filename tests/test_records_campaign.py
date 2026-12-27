@@ -20,9 +20,9 @@ DATA = ROOT / "evals/datasets/records-dev-v1"
 CASES, RECORDS = tg.load(DATA)
 SOURCE = SyntheticRecords(DATA / "records.json")
 NAME = "p01-records-dev-v1"
-OLDER = (DATA, ROOT / "evals/datasets/records-dev-v2", ROOT / "evals/datasets/records-dev-v3", ROOT / "evals/datasets/records-dev-v4", ROOT / "evals/datasets/records-dev-v5")
-NEW = "p01-records-dev-v6"
-NEW_DATA = ROOT / "evals/datasets/records-dev-v6"
+OLDER = (DATA, ROOT / "evals/datasets/records-dev-v2", ROOT / "evals/datasets/records-dev-v3", ROOT / "evals/datasets/records-dev-v4", ROOT / "evals/datasets/records-dev-v5", ROOT / "evals/datasets/records-dev-v6")
+NEW = "p01-records-dev-v7"
+NEW_DATA = ROOT / "evals/datasets/records-dev-v7"
 
 
 class Recorder(ex.ReferenceTransport):
@@ -141,15 +141,15 @@ class NewTicketsCampaignTests(unittest.TestCase):
         self.assertEqual(owner["allocations"][NEW], {
             "stage": "development", "case_ids": [c["case_id"] for c in ex.ordered_cases(self.cases)], "trials_per_case": 1, "max_trials": 24})
         self.assertEqual((ex.AUTHORIZATION_IDS[NEW], ex.AUTHORIZATION),
-                         ("p01-records-dev-087-v1", ".planning/llm-live-readiness/phases/087-p01-records-dev-v6/AUTHORIZATION.json"))
+                         ("p01-records-dev-089-v1", ".planning/llm-live-readiness/phases/089-p01-records-dev-v7/AUTHORIZATION.json"))
         frozen = ex.guard_file_set(ROOT, ROOT.parents[1])
-        self.assertIn("projects/p01/evals/datasets/records-dev-v6/records.json", frozen)
+        self.assertIn("projects/p01/evals/datasets/records-dev-v7/records.json", frozen)
         self.assertNotIn("projects/p01/evals/datasets/records-dev-v1/records.json", frozen)
 
     def test_the_runner_and_the_boundary_share_the_call_cap_the_owner_approved(self) -> None:
         source = (ROOT / "src/supportops_agents/accounted_live.py").read_text(encoding="utf-8")
-        self.assertEqual(ex.LEDGER_CAPS["requests"], 1092)
-        self.assertIn('row["reserved_calls"] for row in latest.values()) > 1092', source)
+        self.assertEqual(ex.LEDGER_CAPS["requests"], 1180)
+        self.assertIn('row["reserved_calls"] for row in latest.values()) > 1180', source)
 
     def test_tickets_and_records_are_new_and_copy_no_prompt_text(self) -> None:
         older = [tg.load(folder) for folder in OLDER]
@@ -174,13 +174,13 @@ class NewTicketsCampaignTests(unittest.TestCase):
     def test_rejected_model_json_fails_one_case_and_the_run_goes_on(self) -> None:
         class Rejecting(Recorder):
             def request(self, envelope):
-                if envelope["case_id"] != "p01-rc6-002":
+                if envelope["case_id"] != "p01-rc7-002":
                     return super().request(envelope)
                 return {"status": "INCOMPLETE", "reason": "output_schema", "http_status": self.status,
                         "provider_error_code": "json_validate_failed", "attempt_id": "2" * 32}
 
             def usage_for(self, case_id, rejected=None):
-                if case_id != "p01-rc6-002":
+                if case_id != "p01-rc7-002":
                     return super().usage_for(case_id)
                 if rejected != "2" * 32:
                     raise ex.ExecutionBlocked("uncertain_or_failed_provider_attempt")
@@ -233,7 +233,7 @@ class NewTicketsCampaignTests(unittest.TestCase):
             report = ex.build_report(self.cases, out, provenance="fixture")
             failed = {t["case_id"]: t["errors"] for t in ex.read_jsonl(out / "trials.jsonl") if t["errors"]}
             self.assertEqual((failed, report["live_model"]["passed"], report["dataset"]), ({}, 24, NEW))
-            self.assertNotIn("p01-rc6-", " ".join(transport.sent))
+            self.assertNotIn("p01-rc7-", " ".join(transport.sent))
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(review.main(["sheet", "--run-dir", str(out)]), 0)
             sheet = (out / "review.md").read_text(encoding="utf-8")
