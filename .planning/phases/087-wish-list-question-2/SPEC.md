@@ -4,6 +4,8 @@ Owner reply "1" on 2026-12-27 to: adjust the question, raise the P01 limits (att
 
 Changes after phase 086: the question asks what the ticket "asks or still expects" for one item, explains `no_transaction` and skips conditions; the PT-BR code rule no longer joins the cancellation of one product with the delivery of another. The current question is unchanged.
 
+The question has at most 190 characters. A longer one does not fit the 2,048-byte request for every sealed ticket; that one number is all that was read from the sealed set.
+
 64 new phrases, written after this file is committed and unchanged after the freeze: 32 with a contradiction, 32 without, half PT-BR. Each carries the categories that are right for it, written before the run.
 
 Adopt the new question only if all hold:
