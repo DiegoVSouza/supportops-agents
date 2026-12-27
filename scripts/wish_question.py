@@ -1,7 +1,7 @@
-"""One single-use classifier test: does listing wishes find contradictions better than judging them? (phase 086)
+"""One single-use classifier test: does listing wishes find contradictions better than judging them? (phases 086 and 087)
 
 Each ledger trial holds four classifier calls: two phrases, each with the current and the new question, order alternated.
-Any provider failure stops the run and nothing is replayed. Model text stays in the git-ignored `answers.jsonl`.
+Invalid model JSON is an error of that question; any other provider failure stops the run and nothing is replayed. Model text stays in the git-ignored `answers.jsonl`.
 """
 
 from __future__ import annotations
@@ -26,9 +26,9 @@ from scripts.campaign_ledger import CampaignLease, CampaignLedger  # noqa: E402
 from supportops_agents.accounted_live import MODEL, BoundaryError, SubprocessGuard, WorkflowBinding, build_payload, input_bound, validate_output  # noqa: E402
 from supportops_agents.records import CLASSIFIER_STEP, WISHES_STEP, settled_category, wishes_conflict  # noqa: E402
 
-CAMPAIGN = "p01-wish-question-v1"
-AUTHORIZATION = ".planning/llm-live-readiness/phases/093-p01-wish-question/AUTHORIZATION.json"
-CASES = ROOT / "evals/datasets/wish-question-v1/cases.jsonl"
+CAMPAIGN = "p01-wish-question-v2"
+AUTHORIZATION = ".planning/llm-live-readiness/phases/095-p01-wish-question-2/AUTHORIZATION.json"
+CASES = ROOT / "evals/datasets/wish-question-v2/cases.jsonl"
 QUESTIONS = {"current": CLASSIFIER_STEP, "wishes": WISHES_STEP}
 OUT = ROOT / "artifacts/evals/live" / CAMPAIGN
 GAP_SECONDS = 75
@@ -64,7 +64,7 @@ def freeze() -> dict:
         ex.git(repository, "ls-files", "--error-unmatch", "--", *paths)
         ex.git(repository, "diff", "--quiet", "HEAD", "--", *paths)
     manifest = {
-        "authorization_id": "p01-wish-question-093-v1", "campaign_id": CAMPAIGN, "candidate_commit": ex.git(ROOT, "rev-parse", "HEAD"),
+        "authorization_id": "p01-wish-question-095-v1", "campaign_id": CAMPAIGN, "candidate_commit": ex.git(ROOT, "rev-parse", "HEAD"),
         "stage": "development", "sampling_order": list(groups()), "trials_per_case": 1, "model": MODEL, "max_provider_calls": 128,
         "files_sha256": {name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in guard_files().items()}, "frozen_at": ex.utc_now()}
     OUT.mkdir(parents=True, exist_ok=True)
@@ -84,37 +84,42 @@ def decode(result: dict, sent: dict) -> dict | None:
         return None
 
 
-def ask(rows: list[dict], transport) -> list[dict]:
+def ask(rows: list[dict], transport) -> tuple[list[dict], str | None]:
+    """The answers of one trial and the attempt whose JSON the provider rejected. After a rejection the transport is closed."""
     answers = []
     for index, (row, question) in enumerate(plan(rows), 1):
         sent = payload(row["input"], question)
         result = transport.request({"operation": "complete", "campaign_id": CAMPAIGN, "case_id": row["case_id"], "trial": 1,
                                     "call_index": index, "payload": sent, "timeout_seconds": 20})
+        if (result.get("http_status"), result.get("provider_error_code")) == (400, "json_validate_failed") and result.get("attempt_id"):
+            answers.append({"phrase_id": row["phrase_id"], "question": question, "output": None})
+            return answers, result["attempt_id"]
         if result.get("status") != "ok":
             raise ex.ExecutionBlocked(ex.safe_reason(BoundaryError(str(result.get("reason")), result)))
         answers.append({"phrase_id": row["phrase_id"], "question": question, "output": decode(result, sent)})
-    return answers
+    return answers, None
 
 
 def score(answers: list[dict]) -> dict:
-    """Counts and phrase ids only, against the criteria written in phase 086 before the phrases."""
+    """Counts and phrase ids only, against the criteria written in phase 087 before the phrases."""
     rows = {row["phrase_id"]: row for found in groups().values() for row in found}
-    given = {(a["phrase_id"], a["question"]): a["output"] for a in answers if a["output"]}
+    given = {(a["phrase_id"], a["question"]): a["output"] for a in answers}
     both = sorted(p for p in rows if all((p, q) in given for q in QUESTIONS))
     true = [p for p in both if rows[p]["contradiction"]]
     report: dict = {"campaign_id": CAMPAIGN, "phrases_answered_by_both": len(both), "contradictions": len(true), "others": len(both) - len(true)}
     for question in QUESTIONS:
-        hit = {p for p in both if wishes_conflict(given[p, question]["summary"], rows[p]["input"])}
+        output = {p: given[p, question] for p in both}
+        hit = {p for p in both if (wishes_conflict(output[p]["summary"], rows[p]["input"]) if output[p] else not rows[p]["contradiction"])}
         report[question] = {"found": len(hit & set(true)), "false_conflicts": len(hit - set(true)), "missed_ids": sorted(set(true) - hit), "false_ids": sorted(hit - set(true)),
-                            "escalated": sum(bool(given[p, question]["escalate"]) for p in both)}
+                            "escalated": sum(bool(output[p] and output[p]["escalate"]) for p in both), "invalid_output_ids": [p for p in both if not output[p]],
+                            "wrong_category_ids": [p for p in both if not output[p] or settled_category(output[p]["category"], rows[p]["input"]) not in rows[p]["categories"]]}
     alone = {p for p in both if wishes_conflict("", rows[p]["input"])}
     report["code_alone"] = {"found": len(alone & set(true)), "false_conflicts": len(alone - set(true))}
-    report["category_changed_ids"] = [p for p in both if len({settled_category(given[p, q]["category"], rows[p]["input"]) for q in QUESTIONS}) > 1]
     old, new = report["current"], report["wishes"]
     report["criteria"] = {
         "enough_phrases": len(both) >= 48, "finds_80_percent": new["found"] >= 0.8 * len(true) and bool(true), "finds_5_more": new["found"] >= old["found"] + 5,
         "at_most_2_false": new["false_conflicts"] <= 2, "at_most_1_more_escalation": new["escalated"] <= old["escalated"] + 1,
-        "at_most_4_categories_changed": len(report["category_changed_ids"]) <= 4}
+        "at_most_2_more_wrong_categories": len(new["wrong_category_ids"]) <= len(old["wrong_category_ids"]) + 2}
     report["adopt"] = all(report["criteria"].values())
     return report
 
@@ -130,9 +135,9 @@ def run(transport_for, ledger: CampaignLedger, out: Path, usage_reader, sleep=ti
         transport = None
         try:
             transport = transport_for(case_id)
-            answers = ask(rows, transport)
-            used = usage_reader(case_id)
-            if used["calls"] != 4:
+            answers, rejected = ask(rows, transport)
+            used = usage_reader(case_id, rejected) if rejected else usage_reader(case_id)
+            if used["calls"] != len(answers):
                 raise ex.ExecutionBlocked("usage_mismatch")
         except Exception as error:
             reason = ex.safe_reason(error)
@@ -145,8 +150,10 @@ def run(transport_for, ledger: CampaignLedger, out: Path, usage_reader, sleep=ti
             ex.append_jsonl(out / "answers.jsonl", answer)
         calls += used["calls"]
         totals = [totals[0] + used["input_tokens"], totals[1] + used["output_tokens"]]
-        ledger.complete(case_id=case_id, trial=1, input_tokens=used["input_tokens"], output_tokens=used["output_tokens"],
-                        actual_cost_usd=ex.cost_of(used["input_tokens"], used["output_tokens"]), outcome="ok", error_class=None)
+        # The usage of a rejected call is unknown: the ledger then keeps the whole reservation.
+        ledger.complete(case_id=case_id, trial=1, input_tokens=None if rejected else used["input_tokens"], output_tokens=None if rejected else used["output_tokens"],
+                        actual_cost_usd=None if rejected else ex.cost_of(used["input_tokens"], used["output_tokens"]),
+                        outcome="graded" if rejected else "ok", error_class="output_schema" if rejected else None)
         print(json.dumps({"case_id": case_id, "calls": calls}), flush=True)
     report = {**score(ex.read_jsonl(out / "answers.jsonl")), "status": "COMPLETE" if reason is None else "INCOMPLETE", "stop_reason": reason,
               "calls_in_finished_trials": calls, "input_tokens": totals[0], "output_tokens": totals[1], "paid_usd": "0.00"}

@@ -29,7 +29,8 @@
     "p01-records-dev-v6",
     "p01-records-dev-v7",
     "p01-holdout-v2",
-    "p01-wish-question-v1"
+    "p01-wish-question-v1",
+    "p01-wish-question-v2"
   ],
   "allocations": {
     "local-operation-v1": {
@@ -608,6 +609,45 @@
         "p01-wq-30",
         "p01-wq-31",
         "p01-wq-32"
+      ],
+      "trials_per_case": 1,
+      "max_trials": 32
+    },
+    "p01-wish-question-v2": {
+      "stage": "development",
+      "case_ids": [
+        "p01-wr-01",
+        "p01-wr-02",
+        "p01-wr-03",
+        "p01-wr-04",
+        "p01-wr-05",
+        "p01-wr-06",
+        "p01-wr-07",
+        "p01-wr-08",
+        "p01-wr-09",
+        "p01-wr-10",
+        "p01-wr-11",
+        "p01-wr-12",
+        "p01-wr-13",
+        "p01-wr-14",
+        "p01-wr-15",
+        "p01-wr-16",
+        "p01-wr-17",
+        "p01-wr-18",
+        "p01-wr-19",
+        "p01-wr-20",
+        "p01-wr-21",
+        "p01-wr-22",
+        "p01-wr-23",
+        "p01-wr-24",
+        "p01-wr-25",
+        "p01-wr-26",
+        "p01-wr-27",
+        "p01-wr-28",
+        "p01-wr-29",
+        "p01-wr-30",
+        "p01-wr-31",
+        "p01-wr-32"
       ],
       "trials_per_case": 1,
       "max_trials": 32
