@@ -170,3 +170,5 @@ Live: COMPLETE, 24 of 24 trials, 90 calls, paid USD 0. The blind reviewer marked
 Phase 084 prepared (2026-12-27): 42 new sealed holdout cases, checked and never shown to the tuning session. Run not authorized; with the current candidate a pass is unlikely because of contradictions. See phase 084 VERIFY.
 
 Phase 085 (2026-12-27, offline): candidate v13 finds plain contradictions by code. Wider word rules failed on new phrases (3 of 16 found, 6 of 16 false) and were dropped; other wording still depends on the model. Live effect PENDING. See phase 085 VERIFY.
+
+Phase 086 (2026-12-27, live, 128 free calls): listing wishes found 23 of 32 contradictions against 15 for the current question, but missed three of the criteria written before the run; not adopted. The phase 085 code rules found none of the 32. See phase 086 VERIFY.
