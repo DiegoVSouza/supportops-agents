@@ -1,9 +1,9 @@
 {
-  "authorization_id": "p01-wish-question-095-v1",
+  "authorization_id": "p01-wish-question-096-v1",
   "campaign_id": "p01-wish-question-v2",
-  "candidate_commit": "7e5e5c568e9f201818ab31b9c886ac4e378cd85d",
+  "candidate_commit": "410e42fa153a9d2fb3c0cc51fcae6f4dae44aee8",
   "files_sha256": {
-    ".planning/llm-live-readiness/phases/095-p01-wish-question-2/AUTHORIZATION.json": "9b8b36b8128be428cfc5ed276fd6ac16657639e3a4cd23cb4677f85f4be7d9f4",
+    ".planning/llm-live-readiness/phases/096-p01-wish-question-openrouter/AUTHORIZATION.json": "35124175611508af3e2b0c2aba881db05c5965b15395b1988436dacd26d6300c",
     "projects/p01/agent/prompts/live-core.md": "629cd1bf54242e961282e6767bc8b6b3818d9e5af4c487e3ff951042f4aa03cf",
     "projects/p01/evals/datasets/live-v1/cases.jsonl": "6884c47eb34ae46b1c1a8aa94735bec871315a1ad60aaffb39dace4cf7b1259f",
     "projects/p01/evals/datasets/live-v1/manifest.json": "fa5cc95af593c978c1d4d974a58a404ab0758ddf4f336aa83b8966b38ab428aa",
@@ -13,9 +13,10 @@
     "projects/p01/evals/rubrics/live-v1/rubric.md": "d2710402b3ae771b3c017dbf5349236fce3ea9fe11a4ce3568a9773b88f060d8",
     "projects/p01/pyproject.toml": "68ff1a84b34838c51be08233bd5d627983c1d6fbc45ac2feb7178ad5b0928d33",
     "projects/p01/scripts/campaign_ledger.py": "7860da4adb2b4ef5dcafdbad06e88bd98aee6d5ad93985de500f1211a04b1435",
+    "projects/p01/scripts/openrouter_transport.py": "d23530056161652576e13a25713fcf8024c7f6a8664ba60768b4f339e20c9abf",
     "projects/p01/scripts/run_live_campaign.py": "a295e79219c958cbabac5b2ce32884572835046acbea4fe9f76d68be44489080",
     "projects/p01/scripts/run_live_groq_eval.py": "66cf5e7cd937ad087c622b3b643135160721db81ed804e62805d1e45fd44b6ec",
-    "projects/p01/scripts/wish_question.py": "b6ab8e07e5079e5c3f400102fa71d4cffe4ca31f5e154eb156ff54009f52bde9",
+    "projects/p01/scripts/wish_question.py": "09ead2b20266e766295de8e09fa17d80dbcd8d19a70b32041d5f5829165c8568",
     "projects/p01/src/supportops_agents/__init__.py": "3c31c6b6be29cbf1485e28a75a5e449d59052b4120c2ec1626bfa803d8de9ad1",
     "projects/p01/src/supportops_agents/accounted_frameworks.py": "28491dc378426a5ee26b329860abf3ec075c1d808ad34421540d2ff39cd5a04b",
     "projects/p01/src/supportops_agents/accounted_live.py": "a0264d2a7221072ecc2e4b5628ff09b3df892f4eb604c3ec4e8fd2faffc8324e",
@@ -39,9 +40,11 @@
     "scripts/harness/live_provider_transport.py": "5d35abea9badfa4d06862bb8218c2c888e3ae68c324899f9e8ad3ca1d05d81e3",
     "shared/policies/groq-free-campaign.json": "e8d52968cc0566215b51978c9c72d99ef5bf63798c9680508c947a4d760cacd6"
   },
-  "frozen_at": "2026-12-27T19:55:34.212411+00:00",
+  "frozen_at": "2026-12-27T23:59:53.998600+00:00",
+  "max_paid_usd": "0.10",
   "max_provider_calls": 128,
   "model": "openai/gpt-oss-20b",
+  "provider": "openrouter",
   "sampling_order": [
     "p01-wr-01",
     "p01-wr-02",
@@ -77,5 +80,6 @@
     "p01-wr-32"
   ],
   "stage": "development",
-  "trials_per_case": 1
+  "trials_per_case": 1,
+  "upstream_provider": "groq"
 }
