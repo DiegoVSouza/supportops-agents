@@ -152,3 +152,7 @@ Phase 080 prepared (2026-12-23): candidate v10 and 24 new tickets, 230 tests, fi
 Live: INCOMPLETE, 17 of 24 trials, stopped when the local transport process did not reply in time. The blind reviewer marked 11 of the 17 good; target 20 of 24 not met. Development result. Main failure: the classifier wording of candidate v10 is the likely cause of false conflicts on 3 plain questions. No authorized run remains, and the call cap leaves 32 calls outside the holdout reserve. See phase 080 VERIFY.
 
 Phase 081 prepared (2026-12-27): candidate v11 restores the plain conflict rule, the boundary waits up to 80 seconds for the transport to start, grader v6, and 24 new tickets for `p01-records-dev-v6` (fixture 24/24, plumbing only). See phase 081 VERIFY.
+
+## 2026-12-27 - `p01-records-dev-v6` result
+
+Live: INCOMPLETE, 21 of 24 trials. The blind reviewer marked 15 of the 21 good; target 20 of 24 not met. Development result. The stop was a local delay: the account guard starts 30 git processes before every call, on a machine with the CPU at 100%. No authorized run remains, and a full holdout no longer fits the 1,000-attempt limit. See phase 081 VERIFY.

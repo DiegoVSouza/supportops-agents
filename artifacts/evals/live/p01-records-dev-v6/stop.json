@@ -1,0 +1,8 @@
+{
+  "campaign": "p01-records-dev-v6",
+  "case_id": "p01-rc6-022",
+  "reason": "provider_timeout_uncertain",
+  "provider_calls": 2,
+  "replay_allowed": false,
+  "stopped_at": "2026-12-27T13:04:27.905777+00:00"
+}
