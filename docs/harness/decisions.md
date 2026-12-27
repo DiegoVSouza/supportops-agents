@@ -65,3 +65,7 @@ Owner reply "pode" to: "Posso subir o teto do P01 de 744 para 1.028 chamadas e r
 ## 2026-12-23 - Invalid model JSON is a bad answer in `p01-records-dev-v5`
 
 Owner reply "ok" to: "Posso mudar a regra para JSON inválido contar como resposta ruim, sem parar a rodada, e depois rodar a `p01-records-dev-v5` com até 96 chamadas gratuitas quando as chaves liberarem?" Only HTTP 400 `json_validate_failed`, only this campaign. No retry; other provider errors still stop the run. The campaign is the last of the three runs authorized on 2026-12-23.
+
+## 2026-12-27 - One more development run and call cap 1,092
+
+Owner reply "faz" to: "Posso preparar essa correção, subir o teto de 1.028 para 1.092 chamadas e rodar a `p01-records-dev-v6` uma vez, com até 96 chamadas gratuitas?" The cap covers 828 calls already reserved, 96 for this run and 168 kept for the holdout, which still needs its own authorization. On the same day the owner confirmed that invalid model JSON (HTTP 400 `json_validate_failed`) counts as a bad answer in `p01-records-dev-v6` too. Token, cost and paid-spend limits are unchanged.

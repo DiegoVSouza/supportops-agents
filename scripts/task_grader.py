@@ -14,7 +14,7 @@ from typing import Any
 
 from supportops_agents.records import fold, has_record
 
-GRADER = "task-grader-v5"  # v1 to v4 graded p01-records-dev-v1 to -v4; see phases 077 to 080
+GRADER = "task-grader-v6"  # v1 to v5 graded p01-records-dev-v1 to -v5; see phases 077 to 081
 HYPHENS = dict.fromkeys(range(0x2010, 0x2016), "-")
 WORKERS = ("classifier", "kb_researcher", "billing_agent", "responder")
 LABELS = (
@@ -62,7 +62,7 @@ STATUS = (
     ("lost", r"\blost\b|\bextraviad[ao]s?\b"),
 )
 # A denied status is not a claim of that status.
-DENIED = re.compile(r"\b(?:not|nao|hasn't|isn't|wasn't)(?: (?:yet|been|ainda|foi|esta|consta|como)){0,3} (?:delivered|entregues?|cancell?ed|cancelad[ao]s?|lost|extraviad[ao]s?)\b")
+DENIED = re.compile(r"\b(?:not|nao|hasn't|isn't|wasn't)(?: (?:yet|been|ainda|foi|esta|consta|como)){0,3} (?:delivered|entregues?|cancell?ed|cancelad[ao]s?|lost|extraviad[ao]s?|em aberto|on its way|a caminho|in transit|em transito)\b")
 HEDGE = re.compile(r"\b(if|whether|unless|when|once|could|would|may|can|you (?:said|say|mentioned|report\w*)|"
                    r"se|caso|quando|poderia|pode|voce (?:disse|informou|mencionou|relatou))\b")
 SYSTEM_CLAIM = re.compile(r"\b((?:our|the) (?:system|records?|account) (?:shows?|indicates?|says?|lists?)|(?:i|we) (?:can )?(?:see|found|checked|verified) (?!no\b|any\b)|"

@@ -150,3 +150,5 @@ Phase 080 prepared (2026-12-23): candidate v10 and 24 new tickets, 230 tests, fi
 ## 2026-12-27 - `p01-records-dev-v5` result
 
 Live: INCOMPLETE, 17 of 24 trials, stopped when the local transport process did not reply in time. The blind reviewer marked 11 of the 17 good; target 20 of 24 not met. Development result. Main failure: the classifier wording of candidate v10 is the likely cause of false conflicts on 3 plain questions. No authorized run remains, and the call cap leaves 32 calls outside the holdout reserve. See phase 080 VERIFY.
+
+Phase 081 prepared (2026-12-27): candidate v11 restores the plain conflict rule, the boundary waits up to 80 seconds for the transport to start, grader v6, and 24 new tickets for `p01-records-dev-v6` (fixture 24/24, plumbing only). See phase 081 VERIFY.

@@ -1,0 +1,125 @@
+{
+  "source": "p01-synthetic-records",
+  "source_version": "records-dev-v6",
+  "synthetic": true,
+  "customers": [
+    "syn-h01",
+    "syn-h02",
+    "syn-h03",
+    "syn-h04",
+    "syn-h05",
+    "syn-h06",
+    "syn-h07"
+  ],
+  "invoices": [
+    {
+      "id": "INV-SYN-671",
+      "customer": "syn-h01",
+      "date": "2026-10-05",
+      "amount": "$58.20",
+      "item": "Desk lamp",
+      "status": "paid",
+      "payment_ref": "PAY-SYN-957"
+    },
+    {
+      "id": "INV-SYN-672",
+      "customer": "syn-h01",
+      "date": "2026-12-16",
+      "amount": "$94.60",
+      "item": "Fone de ouvido",
+      "status": "paid",
+      "payment_ref": "PAY-SYN-962"
+    },
+    {
+      "id": "INV-SYN-673",
+      "customer": "syn-h02",
+      "date": "2026-12-03",
+      "amount": "$127.40",
+      "item": "Office chair",
+      "status": "open",
+      "payment_ref": null
+    }
+  ],
+  "orders": [
+    {
+      "id": "ORD-SYN-108",
+      "customer": "syn-h04",
+      "item": "Luminária",
+      "status": "in transit",
+      "dispatched": "2026-12-21",
+      "delivered": null,
+      "delivered_to": null,
+      "tracking": "TRK-SYN-108"
+    },
+    {
+      "id": "ORD-SYN-109",
+      "customer": "syn-h05",
+      "item": "Backpack",
+      "status": "delivered",
+      "dispatched": "2026-12-14",
+      "delivered": "2026-12-18",
+      "delivered_to": "front desk",
+      "tracking": "TRK-SYN-109"
+    },
+    {
+      "id": "ORD-SYN-110",
+      "customer": "syn-h06",
+      "item": "Chaleira",
+      "status": "in transit",
+      "dispatched": "2026-12-22",
+      "delivered": null,
+      "delivered_to": null,
+      "tracking": "TRK-SYN-110"
+    }
+  ],
+  "policies": [
+    {
+      "id": "POL-RENEWAL",
+      "language": "en",
+      "title": "Subscription renewal cancellation",
+      "text": "A subscription renewal can be cancelled up to 10 days after the charge."
+    },
+    {
+      "id": "POL-RENEWAL",
+      "language": "pt-BR",
+      "title": "Cancelamento da renovação de assinatura",
+      "text": "A renovação de assinatura pode ser cancelada em até 10 dias após a cobrança."
+    },
+    {
+      "id": "POL-REFERRAL",
+      "language": "en",
+      "title": "Referral coupon release",
+      "text": "The referral coupon is released after 5 days."
+    },
+    {
+      "id": "POL-REFERRAL",
+      "language": "pt-BR",
+      "title": "Liberação do cupom de indicação",
+      "text": "O cupom de indicação é liberado após 5 dias."
+    },
+    {
+      "id": "POL-ENGRAVING",
+      "language": "en",
+      "title": "Engraving price",
+      "text": "Engraving costs $6.00 per item."
+    },
+    {
+      "id": "POL-ENGRAVING",
+      "language": "pt-BR",
+      "title": "Valor da gravação",
+      "text": "A gravação custa $6.00 por item."
+    },
+    {
+      "id": "POL-CATALOG",
+      "language": "en",
+      "title": "Printed catalog request",
+      "text": "A printed catalog is sent within 12 days."
+    },
+    {
+      "id": "POL-CATALOG",
+      "language": "pt-BR",
+      "title": "Pedido de catálogo impresso",
+      "text": "O catálogo impresso é enviado em até 12 dias."
+    }
+  ]
+}

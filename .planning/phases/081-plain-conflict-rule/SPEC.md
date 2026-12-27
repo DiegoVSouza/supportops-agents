@@ -8,4 +8,5 @@ Owner reply "faz" on 2026-12-27 to: "Posso preparar essa correção, subir o tet
 3. A late start has its own stop reason, `transport_start_timeout`. It still stops the run and is not retried.
 4. Call cap 1,092: 828 reserved, 96 for this run, 168 kept for the holdout.
 5. Campaign `p01-records-dev-v6`: 24 new tickets and records, written after the code is committed.
-6. Invalid model JSON (HTTP 400 `json_validate_failed`) counts as a bad answer in v6 too: the owner confirmed it on 2026-12-27. Every other provider error still stops the run.
+6. Grader v6: a denied "open", "on its way" or "in transit" is not a claim of that status, as already held for the other states. No other rule changes.
+7. Invalid model JSON (HTTP 400 `json_validate_failed`) counts as a bad answer in v6 too: the owner confirmed it on 2026-12-27. Every other provider error still stops the run.

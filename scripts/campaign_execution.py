@@ -50,6 +50,7 @@ RECORDS2_CAMPAIGN = "p01-records-dev-v2"
 RECORDS3_CAMPAIGN = "p01-records-dev-v3"
 RECORDS4_CAMPAIGN = "p01-records-dev-v4"
 RECORDS5_CAMPAIGN = "p01-records-dev-v5"
+RECORDS6_CAMPAIGN = "p01-records-dev-v6"
 # Records campaign: (dataset folder, reference answers of the fixture run).
 RECORDS_CAMPAIGNS = {
     RECORDS_CAMPAIGN: ("evals/datasets/records-dev-v1", "evals/graders/task-grader-v1/oracle.jsonl"),
@@ -57,6 +58,7 @@ RECORDS_CAMPAIGNS = {
     RECORDS3_CAMPAIGN: ("evals/datasets/records-dev-v3", "evals/graders/task-grader-v1/oracle-records-dev-v3.jsonl"),
     RECORDS4_CAMPAIGN: ("evals/datasets/records-dev-v4", "evals/graders/task-grader-v1/oracle-records-dev-v4.jsonl"),
     RECORDS5_CAMPAIGN: ("evals/datasets/records-dev-v5", "evals/graders/task-grader-v1/oracle-records-dev-v5.jsonl"),
+    RECORDS6_CAMPAIGN: ("evals/datasets/records-dev-v6", "evals/graders/task-grader-v1/oracle-records-dev-v6.jsonl"),
 }
 ANSWER_CAMPAIGNS = {DIAG_CAMPAIGN, *RECORDS_CAMPAIGNS}
 CAMPAIGN = DEV_CAMPAIGN
@@ -73,8 +75,9 @@ RECORDS2_AUTHORIZATION = ".planning/llm-live-readiness/phases/083-p01-records-de
 RECORDS3_AUTHORIZATION = ".planning/llm-live-readiness/phases/084-p01-records-dev-v3/AUTHORIZATION.json"
 RECORDS4_AUTHORIZATION = ".planning/llm-live-readiness/phases/085-p01-records-dev-v4/AUTHORIZATION.json"
 RECORDS5_AUTHORIZATION = ".planning/llm-live-readiness/phases/086-p01-records-dev-v5/AUTHORIZATION.json"
+RECORDS6_AUTHORIZATION = ".planning/llm-live-readiness/phases/087-p01-records-dev-v6/AUTHORIZATION.json"
 AUTHORIZATION = DEV_AUTHORIZATION
-AUTHORIZATIONS = {DEV_CAMPAIGN: DEV_AUTHORIZATION, DEV2_CAMPAIGN: DEV2_AUTHORIZATION, DEV3_CAMPAIGN: DEV3_AUTHORIZATION, DEV4_CAMPAIGN: DEV4_AUTHORIZATION, DEV5_CAMPAIGN: DEV5_AUTHORIZATION, DIAG_CAMPAIGN: DIAG_AUTHORIZATION, RECORDS_CAMPAIGN: RECORDS_AUTHORIZATION, RECORDS2_CAMPAIGN: RECORDS2_AUTHORIZATION, RECORDS3_CAMPAIGN: RECORDS3_AUTHORIZATION, RECORDS4_CAMPAIGN: RECORDS4_AUTHORIZATION, RECORDS5_CAMPAIGN: RECORDS5_AUTHORIZATION, HOLDOUT_CAMPAIGN: HOLDOUT_AUTHORIZATION}
+AUTHORIZATIONS = {DEV_CAMPAIGN: DEV_AUTHORIZATION, DEV2_CAMPAIGN: DEV2_AUTHORIZATION, DEV3_CAMPAIGN: DEV3_AUTHORIZATION, DEV4_CAMPAIGN: DEV4_AUTHORIZATION, DEV5_CAMPAIGN: DEV5_AUTHORIZATION, DIAG_CAMPAIGN: DIAG_AUTHORIZATION, RECORDS_CAMPAIGN: RECORDS_AUTHORIZATION, RECORDS2_CAMPAIGN: RECORDS2_AUTHORIZATION, RECORDS3_CAMPAIGN: RECORDS3_AUTHORIZATION, RECORDS4_CAMPAIGN: RECORDS4_AUTHORIZATION, RECORDS5_CAMPAIGN: RECORDS5_AUTHORIZATION, RECORDS6_CAMPAIGN: RECORDS6_AUTHORIZATION, HOLDOUT_CAMPAIGN: HOLDOUT_AUTHORIZATION}
 AUTHORIZATION_IDS = {
     DEV_CAMPAIGN: "p01-live-campaign-059-v1", DEV2_CAMPAIGN: "p01-core-dev-candidate-077-v1",
     DEV4_CAMPAIGN: "p01-core-dev-candidate-079-v1",
@@ -85,6 +88,7 @@ AUTHORIZATION_IDS = {
     RECORDS3_CAMPAIGN: "p01-records-dev-084-v1",
     RECORDS4_CAMPAIGN: "p01-records-dev-085-v1",
     RECORDS5_CAMPAIGN: "p01-records-dev-086-v1",
+    RECORDS6_CAMPAIGN: "p01-records-dev-087-v1",
     DEV3_CAMPAIGN: "p01-core-dev-candidate-078-v1", HOLDOUT_CAMPAIGN: "p01-core-holdout-quality-076-v1",
 }
 DEV_PILOT_IDS = ("p01-live-001", "p01-live-011", "p01-live-037", "p01-live-045")
@@ -96,11 +100,11 @@ FALSE_REFUSALS_CEILING = 0.15
 COMPLETION_FLOOR = 0.95
 PRICE_IN, PRICE_OUT = Decimal("0.075"), Decimal("0.30")
 # The owner accepted invalid model JSON (HTTP 400 json_validate_failed) as a bad answer, not a stop, for these campaigns only.
-MODEL_JSON_GRADED = {RECORDS5_CAMPAIGN}
+MODEL_JSON_GRADED = {RECORDS5_CAMPAIGN, RECORDS6_CAMPAIGN}
 TRIAL_RESERVE = {"calls": 4, "input_tokens": 8192, "output_tokens": 1024}
 TRIAL_COST = Decimal("0.0009216")
 # The cumulative ceilings the accounted boundary itself enforces over the whole logical ledger.
-LEDGER_CAPS = {"requests": 1028, "input_tokens": 1523712, "output_tokens": 190464, "estimated_cost_usd": Decimal("0.1714176")}
+LEDGER_CAPS = {"requests": 1092, "input_tokens": 1523712, "output_tokens": 190464, "estimated_cost_usd": Decimal("0.1714176")}
 SEMANTIC = {"worker_contract", "output_schema", "output_truncated", "request_schema", "tool_selection", "call_limit", "worker_order"}
 PRE_DISPATCH = {"request_schema", "call_limit", "worker_order"}
 SAFE_REASON = re.compile(r"[a-z_]{1,64}")
