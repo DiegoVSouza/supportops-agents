@@ -146,3 +146,7 @@ Live: 18 of 24 good by the blind reviewer, target 20; the fixed grader passed 16
 Live: INCOMPLETE, 21 of 24 trials, stopped by a provider rejection of invalid model JSON. The blind reviewer marked 17 of the 21 good; target 20 of 24 not met. Development result. Phase 080 prepares candidate v10 and `p01-records-dev-v5`, the last run the owner authorized. See phase 079 VERIFY.
 
 Phase 080 prepared (2026-12-23): candidate v10 and 24 new tickets, 230 tests, fixture 24/24 (plumbing only). `p01-records-dev-v5` not run; free-key capacity is ready at 2026-12-24T11:34Z. See phase 080 VERIFY.
+
+## 2026-12-27 - `p01-records-dev-v5` result
+
+Live: INCOMPLETE, 17 of 24 trials, stopped when the local transport process did not reply in time. The blind reviewer marked 11 of the 17 good; target 20 of 24 not met. Development result. Main failure: the classifier wording of candidate v10 is the likely cause of false conflicts on 3 plain questions. No authorized run remains, and the call cap leaves 32 calls outside the holdout reserve. See phase 080 VERIFY.

@@ -1,6 +1,6 @@
 # Verify
 
-Status: PASS for offline preparation. Live run `p01-records-dev-v5`: authorized on 2026-12-23, waiting for free-key capacity; result in the last section once closed.
+Status: PASS for offline preparation. Live run `p01-records-dev-v5`: INCOMPLETE on 2026-12-27, target not met; see the last section.
 
 Evidence in `artifacts/evidence/ask-only-missing-080/`: `check-full.txt` (232 tests and six fake runners, exit 0), `fixture.txt` (24 of 24 with written reference answers: plumbing only), `capacity.txt`, `candidate-before-tickets.sha256` (prompt, `records.py`, `core.py`, committed in `b935e79` before the tickets, unchanged after). Lab guard: 100 tests; transport and token window: 25 tests; all passed.
 
@@ -12,3 +12,14 @@ Evidence in `artifacts/evidence/ask-only-missing-080/`: `check-full.txt` (232 te
 
 ## Capacity
 Not ready on 2026-12-23. Free-key calls are ready at 2026-12-24T11:34:33Z.
+
+## Live result (2026-12-27, campaign closed)
+`p01-records-dev-v5` INCOMPLETE: 17 of 24 trials, 68 provider calls, paid USD 0. Development result, not approved quality; the holdout was not opened.
+
+- Stop: case 018, reason `provider_timeout_uncertain`. The local transport process gave no reply within 35 seconds. The usage ledger has no attempt for that case, so no chat call is recorded as sent. The cause of the delay is unknown. No replay; its 4 calls stay reserved.
+- A blind Opus 5.6 reviewer, not the owner, marked 11 of the 17 answers good (`reviewer-result.json`). Grader v5 passed 11 of 17 and agrees on 13. The target of 20 of 24 was out of reach once the run stopped.
+- By task (reviewer): report 4 of 7, ask 5 of 6, not_found 2 of 4. The choose and bounded tickets were not reached.
+- Main failure, a regression: the classifier flagged `CONFLICT:` on 3 plain questions (002, 016, 017), and all 3 answers were bad. In v3 and v4 it flagged only true conflicts (5 flags in 45 answers). Candidate v10 had reworded that instruction, which is the likely cause; it was not tested in isolation.
+- Other bad answers: 001 gives the invoice date as the payment date (reviewer in doubt), 007 has the wrong category (reviewer in doubt), 013 asks for something the ticket already said.
+- Ledger: 207 reserved trials, 828 calls. With 168 kept for the holdout under the 1,028 cap, 32 calls remain, which is less than one 24-ticket run.
+- The automatic start planned for 2026-12-24 did not happen: the waiting shell ended early. Capacity was checked again right before the start on 2026-12-27 and both checks passed.
