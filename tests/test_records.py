@@ -158,6 +158,13 @@ class CoreRecordsTests(unittest.TestCase):
                        "Pode cancelar. E não esqueça de entregar na terça.", "I want my money returned, with no transaction anywhere."):
             self.assertTrue(wishes_conflict("", ticket), ticket)
 
+    def test_code_compares_the_wishes_the_model_listed(self) -> None:
+        ticket = "Do two things."
+        for summary, conflict in (("WANTS: cancel, deliver. Order", True), ("wants: refund and no_transaction", True), ("WANTS: Refund, no transaction - x", True),
+                                  ("WANTS: cancel. Late deliver", False), ("WANTS: cancel, refund", False), ("WANTS: none", False), ("cancel, deliver", False)):
+            self.assertEqual(wishes_conflict(summary, ticket), conflict, summary)
+        self.assertFalse(wishes_conflict("WANTS: cancel, deliver", "Can I cancel after you deliver?"))
+
     def test_it_asks_only_for_what_the_ticket_does_not_say(self) -> None:
         for category, ticket, asked, skipped in (
             ("billing", "My bill looks strange.", "what looks wrong", "device"),
