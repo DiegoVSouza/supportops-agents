@@ -388,6 +388,26 @@ class AccountedCoreTests(unittest.TestCase):
             guard._read()
         self.assertTrue(guard.stopped)
 
+    def test_a_late_transport_start_has_its_own_reason_and_a_longer_wait(self):
+        import queue
+
+        guard = object.__new__(SubprocessGuard)
+        guard.project, guard.binding = PROJECT, self.binding
+        guard.stopped, guard.next_index, guard.process = False, 1, None
+        process, replies = Mock(), Mock()
+        process.stdin, process.stdout = io.BytesIO(), io.BytesIO()
+        replies.get.side_effect = queue.Empty
+        with (
+            patch("supportops_agents.accounted_live.subprocess.Popen", return_value=process),
+            patch("supportops_agents.accounted_live.queue.Queue", return_value=replies),
+            self.assertRaisesRegex(BoundaryError, "transport_start_timeout"),
+        ):
+            guard._start()
+        # Five keys, three catalog tries of 4 seconds each, must fit in the wait.
+        self.assertGreater(replies.get.call_args.kwargs["timeout"], 5 * 3 * 4)
+        self.assertTrue(guard.stopped)
+        self.assertEqual(process.stdin.closed, True)
+
     def test_framework_scope_and_telemetry_are_set_before_import(self):
         from supportops_agents.registry import RunnerUnavailable, get_runner
 

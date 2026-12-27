@@ -80,6 +80,7 @@ REASONS = {
     "guard_denied",
     "protocol_failure",
     "provider_timeout_uncertain",
+    "transport_start_timeout",
     "call_limit",
     "worker_order",
     "worker_contract",
@@ -87,6 +88,7 @@ REASONS = {
     "configuration",
     "OTHER",
 }
+START_WAIT_SECONDS = 80
 ERROR_CODES = {
     "json_validate_failed",
     "tool_use_failed",
@@ -656,7 +658,7 @@ class SubprocessGuard:
         except Exception:
             raise BoundaryError("guard_denied") from None
 
-    def _read(self) -> dict[str, Any]:
+    def _read(self, wait: int = 35, late: str = "provider_timeout_uncertain") -> dict[str, Any]:
         replies = queue.Queue(maxsize=1)
 
         def read_one():
@@ -667,10 +669,10 @@ class SubprocessGuard:
 
         threading.Thread(target=read_one, daemon=True).start()
         try:
-            line = replies.get(timeout=35)
+            line = replies.get(timeout=wait)
         except queue.Empty:
             self.close()
-            raise BoundaryError("provider_timeout_uncertain") from None
+            raise BoundaryError(late) from None
         if not line.endswith(b"\n") or len(line) > 131072:
             self.close()
             raise BoundaryError("protocol_failure")
@@ -713,7 +715,8 @@ class SubprocessGuard:
             stderr=subprocess.DEVNULL,
             env=env,
         )
-        ready = self._read()
+        # Startup lists the model catalog with each key, up to 3 tries of 4 s per key, before any model call.
+        ready = self._read(START_WAIT_SECONDS, "transport_start_timeout")
         if ready.get("protocol_version") != 1 or ready.get("status") != "ready":
             self.close()
             raise BoundaryError("guard_denied", ready)
