@@ -182,3 +182,5 @@ Phase 089 (2026-12-28, live, 87 paid calls through OpenRouter pinned to Groq, US
 Phase 090 (2026-12-28, offline): grader v7 with more words for contradictions accepted 7 of 16 new good answers, below the 85% written before; not adopted, grader v6 stays. On 20 real contradiction answers v6 accepted no bad one and rejected 2 of 9 good ones. Who decides those failures in a holdout is an open owner decision. See phase 090 VERIFY.
 
 Phase 091 (2026-12-28, offline): the blind reviewer now decides contradiction answers that grader v6 fails only with `task_not_done`; fixed before the holdout is opened. Paid holdout package ready (root phase 099), not authorized. A pass is very unlikely with candidate v13: three critical refund contradictions must all be right. See phase 091 VERIFY.
+
+Phase 092 (2026-12-28, live, 192 paid calls through OpenRouter, USD 0.0372): a separate contradiction question with medium reasoning found 30 of 32 contradictions with `gpt-oss-20b` (1 false) and 32 of 32 with `gpt-oss-120b` (0 false), against 9 of 32 (5 false) for the current question. Passed; the 20b version goes into the agent. See phase 092 VERIFY.
