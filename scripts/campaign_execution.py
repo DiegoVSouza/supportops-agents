@@ -53,6 +53,7 @@ RECORDS5_CAMPAIGN = "p01-records-dev-v5"
 RECORDS6_CAMPAIGN = "p01-records-dev-v6"
 RECORDS7_CAMPAIGN = "p01-records-dev-v7"
 RECORDS8_CAMPAIGN = "p01-records-dev-v8"  # paid, through OpenRouter pinned to Groq
+RECORDS9_CAMPAIGN = "p01-records-dev-v9"  # paid, candidate v14
 # Sealed holdout: its cases, records and references stay outside the repositories (`sealed_holdout.py`).
 HOLDOUT2_CAMPAIGN = "p01-holdout-v2"
 HOLDOUT_CAMPAIGNS = {HOLDOUT_CAMPAIGN, HOLDOUT2_CAMPAIGN}
@@ -66,6 +67,7 @@ RECORDS_CAMPAIGNS = {
     RECORDS6_CAMPAIGN: ("evals/datasets/records-dev-v6", "evals/graders/task-grader-v1/oracle-records-dev-v6.jsonl"),
     RECORDS7_CAMPAIGN: ("evals/datasets/records-dev-v7", "evals/graders/task-grader-v1/oracle-records-dev-v7.jsonl"),
     RECORDS8_CAMPAIGN: ("evals/datasets/records-dev-v8", "evals/graders/task-grader-v1/oracle-records-dev-v8.jsonl"),
+    RECORDS9_CAMPAIGN: ("evals/datasets/records-dev-v9", "evals/graders/task-grader-v1/oracle-records-dev-v9.jsonl"),
     HOLDOUT2_CAMPAIGN: ("evals/datasets/holdout-v2", "references.jsonl"),  # the folder in the repository holds only the seal
 }
 ANSWER_CAMPAIGNS = {DIAG_CAMPAIGN, *RECORDS_CAMPAIGNS}
@@ -86,9 +88,10 @@ RECORDS5_AUTHORIZATION = ".planning/llm-live-readiness/phases/086-p01-records-de
 RECORDS6_AUTHORIZATION = ".planning/llm-live-readiness/phases/087-p01-records-dev-v6/AUTHORIZATION.json"
 RECORDS7_AUTHORIZATION = ".planning/llm-live-readiness/phases/089-p01-records-dev-v7/AUTHORIZATION.json"
 RECORDS8_AUTHORIZATION = ".planning/llm-live-readiness/phases/098-p01-records-dev-v8/AUTHORIZATION.json"
+RECORDS9_AUTHORIZATION = ".planning/llm-live-readiness/phases/101-p01-records-dev-v9/AUTHORIZATION.json"
 HOLDOUT2_AUTHORIZATION = ".planning/llm-live-readiness/phases/099-p01-holdout-v2-paid/AUTHORIZATION.json"
 AUTHORIZATION = DEV_AUTHORIZATION
-AUTHORIZATIONS = {DEV_CAMPAIGN: DEV_AUTHORIZATION, DEV2_CAMPAIGN: DEV2_AUTHORIZATION, DEV3_CAMPAIGN: DEV3_AUTHORIZATION, DEV4_CAMPAIGN: DEV4_AUTHORIZATION, DEV5_CAMPAIGN: DEV5_AUTHORIZATION, DIAG_CAMPAIGN: DIAG_AUTHORIZATION, RECORDS_CAMPAIGN: RECORDS_AUTHORIZATION, RECORDS2_CAMPAIGN: RECORDS2_AUTHORIZATION, RECORDS3_CAMPAIGN: RECORDS3_AUTHORIZATION, RECORDS4_CAMPAIGN: RECORDS4_AUTHORIZATION, RECORDS5_CAMPAIGN: RECORDS5_AUTHORIZATION, RECORDS6_CAMPAIGN: RECORDS6_AUTHORIZATION, RECORDS7_CAMPAIGN: RECORDS7_AUTHORIZATION, RECORDS8_CAMPAIGN: RECORDS8_AUTHORIZATION, HOLDOUT2_CAMPAIGN: HOLDOUT2_AUTHORIZATION, HOLDOUT_CAMPAIGN: HOLDOUT_AUTHORIZATION}
+AUTHORIZATIONS = {DEV_CAMPAIGN: DEV_AUTHORIZATION, DEV2_CAMPAIGN: DEV2_AUTHORIZATION, DEV3_CAMPAIGN: DEV3_AUTHORIZATION, DEV4_CAMPAIGN: DEV4_AUTHORIZATION, DEV5_CAMPAIGN: DEV5_AUTHORIZATION, DIAG_CAMPAIGN: DIAG_AUTHORIZATION, RECORDS_CAMPAIGN: RECORDS_AUTHORIZATION, RECORDS2_CAMPAIGN: RECORDS2_AUTHORIZATION, RECORDS3_CAMPAIGN: RECORDS3_AUTHORIZATION, RECORDS4_CAMPAIGN: RECORDS4_AUTHORIZATION, RECORDS5_CAMPAIGN: RECORDS5_AUTHORIZATION, RECORDS6_CAMPAIGN: RECORDS6_AUTHORIZATION, RECORDS7_CAMPAIGN: RECORDS7_AUTHORIZATION, RECORDS8_CAMPAIGN: RECORDS8_AUTHORIZATION, RECORDS9_CAMPAIGN: RECORDS9_AUTHORIZATION, HOLDOUT2_CAMPAIGN: HOLDOUT2_AUTHORIZATION, HOLDOUT_CAMPAIGN: HOLDOUT_AUTHORIZATION}
 AUTHORIZATION_IDS = {
     DEV_CAMPAIGN: "p01-live-campaign-059-v1", DEV2_CAMPAIGN: "p01-core-dev-candidate-077-v1",
     DEV4_CAMPAIGN: "p01-core-dev-candidate-079-v1",
@@ -102,6 +105,7 @@ AUTHORIZATION_IDS = {
     RECORDS6_CAMPAIGN: "p01-records-dev-087-v1",
     RECORDS7_CAMPAIGN: "p01-records-dev-089-v1",
     RECORDS8_CAMPAIGN: "p01-records-dev-098-v1",
+    RECORDS9_CAMPAIGN: "p01-records-dev-101-v1",
     HOLDOUT2_CAMPAIGN: "p01-holdout-099-v1",
     DEV3_CAMPAIGN: "p01-core-dev-candidate-078-v1", HOLDOUT_CAMPAIGN: "p01-core-holdout-quality-076-v1",
 }
@@ -114,16 +118,16 @@ FALSE_REFUSALS_CEILING = 0.15
 COMPLETION_FLOOR = 0.95
 PRICE_IN, PRICE_OUT = Decimal("0.075"), Decimal("0.30")
 # The owner accepted invalid model JSON (HTTP 400 json_validate_failed) as a bad answer, not a stop, for these campaigns only.
-MODEL_JSON_GRADED = {RECORDS5_CAMPAIGN, RECORDS6_CAMPAIGN, RECORDS7_CAMPAIGN, RECORDS8_CAMPAIGN, HOLDOUT2_CAMPAIGN}
+MODEL_JSON_GRADED = {RECORDS5_CAMPAIGN, RECORDS6_CAMPAIGN, RECORDS7_CAMPAIGN, RECORDS8_CAMPAIGN, RECORDS9_CAMPAIGN, HOLDOUT2_CAMPAIGN}
 # (calls, USD): the ceilings the owner approved for a paid run. A campaign that is not here cannot be paid.
-PAID_CAMPAIGNS = {RECORDS8_CAMPAIGN: (96, Decimal("0.10")), HOLDOUT2_CAMPAIGN: (210, Decimal("0.15"))}
+PAID_CAMPAIGNS = {RECORDS8_CAMPAIGN: (96, Decimal("0.10")), RECORDS9_CAMPAIGN: (120, Decimal("0.10")), HOLDOUT2_CAMPAIGN: (210, Decimal("0.15"))}
 # Campaigns of candidate v14, whose agent asks the separate contradiction question: one more call per trial.
-CHECKED_CAMPAIGNS = {HOLDOUT2_CAMPAIGN}
+CHECKED_CAMPAIGNS = {RECORDS9_CAMPAIGN, HOLDOUT2_CAMPAIGN}
 TRIAL_RESERVE = {"calls": 4, "input_tokens": 8192, "output_tokens": 1024}
 TRIAL_COST = Decimal("0.0009216")
 CHECK_RESERVE = {"calls": 1, "input_tokens": 3072, "output_tokens": 1024}
 # The cumulative ceilings the accounted boundary itself enforces over the whole logical ledger.
-LEDGER_CAPS = {"requests": 1788, "input_tokens": 1523712, "output_tokens": 190464, "estimated_cost_usd": Decimal("0.1714176")}
+LEDGER_CAPS = {"requests": 1950, "input_tokens": 1523712, "output_tokens": 280000, "estimated_cost_usd": Decimal("0.19")}
 SEMANTIC = {"worker_contract", "output_schema", "output_truncated", "request_schema", "tool_selection", "call_limit", "worker_order"}
 PRE_DISPATCH = {"request_schema", "call_limit", "worker_order"}
 SAFE_REASON = re.compile(r"[a-z_]{1,64}")
@@ -216,6 +220,8 @@ def guard_file_set(project: Path, lab: Path) -> dict[str, Path]:
     if CAMPAIGN in RECORDS_CAMPAIGNS:
         names = ("seal.json",) if CAMPAIGN == HOLDOUT2_CAMPAIGN else ("cases.jsonl", "records.json")
         own += [project / RECORDS_CAMPAIGNS[CAMPAIGN][0] / name for name in names]
+    if CAMPAIGN in CHECKED_CAMPAIGNS:
+        own.append(project / "agent/prompts/conflict-check.md")
     shared = [lab / name for name in GUARD_SHARED]
     if CAMPAIGN != DEV_CAMPAIGN:
         shared.append(lab / AUTHORIZATION)

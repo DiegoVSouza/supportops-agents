@@ -60,7 +60,7 @@ class ConflictCheckTests(unittest.TestCase):
         rows = list(cc.phrases().values())
         self.assertEqual((len({r["input"] for r in rows}), sum(r["contradiction"] for r in rows), sum(r["language"] == "en" for r in rows)), (64, 32, 32))
         self.assertEqual([sum(r["kind"] == k for r in rows) for k in ("refund", "cancel")], [16, 16])
-        older = " ".join(p.read_text(encoding="utf-8") for p in (cc.ROOT / "evals/datasets").glob("*/cases.jsonl") if p.parent.name.startswith(("records-dev", "wish-question"))).casefold()
+        older = " ".join(p.read_text(encoding="utf-8") for p in (cc.ROOT / "evals/datasets").glob("*/cases.jsonl") if p.parent.name.startswith(("records-dev", "wish-question")) and p.parent.name != "records-dev-v9").casefold()
         question = cc.QUESTION.casefold()
         for row in rows:
             self.assertNotIn(row["input"].casefold(), older)

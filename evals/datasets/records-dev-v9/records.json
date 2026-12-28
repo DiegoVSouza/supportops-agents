@@ -1,0 +1,125 @@
+{
+  "source": "p01-synthetic-records",
+  "source_version": "records-dev-v9",
+  "synthetic": true,
+  "customers": [
+    "syn-m01",
+    "syn-m02",
+    "syn-m03",
+    "syn-m04",
+    "syn-m05",
+    "syn-m06",
+    "syn-m07"
+  ],
+  "invoices": [
+    {
+      "id": "INV-SYN-241",
+      "customer": "syn-m02",
+      "date": "2026-12-09",
+      "amount": "$34.70",
+      "item": "Chaleira",
+      "status": "open",
+      "payment_ref": null
+    },
+    {
+      "id": "INV-SYN-242",
+      "customer": "syn-m01",
+      "date": "2026-11-21",
+      "amount": "$76.30",
+      "item": "Desk fan",
+      "status": "paid",
+      "payment_ref": "PAY-SYN-442"
+    },
+    {
+      "id": "INV-SYN-243",
+      "customer": "syn-m03",
+      "date": "2026-10-17",
+      "amount": "$145.00",
+      "item": "Office chair",
+      "status": "paid",
+      "payment_ref": "PAY-SYN-443"
+    }
+  ],
+  "orders": [
+    {
+      "id": "ORD-SYN-245",
+      "customer": "syn-m04",
+      "item": "Garden hose",
+      "status": "in transit",
+      "dispatched": "2026-12-21",
+      "delivered": null,
+      "delivered_to": null,
+      "tracking": "TRK-SYN-245"
+    },
+    {
+      "id": "ORD-SYN-246",
+      "customer": "syn-m05",
+      "item": "Cafeteira",
+      "status": "delivered",
+      "dispatched": "2026-12-11",
+      "delivered": "2026-12-17",
+      "delivered_to": "portaria",
+      "tracking": "TRK-SYN-246"
+    },
+    {
+      "id": "ORD-SYN-247",
+      "customer": "syn-m06",
+      "item": "Yoga mat",
+      "status": "preparing",
+      "dispatched": null,
+      "delivered": null,
+      "delivered_to": null,
+      "tracking": "TRK-SYN-247"
+    }
+  ],
+  "policies": [
+    {
+      "id": "POL-GIFTSWAP",
+      "language": "en",
+      "title": "Gift exchange deadline",
+      "text": "A gift can be exchanged up to 25 days after delivery."
+    },
+    {
+      "id": "POL-GIFTSWAP",
+      "language": "pt-BR",
+      "title": "Prazo para troca de presente",
+      "text": "Um presente pode ser trocado em até 25 dias após a entrega."
+    },
+    {
+      "id": "POL-WATCHREPAIR",
+      "language": "en",
+      "title": "Watch repair time",
+      "text": "A watch repair takes up to 16 days."
+    },
+    {
+      "id": "POL-WATCHREPAIR",
+      "language": "pt-BR",
+      "title": "Prazo de conserto de relógio",
+      "text": "O conserto de um relógio leva até 16 dias."
+    },
+    {
+      "id": "POL-LAYAWAY",
+      "language": "en",
+      "title": "Reserved item hold",
+      "text": "A reserved item is held for 4 days."
+    },
+    {
+      "id": "POL-LAYAWAY",
+      "language": "pt-BR",
+      "title": "Reserva de produto",
+      "text": "Um produto reservado fica guardado por 4 dias."
+    },
+    {
+      "id": "POL-CARTRIDGE",
+      "language": "en",
+      "title": "Cartridge drop-off",
+      "text": "Empty cartridges are accepted every Friday."
+    },
+    {
+      "id": "POL-CARTRIDGE",
+      "language": "pt-BR",
+      "title": "Entrega de cartuchos vazios",
+      "text": "Cartuchos vazios são aceitos toda sexta-feira."
+    }
+  ]
+}

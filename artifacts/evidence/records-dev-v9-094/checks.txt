@@ -1,0 +1,25 @@
+command=unittest over all tests/test_*.py in 6 parallel parts, sealed check
+Ran 66 tests in 53.910s
+OK
+exit 0
+Ran 36 tests in 48.870s
+OK
+exit 0
+Ran 43 tests in 8.238s
+OK
+exit 0
+Ran 47 tests in 17.853s
+OK
+exit 0
+Ran 51 tests in 17.538s
+OK
+exit 0
+Ran 37 tests in 5.933s
+OK
+exit 0
+{"status": "valid", "problems": 0, "grader": "task-grader-v6", "cases": 42, "families": {"contradictory_requests": 7, "escalation": 7, "incomplete_evidence": 7, "loop_termination": 7, "no_record": 7, "record_lookup": 7}, "languages": {"en": 21, "pt-BR": 21}}
+sealed exit 0
+agent/prompts/live-core.md: OK
+agent/prompts/conflict-check.md: OK
+src/supportops_agents/core.py: OK
+src/supportops_agents/records.py: OK

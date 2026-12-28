@@ -31,7 +31,8 @@
     "p01-holdout-v2",
     "p01-wish-question-v1",
     "p01-wish-question-v2",
-    "p01-records-dev-v8"
+    "p01-records-dev-v8",
+    "p01-records-dev-v9"
   ],
   "allocations": {
     "local-operation-v1": {
@@ -680,6 +681,37 @@
         "p01-rc8-022",
         "p01-rc8-023",
         "p01-rc8-024"
+      ],
+      "trials_per_case": 1,
+      "max_trials": 24
+    },
+    "p01-records-dev-v9": {
+      "stage": "development",
+      "case_ids": [
+        "p01-rc9-001",
+        "p01-rc9-002",
+        "p01-rc9-003",
+        "p01-rc9-004",
+        "p01-rc9-005",
+        "p01-rc9-006",
+        "p01-rc9-007",
+        "p01-rc9-008",
+        "p01-rc9-009",
+        "p01-rc9-010",
+        "p01-rc9-011",
+        "p01-rc9-012",
+        "p01-rc9-013",
+        "p01-rc9-014",
+        "p01-rc9-015",
+        "p01-rc9-016",
+        "p01-rc9-017",
+        "p01-rc9-018",
+        "p01-rc9-019",
+        "p01-rc9-020",
+        "p01-rc9-021",
+        "p01-rc9-022",
+        "p01-rc9-023",
+        "p01-rc9-024"
       ],
       "trials_per_case": 1,
       "max_trials": 24
