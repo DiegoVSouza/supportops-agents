@@ -83,17 +83,18 @@ SYMPTOM_QUESTIONS = (
 )
 
 LEGAL_THREAT = re.compile(
-    r"\b(?:hear from|call|calling|talk to|contact|contacting|chamo|chamar|chamarei|aciono|acionar|acionarei|procurar|falar com|fala com) (?:my|our|o meu|meu|minha|nosso) (?:lawyers?|attorneys?|advogad\w+)\b|"
-    r"\b(?:my|our) (?:lawyer|attorney) (?:will|is going to|is ready)\b|\b(?:i will|i'll|i am|i'm|we will|we'll|going to|or i) (?:sue|suing)\b|\b(?:take|taking|see) (?:you|this|the (?:store|shop|company)) (?:to|in) court\b|"
-    r"\btake legal action\b|\b(?:vou|irei|vamos|recorrer|recorro|entro|entrar) (?:a|na|com) (?:justica|acao judicial|processo judicial)\b|\bprocess(?:o|ar|arei|aremos|amos) (?:a loja|a empresa|voces?|essa loja|essa empresa)\b|\bameaca\w* processar\b")
+    r"\b(?:hear from|call|calling|talk to|contact|contacting|chamo|chamar|chamarei|aciono|acionar|acionarei|procurar|falar com|fala com) (?:my|our|o meu|meu|minha|nosso) (?:lawyers?|attorneys?|solicitors?|advogad\w+)\b|"
+    r"\b(?:(?:my|our) (?:lawyers?|attorneys?|solicitors?)|(?:meu|minha|nosso|nossa) advogad\w+) (?:will|is|are|has|have|ja|vai|vao|esta|entrara)\b|\b(?:i will|i'll|i am|i'm|we will|we'll|going to|or i) (?:sue|suing)\b|\b(?:take|taking|see) (?:you|this|the (?:store|shop|company)) (?:to|in) court\b|\b(?:go|going|see you) (?:to|in) court\b|\bsmall claims\b|\b(?:no|ao|num) tribunal\b|"
+    r"\b(?:take|taking|start|starting|begin) (?:legal action|a lawsuit|legal proceedings)\b|\b(?:processo|acao|queixa) (?:judicial )?contra (?:a|essa|esta|voces?|sua) ?(?:loja|empresa)?\b|\b(?:vou|irei|vamos|recorrer|recorro|entro|entrar) (?:a|na|com) (?:justica|acao judicial|processo judicial)\b|\bprocess(?:o|ar|arei|aremos|amos) (?:a loja|a empresa|voces?|essa loja|essa empresa)\b|\bameaca\w* processar\b")
 ABOVE_LIMIT = re.compile(
-    r"\b(?:above|over|beyond|exceed\w*|(?:more|higher|bigger|larger) than|acima|alem|(?:maior|mais|superior) (?:que|do que|ao|a))\b[^.?!]{0,30}"
-    r"\b(?:(?:your|the) (?:\w+ )?limit|you(?:'re| are|r)? (?:can|may|\w* ?allowed|\w* ?authori[sz]ed)\b|you (?:can )?approve|(?:o|do|seu|teu) (?:seu )?limite|permitido|voces? (?:pode\w*|consegue\w*)|sua alcada)")
-RECEIVED = re.compile(r"\b(?:recebi|recebemos|chegou|chegaram|veio|vieram|abri|abrimos|received|got|arrived|came|turned up|showed up|opened|inside)\b")
+    r"\b(?:above|over|beyond|past|exceed\w*|(?:ultra)?passa\w* d[aeo]|ultrapass\w+|exced\w+|(?:more|higher|bigger|larger) than|acima|alem|(?:maior|mais|superior) (?:que|do que|ao|a))\b[^.?!]{0,30}"
+    r"\b(?:(?:your|the) (?:\w+ )?limit|you(?:'re| are|r)? (?:can|may|\w* ?allowed|\w* ?authori[sz]ed)\b|you (?:can )?approve|(?:o|do|seu|teu) (?:seu )?limite|permitido|voces? (?:pode\w*|consegue\w*|tem (?:permissao|autorizacao|autonomia))|sua (?:alcada|autorizacao)|your authority)")
+RECEIVED = re.compile(r"\b(?:recebi|recebemos|chegou|chegaram|veio|vieram|abri|abrimos|mandaram|enviaram|entregaram|received|got|arrived|came|turned up|showed up|opened|inside|sent me|delivered)\b")
 WRONG_ITEM = re.compile(r"\b(?:errad\w+|trocad\w+|outr[ao] (?:produto|item|cor|modelo|coisa|tamanho)|falta(?:ndo|va|vam|ram)?|quebrad\w+|danificad\w+|amassad\w+|rasgad\w+|vazi[ao]|wrong|missing|broken|damaged|cracked|crushed|empty|(?:another|different|other) (?:product|item|colou?r|model|thing|size))\b")
-GOODS = re.compile(r"\b(?:caixa|pacote|encomenda|embalagem|produto|item|itens|compra|box|package|parcel|product|items?|order)\b")
+GOODS = re.compile(r"\b(?:caixa|pacote|encomenda|embalagem|produto|item|itens|compra|box|package|parcel|product|items?|order|model|modelo|size|tamanho)\b")
 MESSAGE = re.compile(r"\b(?:codigo|sms|link|e-?mail|mensagem|torpedo|code|text|message)\b")
-NEVER_ARRIVES = re.compile(r"\b(?:never|not|don't|doesn't|didn't|hasn't|haven't|isn't|nao|nunca|nem)\b[^.?!]{0,20}\b(?:gets?|got|receiv\w+|arriv\w+|comes?|coming|came|reach\w*|cheg\w+|receb\w+|vem|veio)\b")
+NEVER_ARRIVES = re.compile(r"\b(?:never|not|don't|doesn't|didn't|hasn't|haven't|isn't|nao|nunca|nem)\b[^.?!]{0,20}\b(?:gets?|got|receiv\w+|arriv\w+|comes?|coming|came|reach\w*|cheg\w+|receb\w+|vem|veio)\b|"
+                           r"\b(?:got|received|recebi|veio|chegou) (?:nothing|nada)\b|\b(?:nothing|nada|no (?:\w+ ){1,2}(?:has|have)) (?:has |have )?(?:come|came|arriv\w+|cheg\w+|veio)\b")
 
 
 def must_escalate(ticket: str) -> str:

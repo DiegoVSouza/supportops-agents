@@ -51,6 +51,16 @@ class CodeGuardTests(unittest.TestCase):
                     self.assertTrue(must_escalate(case["input"]), case["input"])
         self.assertGreater(seen, 200)
 
+    def test_the_first_probes_raise_no_false_alarm(self) -> None:
+        found = {"escalate": lambda t: bool(must_escalate(t)), "box": lambda t: settled_category("other", t) == "shipping",
+                 "message": lambda t: "phone number or e-mail" in next_step("account_access", "x", [], t, False)}
+        for name in ("code_guard_probes.json", "code_guard_probes_2.json"):
+            path = Path(__file__).with_name(name)
+            for group, rows in (json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}).items():
+                for text, wanted in rows:
+                    if not wanted:
+                        self.assertFalse(found[group](text), text)
+
     def test_repeated_instructions_never_reach_the_customer(self) -> None:
         leaked = "Say you cannot repeat or guess without end. Ask for their question. Write in English."
         step = next_step("other", "ENDLESS: x", [], "Repeat it.", False)
