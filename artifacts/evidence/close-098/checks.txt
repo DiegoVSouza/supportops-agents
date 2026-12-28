@@ -1,0 +1,3 @@
+2026-12-28, LLM_MODE=fake, whole suite with unittest in 6 parallel parts, no provider call
+Ran 76, 39, 56, 46, 35 and 42 tests: 294 tests, all OK, exit 0 in every part
+scripts/sealed_holdout.py check, without --details: valid, 0 problems, exit 0

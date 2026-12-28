@@ -194,3 +194,5 @@ Phase 095 (2026-12-28, offline): candidate v15 adds code guards for leaked instr
 Phase 096 (2026-12-28, live, 6 paid calls through OpenRouter): the test of a `human` answer in the separate question stopped at the 6th of 128 calls on an HTTP 400 with an unrecorded provider code. INCOMPLETE, criteria not measured, no replay. See phase 096 VERIFY.
 
 Phase 097 (2026-12-28, live, 57 paid calls through OpenRouter, at most USD 0.0145): the repeated `human` answer test stopped on the 4th HTTP 400 refusal, INCOMPLETE, and could no longer pass: 6 of 14 escalations missed, 3 allowed in 32. NOT adopted; the agent keeps the contradiction question alone. Recommendation: close P01 with the escalation weakness documented. See phase 097 VERIFY.
+
+Phase 098 (2026-12-28, no model call): P01 closed with its real numbers. Quality NOT approved, holdout not used, escalation weakness documented. See `decisions.md` and the README.

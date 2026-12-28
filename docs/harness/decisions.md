@@ -81,3 +81,7 @@ Owner reply "faz tudo ai" to a list of four decisions. (1) `p01-holdout-v1` is r
 ## 2026-12-28 - Who decides contradiction answers in the holdout
 
 Owner reply "faz" to a rule fixed before `p01-holdout-v2` is opened: when grader v6 fails a contradiction only with `task_not_done`, the blind reviewer's mark counts. Every other grader failure stands and the thresholds do not change. The rule makes a pass easier. The route of the holdout is OpenRouter pinned to Groq (root phase 099); running it still needs its own go.
+
+## 2026-12-28 - P01 closed without approved quality
+
+Owner reply "ta faz isso ai, documenta e sdeploy tudo oque fizemos e atualiza os posts" to: "Posso encerrar o P01 assim, atualizando os documentos e fazendo os commits locais?" The agent is not approved: the last development run had 18 of 24 good answers (target 20), and three attempts to make it notice when a person must take over failed. Threats, fraud and refunds above the limit need human review. `p01-holdout-v2` was not used and stays sealed; its 210 reserved calls are not spent. Two short phrases of a saved answer were removed from the unpushed history first; `commit-map-2026-12-28.md` lists old and new commit ids.

@@ -23,7 +23,23 @@ Loops surgem quando nenhum critério explícito encerra a execução ou quando r
 - **Semantic Kernel clássico:** compatibilidade com aplicações que usam Kernel e plugins; não confundir com o sucessor Microsoft Agent Framework.
 - **LlamaIndex Workflows:** aplicações cuja orquestração acompanha ingestão, retrieval e componentes de dados. As páginas oficiais recomendam Workflows para novos fluxos, em vez de QueryPipeline.
 
-Esses cenários são orientação de arquitetura, não resultados de benchmark deste projeto. Os cinco adapters de framework executam os 60 casos P00 em modo fake; os resultados indicam os campos e as distinções de ação sem equivalente no contrato P01. O fixture veio do wheel instalado P00 1.0.1, com commit e SHA-256 registrados. A qualidade com modelo real não foi avaliada.
+Esses cenários são orientação de arquitetura, não resultados de benchmark deste projeto. Os cinco adapters de framework executam os 60 casos P00 em modo fake; os resultados indicam os campos e as distinções de ação sem equivalente no contrato P01. O fixture veio do wheel instalado P00 1.0.1, com commit e SHA-256 registrados. A qualidade dos frameworks com modelo real não foi avaliada; só o Core foi (veja abaixo).
+
+## O que as rodadas com modelo real ensinaram
+
+- **Uma pergunta por vez.** O classificador respondia categoria, resumo, risco e contradição em 256 tokens e achou 9 de 32 contradições. Uma chamada só para isso, com exemplos e mais raciocínio, achou 30 de 32 com o mesmo modelo. Mudaram várias coisas juntas, então o ganho é do pacote.
+- **Juntar outra pergunta não funcionou.** Ao pedir também "precisa de uma pessoa?", a rodada perdeu 6 de 14 e parou por recusas do provedor.
+- **Lista de palavras não generaliza.** Acertava as frases que eu já tinha visto e achou 7 e depois 6 de 12 em frases novas. Serve de rede de segurança, não de solução.
+- **Critério antes do dado.** Meta, frases e pergunta entraram em commit antes de cada rodada. Por isso dá para dizer que a v14 não bateu a meta (18 de 24, meta 20) sem discussão.
+- **O corretor também erra.** O corretor em código e o revisor de IA concordaram em 17 de 24 na última rodada.
+
+**PT:** Quando você separa uma tarefa em outra chamada? Quando ela falha dentro de um prompt que já faz muita coisa e o erro custa caro. Eu medi: 9 de 32 dentro do classificador, 30 de 32 em uma chamada própria, com o mesmo modelo. O custo é uma chamada a mais por pedido.
+
+**EN:** When do you split a task into its own model call? When it fails inside a prompt that already does several things and the mistake is expensive. I measured it: 9 of 32 inside the classifier, 30 of 32 in its own call, same model. The price is one more call per ticket.
+
+**PT:** O agente está pronto? Não. A última rodada ficou abaixo da meta, e ele ainda deixa passar pedidos que precisam de uma pessoa. Por isso não rodei o teste final e deixei essa fraqueza escrita.
+
+**EN:** Is the agent ready? No. The last run was below its target, and it still misses tickets that need a person. So I did not run the final test, and I wrote that weakness down.
 
 ## Fontes oficiais consultadas
 
