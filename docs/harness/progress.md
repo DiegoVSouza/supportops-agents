@@ -180,3 +180,5 @@ Phase 088 (2026-12-27, live, 64 paid calls through OpenRouter, USD 0.0137): `gpt
 Phase 089 (2026-12-28, live, 87 paid calls through OpenRouter pinned to Groq, USD 0.0058): candidate v13 on 24 new tickets, 21 of 24 good for the blind reviewer (target 20 met) and 21 for grader v6, on different sets. The grader failed one good answer to a critical contradiction, which alone would fail the holdout gate. See phase 089 VERIFY.
 
 Phase 090 (2026-12-28, offline): grader v7 with more words for contradictions accepted 7 of 16 new good answers, below the 85% written before; not adopted, grader v6 stays. On 20 real contradiction answers v6 accepted no bad one and rejected 2 of 9 good ones. Who decides those failures in a holdout is an open owner decision. See phase 090 VERIFY.
+
+Phase 091 (2026-12-28, offline): the blind reviewer now decides contradiction answers that grader v6 fails only with `task_not_done`; fixed before the holdout is opened. Paid holdout package ready (root phase 099), not authorized. A pass is very unlikely with candidate v13: three critical refund contradictions must all be right. See phase 091 VERIFY.

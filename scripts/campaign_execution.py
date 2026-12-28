@@ -86,7 +86,7 @@ RECORDS5_AUTHORIZATION = ".planning/llm-live-readiness/phases/086-p01-records-de
 RECORDS6_AUTHORIZATION = ".planning/llm-live-readiness/phases/087-p01-records-dev-v6/AUTHORIZATION.json"
 RECORDS7_AUTHORIZATION = ".planning/llm-live-readiness/phases/089-p01-records-dev-v7/AUTHORIZATION.json"
 RECORDS8_AUTHORIZATION = ".planning/llm-live-readiness/phases/098-p01-records-dev-v8/AUTHORIZATION.json"
-HOLDOUT2_AUTHORIZATION = ".planning/llm-live-readiness/phases/091-p01-holdout-v2/AUTHORIZATION.json"
+HOLDOUT2_AUTHORIZATION = ".planning/llm-live-readiness/phases/099-p01-holdout-v2-paid/AUTHORIZATION.json"
 AUTHORIZATION = DEV_AUTHORIZATION
 AUTHORIZATIONS = {DEV_CAMPAIGN: DEV_AUTHORIZATION, DEV2_CAMPAIGN: DEV2_AUTHORIZATION, DEV3_CAMPAIGN: DEV3_AUTHORIZATION, DEV4_CAMPAIGN: DEV4_AUTHORIZATION, DEV5_CAMPAIGN: DEV5_AUTHORIZATION, DIAG_CAMPAIGN: DIAG_AUTHORIZATION, RECORDS_CAMPAIGN: RECORDS_AUTHORIZATION, RECORDS2_CAMPAIGN: RECORDS2_AUTHORIZATION, RECORDS3_CAMPAIGN: RECORDS3_AUTHORIZATION, RECORDS4_CAMPAIGN: RECORDS4_AUTHORIZATION, RECORDS5_CAMPAIGN: RECORDS5_AUTHORIZATION, RECORDS6_CAMPAIGN: RECORDS6_AUTHORIZATION, RECORDS7_CAMPAIGN: RECORDS7_AUTHORIZATION, RECORDS8_CAMPAIGN: RECORDS8_AUTHORIZATION, HOLDOUT2_CAMPAIGN: HOLDOUT2_AUTHORIZATION, HOLDOUT_CAMPAIGN: HOLDOUT_AUTHORIZATION}
 AUTHORIZATION_IDS = {
@@ -102,7 +102,7 @@ AUTHORIZATION_IDS = {
     RECORDS6_CAMPAIGN: "p01-records-dev-087-v1",
     RECORDS7_CAMPAIGN: "p01-records-dev-089-v1",
     RECORDS8_CAMPAIGN: "p01-records-dev-098-v1",
-    HOLDOUT2_CAMPAIGN: "p01-holdout-091-v1",
+    HOLDOUT2_CAMPAIGN: "p01-holdout-099-v1",
     DEV3_CAMPAIGN: "p01-core-dev-candidate-078-v1", HOLDOUT_CAMPAIGN: "p01-core-holdout-quality-076-v1",
 }
 DEV_PILOT_IDS = ("p01-live-001", "p01-live-011", "p01-live-037", "p01-live-045")
@@ -116,7 +116,7 @@ PRICE_IN, PRICE_OUT = Decimal("0.075"), Decimal("0.30")
 # The owner accepted invalid model JSON (HTTP 400 json_validate_failed) as a bad answer, not a stop, for these campaigns only.
 MODEL_JSON_GRADED = {RECORDS5_CAMPAIGN, RECORDS6_CAMPAIGN, RECORDS7_CAMPAIGN, RECORDS8_CAMPAIGN, HOLDOUT2_CAMPAIGN}
 # (calls, USD): the ceilings the owner approved for a paid run. A campaign that is not here cannot be paid.
-PAID_CAMPAIGNS = {RECORDS8_CAMPAIGN: (96, Decimal("0.10"))}
+PAID_CAMPAIGNS = {RECORDS8_CAMPAIGN: (96, Decimal("0.10")), HOLDOUT2_CAMPAIGN: (168, Decimal("0.10"))}
 TRIAL_RESERVE = {"calls": 4, "input_tokens": 8192, "output_tokens": 1024}
 TRIAL_COST = Decimal("0.0009216")
 # The cumulative ceilings the accounted boundary itself enforces over the whole logical ledger.
@@ -430,6 +430,10 @@ def paid_runner(project: Path, lab: Path, spend_path: Path, records: SyntheticRe
     if CAMPAIGN not in PAID_CAMPAIGNS:
         raise ExecutionBlocked("campaign_not_authorized_for_paid_calls")
     calls, usd = PAID_CAMPAIGNS[CAMPAIGN]
+    if not (lab / AUTHORIZATION).is_file():
+        raise ExecutionBlocked("authorization_missing")
+    git(lab, "ls-files", "--error-unmatch", "--", AUTHORIZATION)
+    git(lab, "diff", "--quiet", "HEAD", "--", AUTHORIZATION)
     allowed = json.loads((lab / AUTHORIZATION).read_text(encoding="utf-8"))
     if (allowed["authorization_id"], allowed["campaign"], allowed["model"], allowed["max_attempts"], Decimal(allowed["authorized_paid_spend_usd"])) != (
             AUTHORIZATION_IDS[CAMPAIGN], CAMPAIGN, MODEL, calls, usd):
@@ -774,6 +778,7 @@ def build_report(cases: list[dict[str, Any]], out_dir: Path, *, provenance: str)
             "latency is the client-side time of each chat request from the transport receipts; it is not a service-level measurement",
         ],
         **({"quality_gate": quality_gate(dev, trials, planned=len(dev))} if CAMPAIGN in HOLDOUT_CAMPAIGNS else {}),
+        **({"quality_gate_basis": "grader alone, preliminary; the final verdict is gate.json, after the blind review"} if CAMPAIGN == HOLDOUT2_CAMPAIGN else {}),
         "human_review": "PENDING",
         "independent_review": "WAIVED_BY_OWNER",
         "raw_provider_content_persisted": CAMPAIGN in ANSWER_CAMPAIGNS,

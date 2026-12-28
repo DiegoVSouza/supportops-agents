@@ -77,3 +77,7 @@ Owner reply "faz" to: "Posso subir o teto do P01 de 1.092 para 1.180 chamadas e 
 ## 2026-12-27 - New sealed holdout, attempt limit 1,096, first push
 
 Owner reply "faz tudo ai" to a list of four decisions. (1) `p01-holdout-v1` is retired unopened and `p01-holdout-v2` was written by a separate agent and sealed outside the public repositories; phase 084. (2) The provider-attempt limit rises from 1,000 to 1,096, enough for one holdout; lab phase 090. (3) The saved answers stay for now, as recommended in the same list. (4) Push, after two short phrases of saved answers were removed from the unpushed history; `commit-map-2026-12-27.md` lists old and new commit ids. The holdout run is not authorized.
+
+## 2026-12-28 - Who decides contradiction answers in the holdout
+
+Owner reply "faz" to a rule fixed before `p01-holdout-v2` is opened: when grader v6 fails a contradiction only with `task_not_done`, the blind reviewer's mark counts. Every other grader failure stands and the thresholds do not change. The rule makes a pass easier. The route of the holdout is OpenRouter pinned to Groq (root phase 099); running it still needs its own go.

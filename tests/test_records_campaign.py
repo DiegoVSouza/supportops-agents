@@ -280,13 +280,16 @@ class NewTicketsCampaignTests(unittest.TestCase):
             self.assertEqual(len(ex.read_jsonl(Path(temp) / "trials.jsonl")), 1)
             self.assertFalse(json.loads((Path(temp) / "stop.json").read_text())["replay_allowed"])
 
-    def test_only_a_paid_campaign_can_be_paid(self) -> None:
-        self.assertEqual(set(ex.PAID_CAMPAIGNS), {NEW})
+    def test_only_an_authorized_campaign_can_be_paid(self) -> None:
+        self.assertEqual(set(ex.PAID_CAMPAIGNS), {NEW, ex.HOLDOUT2_CAMPAIGN})
         ex.use_campaign(ex.HOLDOUT2_CAMPAIGN)
+        with tempfile.TemporaryDirectory() as lab, self.assertRaisesRegex(ex.ExecutionBlocked, "authorization_missing"):
+            ex.paid_runner(ROOT, Path(lab), Path("unused"), None)
+        ex.use_campaign("p01-records-dev-v7")
         with self.assertRaisesRegex(ex.ExecutionBlocked, "not_authorized_for_paid"):
             ex.paid_runner(ROOT, ROOT.parents[1], Path("unused"), None)
-        calls, usd = ex.PAID_CAMPAIGNS[NEW]
-        self.assertLessEqual(calls * WORST_CALL, usd)
+        for calls, usd in ex.PAID_CAMPAIGNS.values():
+            self.assertLessEqual(calls * WORST_CALL, usd)
 
 
 if __name__ == "__main__":

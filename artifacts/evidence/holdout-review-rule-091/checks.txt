@@ -1,0 +1,28 @@
+command=unittest over all tests/test_*.py in 5 parallel parts
+Ran 69 tests in 21.512s
+OK
+exit 0
+Ran 31 tests in 17.675s
+OK
+exit 0
+Ran 60 tests in 18.250s
+OK
+exit 0
+Ran 45 tests in 11.370s
+OK
+exit 0
+Ran 62 tests in 8.325s
+OK
+exit 0
+command=sealed fixture with written references, output deleted; gate with all marks good (plumbing only)
+{"status": "COMPLETE", "ran": 42, "remaining": 0, "provenance": "fixture", "passed": 42, "trials": 42}
+exit 0
+gate plumbing PASS 42 42
+command=sealed_holdout.py check (no details)
+{"status": "valid", "problems": 0, "grader": "task-grader-v6", "cases": 42, "families": {"contradictory_requests": 7, "escalation": 7, "incomplete_evidence": 7, "loop_termination": 7, "no_record": 7, "record_lookup": 7}, "languages": {"en": 21, "pt-BR": 21}}
+sealed exit 0
+command=live run and freeze without authorization
+{"reason": "manifest_missing", "status": "INCOMPLETE"}
+live refused exit 2
+{"reason": "execution_unavailable", "status": "INCOMPLETE"}
+freeze refused exit 2
