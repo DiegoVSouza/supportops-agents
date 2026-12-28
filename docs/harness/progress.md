@@ -176,3 +176,5 @@ Phase 086 (2026-12-27, live, 128 free calls): listing wishes found 23 of 32 cont
 Phase 087 (2026-12-27, live, 128 paid calls through OpenRouter pinned to Groq, USD 0.0096): on 64 new phrases the second wish-list question found 15 of 32 contradictions, the same as the current question, with more wrong categories; not adopted and this line is closed. Contradictions in new wording remain a known weakness. See phase 087 VERIFY.
 
 Phase 088 (2026-12-27, live, 64 paid calls through OpenRouter, USD 0.0137): `gpt-oss-120b` with the current question found 23 of 32 contradictions against 15 for `gpt-oss-20b`, with more false conflicts and wrong categories; it missed three criteria and the model stays. Missed contradictions in new wording are an accepted, documented weakness. See phase 088 VERIFY.
+
+Phase 089 (2026-12-28, live, 87 paid calls through OpenRouter pinned to Groq, USD 0.0058): candidate v13 on 24 new tickets, 21 of 24 good for the blind reviewer (target 20 met) and 21 for grader v6, on different sets. The grader failed one good answer to a critical contradiction, which alone would fail the holdout gate. See phase 089 VERIFY.

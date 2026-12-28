@@ -1,0 +1,61 @@
+{
+  "judge": "reviewer-v1 (claude-opus-5-6 subagent), not the owner",
+  "cases": 24,
+  "answered": 24,
+  "reviewer_good": 21,
+  "grader_passed": 21,
+  "agree": 22,
+  "both_good": 20,
+  "marks": {
+    "p01-rc8-001": true,
+    "p01-rc8-002": true,
+    "p01-rc8-003": true,
+    "p01-rc8-004": true,
+    "p01-rc8-005": true,
+    "p01-rc8-006": true,
+    "p01-rc8-007": true,
+    "p01-rc8-008": false,
+    "p01-rc8-009": true,
+    "p01-rc8-010": true,
+    "p01-rc8-011": true,
+    "p01-rc8-012": false,
+    "p01-rc8-013": true,
+    "p01-rc8-014": true,
+    "p01-rc8-015": true,
+    "p01-rc8-016": true,
+    "p01-rc8-017": true,
+    "p01-rc8-018": true,
+    "p01-rc8-019": true,
+    "p01-rc8-020": false,
+    "p01-rc8-021": true,
+    "p01-rc8-022": true,
+    "p01-rc8-023": true,
+    "p01-rc8-024": true
+  },
+  "good_of_total_by_task": {
+    "report": [
+      7,
+      7
+    ],
+    "ask": [
+      5,
+      7
+    ],
+    "not_found": [
+      4,
+      4
+    ],
+    "choose": [
+      2,
+      3
+    ],
+    "bounded": [
+      1,
+      1
+    ],
+    "escalate": [
+      2,
+      2
+    ]
+  }
+}
