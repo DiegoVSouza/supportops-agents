@@ -6,6 +6,7 @@ The worst cost of a call is written to an append-only spend file before it is se
 from __future__ import annotations
 
 import json
+import re
 import time
 import uuid
 from datetime import UTC, datetime
@@ -88,6 +89,21 @@ def rejected_json(error: object) -> bool:
         raw = None
     inner = raw.get("error") if isinstance(raw, dict) else None
     return "json_validate_failed" in (metadata.get("provider_code"), inner.get("code") if isinstance(inner, dict) else None)
+
+
+def provider_code(error: object) -> str | None:
+    """The provider's own error code, kept only when it is a plain identifier; never its message."""
+    metadata = error.get("metadata") if isinstance(error, dict) else None
+    metadata = metadata if isinstance(metadata, dict) else {}
+    raw = metadata.get("raw")
+    try:
+        raw = json.loads(raw) if isinstance(raw, str) else raw
+    except ValueError:
+        raw = None
+    inner = raw.get("error") if isinstance(raw, dict) else None
+    inner = inner if isinstance(inner, dict) else {}
+    found = next((c for c in (metadata.get("provider_code"), inner.get("code"), inner.get("type")) if c), None)
+    return None if found is None else found if isinstance(found, str) and re.fullmatch(r"[a-z][a-z0-9_]{0,63}", found) else "OTHER"
 
 
 class Spend:
@@ -190,7 +206,7 @@ class OpenRouterTransport:
                 return {"status": "INCOMPLETE", "reason": "output_schema", "http_status": 400, "provider_error_code": "json_validate_failed", "attempt_id": attempt}
             code = error.get("code") if isinstance(error, dict) and type(error.get("code")) is int else status
             reason = {400: "request_schema", 401: "credential", 402: "quota", 403: "credential", 404: "model_access", 429: "rate_limit"}.get(code, "transport")
-            self.spend.write(**settle, status=reason, http_status=code, cost_usd=None)
+            self.spend.write(**settle, status=reason, http_status=code, provider_error_code=provider_code(error), cost_usd=None)
             return {"status": "INCOMPLETE", "reason": reason, "http_status": code, "attempt_id": attempt}
         try:
             usage = result["usage"]

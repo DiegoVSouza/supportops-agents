@@ -1,6 +1,6 @@
-"""One single-use test: can the separate question also say when a human is needed? (phase 096)
+"""One single-use test: can the separate question also say when a human is needed? (phases 096 and 097)
 
-One variant answers 128 phrases once. Each call is one ledger trial. Invalid model JSON is an error for both answers; any other
+One variant answers 128 phrases once. Each call is one ledger trial. An HTTP 400 is an error for both answers, at most 3 times; any other
 provider failure stops the run and nothing is replayed. Model text stays in the git-ignored `answers.jsonl`.
 """
 
@@ -30,14 +30,15 @@ from scripts.openrouter_transport import MAX_PRICE, OpenRouterTransport, Spend, 
 from supportops_agents.accounted_live import MODEL, BoundaryError  # noqa: E402
 from supportops_agents.records import must_escalate  # noqa: E402
 
-CAMPAIGN = "p01-human-check-v1"
-AUTHORIZATION_ID = "p01-human-check-102-v1"
-AUTHORIZATION = ".planning/llm-live-readiness/phases/102-p01-human-check/AUTHORIZATION.json"
+CAMPAIGN = "p01-human-check-v2"
+AUTHORIZATION_ID = "p01-human-check-103-v1"
+AUTHORIZATION = ".planning/llm-live-readiness/phases/103-p01-human-check-v2/AUTHORIZATION.json"
 CASES = ROOT / "evals/datasets/human-check-v1/cases.jsonl"
 OUT = ROOT / "artifacts/evals/live" / CAMPAIGN
 MAX_CALLS = 128
 PAID_CAP_USD = Decimal("0.15")
 HOLDOUT_CALLS = 210
+MOST_REFUSALS = 3
 CHECK_BYTES, CHECK_OUTPUT = 3584, 1024
 WORST = (CHECK_BYTES * MAX_PRICE["prompt"] + CHECK_OUTPUT * MAX_PRICE["completion"]) / 1000000
 
@@ -155,7 +156,7 @@ def verify_frozen() -> None:
 def run(sender: OpenRouterTransport, ledger: CampaignLedger, out: Path, sleep=time.sleep) -> dict:
     if ledger.reserved_trials() or (out / "answers.jsonl").exists():
         raise ex.ExecutionBlocked("campaign_already_started_no_replay")
-    answers, reason, tokens = [], None, [0, 0]
+    answers, reason, tokens, refusals = [], None, [0, 0], 0
     for name, row in phrases().items():
         try:
             ledger.reserve(case_id=name, trial=1, input_tokens=CHECK_BYTES, output_tokens=CHECK_OUTPUT, estimated_cost_usd=ex.cost_of(CHECK_BYTES, CHECK_OUTPUT), caps=ex.LEDGER_CAPS, calls=1)
@@ -164,7 +165,10 @@ def run(sender: OpenRouterTransport, ledger: CampaignLedger, out: Path, sleep=ti
             break
         try:
             result = sender.request({"case_id": name, "call_index": 1, "payload": check_payload(row["input"]), "timeout_seconds": 20})
-            rejected = result.get("provider_error_code") == "json_validate_failed"
+            rejected = result["status"] != "ok" and result.get("http_status") == 400
+            refusals += rejected
+            if refusals > MOST_REFUSALS:
+                raise ex.ExecutionBlocked("too_many_refusals")
             if result["status"] != "ok" and not rejected:
                 raise ex.ExecutionBlocked(result["reason"])
             used = sender.spend.usage(name, result["attempt_id"] if rejected else None)
@@ -182,7 +186,7 @@ def run(sender: OpenRouterTransport, ledger: CampaignLedger, out: Path, sleep=ti
                         actual_cost_usd=None if rejected else ex.cost_of(used["input_tokens"], used["output_tokens"]),
                         outcome="graded" if rejected else "ok", error_class="output_schema" if rejected else None)
         sleep(0.3)
-    report = {**score(answers), "status": "COMPLETE" if reason is None else "INCOMPLETE", "stop_reason": reason, "tokens": tokens, "paid_usd_upper_bound": str(sender.spend.spent())}
+    report = {**score(answers), "status": "COMPLETE" if reason is None else "INCOMPLETE", "stop_reason": reason, "refusals": refusals, "tokens": tokens, "paid_usd_upper_bound": str(sender.spend.spent())}
     (out / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
     return report
 

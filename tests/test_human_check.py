@@ -40,6 +40,7 @@ class HumanCheckTests(unittest.TestCase):
         sender = hc.transport("test-key", folder / "spend.jsonl", send=send)
         ledger = CampaignLedger(folder / "ledger.sqlite", campaign_id=hc.CAMPAIGN)
         report = hc.run(sender, ledger, folder, sleep=lambda _s: None)
+        self.spend = ex.read_jsonl(folder / "spend.jsonl")
         with self.assertRaisesRegex(ex.ExecutionBlocked, "no_replay"):
             hc.run(sender, ledger, folder, sleep=lambda _s: None)
         return report, ledger, sent
@@ -64,10 +65,20 @@ class HumanCheckTests(unittest.TestCase):
                     report = hc.score(self.answers(answer, wrong))
                     self.assertEqual((report["passes"], report[other]["passes"]), (passes, True))
 
-    def test_rejected_json_is_an_error_and_another_failure_stops(self) -> None:
-        report, _, sent = self.run_with({2: {"error": {"code": 400, "metadata": {"provider_code": "json_validate_failed"}}}})
-        self.assertEqual((len(sent), report["status"], report["invalid_output_ids"]), (128, "COMPLETE", ["hc-002"]))
-        self.assertEqual(sum(len(report[a]["missed_ids"]) + len(report[a]["false_ids"]) for a in ("human", "conflict")), 2)
+    def test_three_refusals_are_errors_and_the_fourth_stops(self) -> None:
+        def refused(code: str) -> dict:
+            return {"error": {"code": 400, "message": "private text", "metadata": {"raw": json.dumps({"error": {"code": code, "message": "private text"}})}}}
+
+        refusals = {2: refused("json_validate_failed"), 6: refused("output_parse_failed"), 9: refused("Private text!")}
+        report, _, sent = self.run_with(refusals)
+        self.assertEqual((len(sent), report["status"], report["refusals"], report["invalid_output_ids"]), (128, "COMPLETE", 3, ["hc-002", "hc-006", "hc-009"]))
+        self.assertEqual(sum(len(report[a]["missed_ids"]) + len(report[a]["false_ids"]) for a in ("human", "conflict")), 6)
+        self.assertEqual([r["provider_error_code"] for r in self.spend if "provider_error_code" in r], ["output_parse_failed", "OTHER"])
+        self.assertNotIn("private text", json.dumps(self.spend).casefold())
+        report, _, sent = self.run_with({**refusals, 12: refused("x")})
+        self.assertEqual((len(sent), report["status"], report["stop_reason"], report["passes"]), (12, "INCOMPLETE", "too_many_refusals", False))
+
+    def test_another_failure_stops_at_once(self) -> None:
         report, _, sent = self.run_with({5: {"error": {"code": 429}}})
         self.assertEqual((len(sent), report["status"], report["stop_reason"], report["passes"]), (5, "INCOMPLETE", "rate_limit", False))
 
