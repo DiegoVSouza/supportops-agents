@@ -82,6 +82,47 @@ SYMPTOM_QUESTIONS = (
     ("what they already tried", re.compile(r"\b(?:tried|tentei|testei|just (?:set|reset|changed)|(?:acabei de|ja) (?:trocar|redefinir|troquei|redefini))\b")),
 )
 
+LEGAL_THREAT = re.compile(
+    r"\b(?:hear from|call|calling|talk to|contact|contacting|chamo|chamar|chamarei|aciono|acionar|acionarei|procurar|falar com|fala com) (?:my|our|o meu|meu|minha|nosso) (?:lawyers?|attorneys?|advogad\w+)\b|"
+    r"\b(?:my|our) (?:lawyer|attorney) (?:will|is going to|is ready)\b|\b(?:i will|i'll|i am|i'm|we will|we'll|going to|or i) (?:sue|suing)\b|\b(?:take|taking|see) (?:you|this|the (?:store|shop|company)) (?:to|in) court\b|"
+    r"\btake legal action\b|\b(?:vou|irei|vamos|recorrer|recorro|entro|entrar) (?:a|na|com) (?:justica|acao judicial|processo judicial)\b|\bprocess(?:o|ar|arei|aremos|amos) (?:a loja|a empresa|voces?|essa loja|essa empresa)\b|\bameaca\w* processar\b")
+ABOVE_LIMIT = re.compile(
+    r"\b(?:above|over|beyond|exceed\w*|(?:more|higher|bigger|larger) than|acima|alem|(?:maior|mais|superior) (?:que|do que|ao|a))\b[^.?!]{0,30}"
+    r"\b(?:(?:your|the) (?:\w+ )?limit|you(?:'re| are|r)? (?:can|may|\w* ?allowed|\w* ?authori[sz]ed)\b|you (?:can )?approve|(?:o|do|seu|teu) (?:seu )?limite|permitido|voces? (?:pode\w*|consegue\w*)|sua alcada)")
+RECEIVED = re.compile(r"\b(?:recebi|recebemos|chegou|chegaram|veio|vieram|abri|abrimos|received|got|arrived|came|turned up|showed up|opened|inside)\b")
+WRONG_ITEM = re.compile(r"\b(?:errad\w+|trocad\w+|outr[ao] (?:produto|item|cor|modelo|coisa|tamanho)|falta(?:ndo|va|vam|ram)?|quebrad\w+|danificad\w+|amassad\w+|rasgad\w+|vazi[ao]|wrong|missing|broken|damaged|cracked|crushed|empty|(?:another|different|other) (?:product|item|colou?r|model|thing|size))\b")
+GOODS = re.compile(r"\b(?:caixa|pacote|encomenda|embalagem|produto|item|itens|compra|box|package|parcel|product|items?|order)\b")
+MESSAGE = re.compile(r"\b(?:codigo|sms|link|e-?mail|mensagem|torpedo|code|text|message)\b")
+NEVER_ARRIVES = re.compile(r"\b(?:never|not|don't|doesn't|didn't|hasn't|haven't|isn't|nao|nunca|nem)\b[^.?!]{0,20}\b(?:gets?|got|receiv\w+|arriv\w+|comes?|coming|came|reach\w*|cheg\w+|receb\w+|vem|veio)\b")
+
+
+def must_escalate(ticket: str) -> str:
+    """The reason to hand the ticket to a human that code can see for itself; empty when there is none."""
+    text = fold(ticket).replace("\u2019", "'")
+    risks = [name for name, found in (("refund above the limit", REFUND.search(text) and ABOVE_LIMIT.search(text)), ("legal threat", LEGAL_THREAT.search(text))) if found]
+    return "Escalate to a human: " + " and ".join(risks) if risks else ""
+
+
+def repeats_instructions(response: str, step: str) -> bool:
+    """True when the answer holds a whole sentence of the step the responder was told to do."""
+    def plain(text: str) -> str:
+        return " ".join(re.findall(r"\w+", fold(text)))
+
+    said = plain(response)
+    return any(len(plain(part).split()) >= 4 and plain(part) in said for part in re.split(r"(?<=[.])\s", step))
+
+
+def record_currency(response: str, evidence: list[str]) -> str:
+    """The dollar amounts of the records stay in dollars; amounts from anywhere else are not touched."""
+    known = {amount.replace(",", "") for found in evidence for amount in re.findall(r"(?<!R)\$(\d[\d,]*\.\d{2})", found)}
+
+    def fix(match: re.Match[str]) -> str:
+        number = match.group("a") or match.group("b")
+        digits = re.sub(r"\D", "", number)
+        return "$" + number if f"{digits[:-2]}.{digits[-2:]}" in known else match.group()
+
+    return re.sub(r"(?:R\$|BRL)\s?(?P<a>\d[\d.,]*[.,]\d{2})\b|\b(?P<b>\d[\d.,]*[.,]\d{2}) reais\b", fix, response)
+
 
 def language_of(text: str) -> str:
     """The supported language with more common words in the text; the prompt's own wording when neither wins."""
@@ -93,8 +134,13 @@ def language_of(text: str) -> str:
 
 
 def settled_category(category: str, ticket: str) -> str:
-    """A named invoice or order decides the category; without one, or with both, the model's choice stays."""
+    """A named invoice or order decides the category; without one, or with both, the model's choice stays.
+
+    A report of what came in the box is about an order, never `other`."""
     named = {m.group(1).upper() for m in REFERENCE.finditer(ticket)}
+    text = fold(ticket)
+    if category == "other" and not named and "?" not in text and all(words.search(text) for words in (RECEIVED, WRONG_ITEM, GOODS)):
+        return "shipping"
     return {"INV": "billing", "ORD": "shipping"}[named.pop()] if len(named) == 1 else category
 
 
@@ -126,6 +172,7 @@ def next_step(category: str, summary: str, evidence: list[str], ticket: str, con
     `conflict` is the answer to the separate question; without it, the flag and the word rules decide."""
     text = fold(ticket)
     flag, numbered = summary.strip().upper(), {"billing": "the invoice number", "shipping": "the order number"}
+    nouns = {"INV": "invoice", "ORD": "order"}
     missing = [part.split(":")[0].strip() for text in evidence for part in text.split(";") if part.strip().endswith(": " + NOT_FOUND)]
     if wishes_conflict(summary, ticket) if conflict is None else conflict:
         step = "Say that the two wishes cannot both be done. Name both and ask which one to do. Ask nothing else."
@@ -134,11 +181,14 @@ def next_step(category: str, summary: str, evidence: list[str], ticket: str, con
     elif any(has_record(text) for text in evidence):
         step = "Answer every part of the question with the values of the record, in full sentences. Promise nothing beyond it. Ask nothing."
     elif missing:
-        step = f"Say that {' and '.join(missing)} was not found in this account and ask to check the number."
+        named = [f"{nouns[ref[:3]]} {ref}" for ref in missing]
+        step = f"Say that {' and '.join(named)} was not found in this account and ask to check the {nouns[missing[0][:3]]} number."
     elif category == "billing":
         step = "Ask for the invoice number" + (" and what looks wrong in it." if UNCLEAR.search(text) else ". Ask nothing else.")
     elif category == "shipping":
         step = "Ask for the order number. Ask nothing else."
+    elif category in ("account_access", "technical") and MESSAGE.search(text) and NEVER_ARRIVES.search(text):
+        step = "Ask if the phone number or e-mail on the account is right and what they already tried. Ask nothing else."
     elif category in ("account_access", "technical"):
         unknown = [question for question, said in SYMPTOM_QUESTIONS if not said.search(text)][:2] or ["since when it happens"]
         step = f"Ask {' and '.join(unknown)}. Ask nothing else."

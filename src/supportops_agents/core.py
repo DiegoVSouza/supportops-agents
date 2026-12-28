@@ -74,7 +74,7 @@ class CoreTriageRunner:
                 raise ValueError("fixture dispatch requires a fake client and explicit fixture context")
 
         if records is not None:
-            from .records import SyntheticRecords, settled_category
+            from .records import SyntheticRecords, must_escalate, record_currency, repeats_instructions, settled_category
             if type(records) is not SyntheticRecords or fixture_dispatcher is not None:
                 raise ValueError("records must be the read-only synthetic source, without a fixture dispatcher")
 
@@ -98,7 +98,7 @@ class CoreTriageRunner:
                 state.classification = _required_text(output, "summary", agent)
                 if records is not None:
                     state.category = settled_category(state.category, ticket.description)
-                reason = output.get("escalate")
+                reason = output.get("escalate") or (must_escalate(ticket.description) if records is not None else "")
                 if reason:
                     state.escalation_reason = str(reason)
                     state.trace.append(StepRecord(step, agent, "escalate", state.escalation_reason))
@@ -136,6 +136,13 @@ class CoreTriageRunner:
                 state.trace.append(StepRecord(step, agent, "check_billing", state.billing_context))
             else:
                 state.response = _required_text(output, "response", agent)
+                if records is not None:
+                    if repeats_instructions(state.response, state.records_payload(agent)["next_step"]):
+                        state.response = ""
+                        state.escalation_reason = "Escalate to a human: the agent could not write an answer"
+                        state.trace.append(StepRecord(step, agent, "escalate", state.escalation_reason))
+                        return _result(state, "escalated")
+                    state.response = record_currency(state.response, state.evidence)
                 state.approved = output.get("approved") is True
                 state.trace.append(StepRecord(step, agent, "approve" if state.approved else "revise", state.response))
                 if state.approved:
