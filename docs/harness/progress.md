@@ -172,3 +172,5 @@ Phase 084 prepared (2026-12-27): 42 new sealed holdout cases, checked and never 
 Phase 085 (2026-12-27, offline): candidate v13 finds plain contradictions by code. Wider word rules failed on new phrases (3 of 16 found, 6 of 16 false) and were dropped; other wording still depends on the model. Live effect PENDING. See phase 085 VERIFY.
 
 Phase 086 (2026-12-27, live, 128 free calls): listing wishes found 23 of 32 contradictions against 15 for the current question, but missed three of the criteria written before the run; not adopted. The phase 085 code rules found none of the 32. See phase 086 VERIFY.
+
+Phase 087 (2026-12-27, live, 128 paid calls through OpenRouter pinned to Groq, USD 0.0096): on 64 new phrases the second wish-list question found 15 of 32 contradictions, the same as the current question, with more wrong categories; not adopted and this line is closed. Contradictions in new wording remain a known weakness. See phase 087 VERIFY.

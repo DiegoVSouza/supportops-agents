@@ -1,0 +1,2 @@
+started 2026-12-27T21:00:05 route=openrouter
+exit 0 2026-12-27T21:03:48

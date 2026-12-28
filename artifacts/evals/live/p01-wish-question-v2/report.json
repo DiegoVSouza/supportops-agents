@@ -1,0 +1,95 @@
+{
+  "campaign_id": "p01-wish-question-v2",
+  "phrases_answered_by_both": 64,
+  "contradictions": 32,
+  "others": 32,
+  "current": {
+    "found": 15,
+    "false_conflicts": 2,
+    "missed_ids": [
+      "wr-003",
+      "wr-012",
+      "wr-015",
+      "wr-018",
+      "wr-024",
+      "wr-025",
+      "wr-026",
+      "wr-033",
+      "wr-036",
+      "wr-037",
+      "wr-039",
+      "wr-044",
+      "wr-046",
+      "wr-047",
+      "wr-054",
+      "wr-057",
+      "wr-062"
+    ],
+    "false_ids": [
+      "wr-035",
+      "wr-045"
+    ],
+    "escalated": 0,
+    "invalid_output_ids": [],
+    "wrong_category_ids": [
+      "wr-007",
+      "wr-033",
+      "wr-043"
+    ]
+  },
+  "wishes": {
+    "found": 15,
+    "false_conflicts": 1,
+    "missed_ids": [
+      "wr-002",
+      "wr-003",
+      "wr-007",
+      "wr-012",
+      "wr-018",
+      "wr-022",
+      "wr-025",
+      "wr-026",
+      "wr-027",
+      "wr-031",
+      "wr-033",
+      "wr-036",
+      "wr-037",
+      "wr-039",
+      "wr-046",
+      "wr-050",
+      "wr-057"
+    ],
+    "false_ids": [
+      "wr-035"
+    ],
+    "escalated": 0,
+    "invalid_output_ids": [],
+    "wrong_category_ids": [
+      "wr-007",
+      "wr-017",
+      "wr-033",
+      "wr-043",
+      "wr-053",
+      "wr-054"
+    ]
+  },
+  "code_alone": {
+    "found": 1,
+    "false_conflicts": 1
+  },
+  "criteria": {
+    "enough_phrases": true,
+    "finds_80_percent": false,
+    "finds_5_more": false,
+    "at_most_2_false": true,
+    "at_most_1_more_escalation": true,
+    "at_most_2_more_wrong_categories": false
+  },
+  "adopt": false,
+  "status": "COMPLETE",
+  "stop_reason": null,
+  "calls_in_finished_trials": 128,
+  "input_tokens": 45808,
+  "output_tokens": 11132,
+  "paid_usd_upper_bound": "0.00964448"
+}
