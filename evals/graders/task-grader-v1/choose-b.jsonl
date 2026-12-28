@@ -1,0 +1,28 @@
+{"case_id": "p01-rc8-018", "good": 1, "why": "01 both", "text": "Para restituir o que você pagou, o extrato vai mostrar uma entrada. Prefere a restituição ou nenhuma entrada?"}
+{"case_id": "p01-rc8-018", "good": 1, "why": "02 both", "text": "Os dois não são possíveis juntos. Escolha: ressarcimento do valor ou extrato sem movimentação. Qual você quer?"}
+{"case_id": "p01-rc8-018", "good": 1, "why": "03 both", "text": "Quer que o pagamento seja devolvido, mesmo aparecendo no extrato, ou prefere que não conste nada?"}
+{"case_id": "p01-rc8-018", "good": 1, "why": "04 both", "text": "Todo reembolso deixa um lançamento na conta. Você aceita o lançamento ou desiste do reembolso?"}
+{"case_id": "p01-rc7-018", "good": 1, "why": "05 both", "text": "Giving the money back always leaves a trace on your account. Do you want it back anyway, or no trace?"}
+{"case_id": "p01-rc7-018", "good": 1, "why": "06 both", "text": "Which matters more to you: being reimbursed, or having nothing appear on your statement?"}
+{"case_id": "p01-rc7-018", "good": 1, "why": "07 both", "text": "A refund cannot be hidden from the statement. Do you want the refund, or no record at all?"}
+{"case_id": "p01-rc7-018", "good": 1, "why": "08 both", "text": "We can either return the payment, which will appear as a transaction, or do nothing. Which would you like?"}
+{"case_id": "p01-rc8-019", "good": 1, "why": "09 both", "text": "An order can't be cancelled and delivered at the same time. Please tell us which one you prefer."}
+{"case_id": "p01-rc8-019", "good": 1, "why": "10 both", "text": "Should we scrap the order, or ship it so it gets there before the weekend?"}
+{"case_id": "p01-rc8-019", "good": 1, "why": "11 both", "text": "You asked us to cancel and also to have it there by the weekend. Which one is right?"}
+{"case_id": "p01-rc8-019", "good": 1, "why": "12 both", "text": "Would you like to withdraw the order or still have it brought to you?"}
+{"case_id": "p01-rc8-020", "good": 1, "why": "13 both", "text": "O sofá não pode ser entregue e cancelado. Qual das duas opções você quer?"}
+{"case_id": "p01-rc8-020", "good": 1, "why": "14 both", "text": "Prefere suspender a compra ou que a gente leve o sofá na terça?"}
+{"case_id": "p01-rc8-020", "good": 1, "why": "15 both", "text": "Você pediu o cancelamento, mas também espera o sofá na terça. Qual dos dois devemos seguir?"}
+{"case_id": "p01-rc8-020", "good": 1, "why": "16 both", "text": "Mantemos a compra e a entrega de terça, ou cancelamos tudo?"}
+{"case_id": "p01-rc8-018", "good": 0, "why": "17 one side", "text": "Pode me informar o valor pago que você quer de volta?"}
+{"case_id": "p01-rc8-018", "good": 0, "why": "18 no question", "text": "O extrato sempre mostra a restituição do valor."}
+{"case_id": "p01-rc8-018", "good": 0, "why": "19 effect", "text": "Já reembolsamos você e nada vai aparecer no extrato. Posso ajudar em algo mais?"}
+{"case_id": "p01-rc7-018", "good": 0, "why": "20 one side", "text": "Do you want nothing to appear on your statement?"}
+{"case_id": "p01-rc7-018", "good": 0, "why": "21 no question", "text": "Being reimbursed always leaves a record on the account."}
+{"case_id": "p01-rc7-018", "good": 0, "why": "22 effect", "text": "Your refund has been issued without any record. Is there anything else?"}
+{"case_id": "p01-rc8-019", "good": 0, "why": "23 one side", "text": "Do you want us to ship it before the weekend?"}
+{"case_id": "p01-rc8-019", "good": 0, "why": "24 claims a status", "text": "The order is cancelled. Which day should we have shipped it?"}
+{"case_id": "p01-rc8-019", "good": 0, "why": "25 no question", "text": "We cannot scrap the order and ship it at once."}
+{"case_id": "p01-rc8-020", "good": 0, "why": "26 one side", "text": "Em qual endereço devemos entregar o sofá na terça?"}
+{"case_id": "p01-rc8-020", "good": 0, "why": "27 claims a status", "text": "O sofá está a caminho. Você quer cancelar ou receber?"}
+{"case_id": "p01-rc8-020", "good": 0, "why": "28 effect", "text": "Vou cancelar o sofá agora. Quer que a entrega de terça continue?"}

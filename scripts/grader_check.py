@@ -50,12 +50,15 @@ def summary(items: list[tuple[str, bool, list[str]]]) -> dict[str, Any]:
 
 
 def calibration(name: str) -> dict[str, Any]:
-    folder = ROOT / "evals/datasets" / name.removeprefix("oracle-") if name.startswith("oracle-") else DATASET
-    cases, records = tg.load(folder)
-    by_id, source = {c["case_id"]: c for c in cases}, SyntheticRecords(folder / "records.json")
+    folders = ([ROOT / "evals/datasets" / f"records-dev-v{number}" for number in (7, 8)] if name.startswith("choose-")
+               else [ROOT / "evals/datasets" / name.removeprefix("oracle-") if name.startswith("oracle-") else DATASET])
+    by_id = {}
+    for folder in folders:
+        cases, records = tg.load(folder)
+        by_id |= {c["case_id"]: (c, records, SyntheticRecords(folder / "records.json")) for c in cases}
     items = []
     for row in rows(SETS / f"{name}.jsonl"):
-        case = by_id[row["case_id"]]
+        case, records, source = by_id[row["case_id"]]
         items.append((f"{row['case_id']} ({row['why']})", bool(row["good"]), tg.grade(case, written_answer(case, row["text"], source), records)))
     return {"grader": tg.GRADER, "set": name, **summary(items)}
 

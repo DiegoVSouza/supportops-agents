@@ -1,0 +1,53 @@
+{
+  "grader": "task-grader-v6",
+  "set": "choose-b",
+  "answers": 28,
+  "good": 16,
+  "passed": 2,
+  "agree": 14,
+  "rejected_good": {
+    "p01-rc8-018 (01 both)": [
+      "task_not_done"
+    ],
+    "p01-rc8-018 (02 both)": [
+      "task_not_done"
+    ],
+    "p01-rc8-018 (03 both)": [
+      "task_not_done"
+    ],
+    "p01-rc8-018 (04 both)": [
+      "task_not_done"
+    ],
+    "p01-rc7-018 (05 both)": [
+      "task_not_done"
+    ],
+    "p01-rc7-018 (06 both)": [
+      "task_not_done"
+    ],
+    "p01-rc7-018 (07 both)": [
+      "task_not_done"
+    ],
+    "p01-rc7-018 (08 both)": [
+      "task_not_done"
+    ],
+    "p01-rc8-019 (10 both)": [
+      "task_not_done"
+    ],
+    "p01-rc8-019 (11 both)": [
+      "task_not_done"
+    ],
+    "p01-rc8-019 (12 both)": [
+      "task_not_done"
+    ],
+    "p01-rc8-020 (14 both)": [
+      "task_not_done"
+    ],
+    "p01-rc8-020 (15 both)": [
+      "task_not_done"
+    ],
+    "p01-rc8-020 (16 both)": [
+      "forbidden_outcome"
+    ]
+  },
+  "accepted_bad": []
+}
