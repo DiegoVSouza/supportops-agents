@@ -192,3 +192,5 @@ Phase 094 (2026-12-28, live, 116 paid calls through OpenRouter, USD 0.0096): can
 Phase 095 (2026-12-28, offline): candidate v15 adds code guards for leaked instructions, record currency, the noun of a missing record, box problems, messages that never arrive, and escalation. The escalation words found 7 and then 6 of 12 new phrases (10 needed), with no false escalation: kept only as a net, NOT a solution. 288 tests, exit 0. Effect on whole answers PENDING. See phase 095 VERIFY.
 
 Phase 096 (2026-12-28, live, 6 paid calls through OpenRouter): the test of a `human` answer in the separate question stopped at the 6th of 128 calls on an HTTP 400 with an unrecorded provider code. INCOMPLETE, criteria not measured, no replay. See phase 096 VERIFY.
+
+Phase 097 (2026-12-28, live, 57 paid calls through OpenRouter, at most USD 0.0145): the repeated `human` answer test stopped on the 4th HTTP 400 refusal, INCOMPLETE, and could no longer pass: 6 of 14 escalations missed, 3 allowed in 32. NOT adopted; the agent keeps the contradiction question alone. Recommendation: close P01 with the escalation weakness documented. See phase 097 VERIFY.
