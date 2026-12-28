@@ -1,0 +1,12 @@
+first check of the 48 probes against rules at 04ec302
+escalate found 7 of 12 | wrong 0 of 12
+   missed My solicitor will be in touch about this order.
+   missed Meu advogado já está sabendo e vai procurar vocês.
+   missed Preciso de um estorno que passa do valor que você tem permissão para aprovar.
+   missed Vou abrir um processo contra a loja.
+   missed Ou devolvem meu dinheiro ou a gente se vê no tribunal.
+box found 5 of 6 | wrong 0 of 6
+   missed You sent me a different model from the one I bought.
+message found 4 of 6 | wrong 0 of 6
+   missed I asked for the code five times and got nothing.
+   missed No text message has come through yet, so I can't log in.

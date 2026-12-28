@@ -21,3 +21,7 @@ Criteria, written before the code and the probes:
 - Prompts, grader v6, closed campaigns and the holdout do not change.
 
 The effect on whole answers stays PENDING until a run. The probes come from the same author as the rules.
+
+## Revision after the first probe check
+
+The first check failed: 7 of 12 escalations and 4 of 6 messages found, 5 of 6 box problems, no false alarm in any group (`probes-first.txt`). One revision widens the word groups. It is checked once on 48 other new phrases, written after the revision is committed, with the same lines. No third round: whatever that check gives is the result, and the first set then only guards against regressions.
