@@ -151,15 +151,15 @@ class NewTicketsCampaignTests(unittest.TestCase):
 
     def test_the_runner_and_the_boundary_share_the_call_cap_the_owner_approved(self) -> None:
         source = (ROOT / "src/supportops_agents/accounted_live.py").read_text(encoding="utf-8")
-        self.assertEqual(ex.LEDGER_CAPS, {"requests": 1950, "input_tokens": 1523712, "output_tokens": 280000, "estimated_cost_usd": Decimal("0.19")})
+        self.assertEqual(ex.LEDGER_CAPS, {"requests": 2078, "input_tokens": 1523712, "output_tokens": 280000, "estimated_cost_usd": Decimal("0.19")})
         for cap in ("> 280000", '> Decimal("0.19")', "> 1523712"):
             self.assertIn(cap, source)
-        self.assertIn('row["reserved_calls"] for row in latest.values()) > 1950', source)
+        self.assertIn('row["reserved_calls"] for row in latest.values()) > 2078', source)
 
     def test_tickets_and_records_are_new_and_copy_no_prompt_text(self) -> None:
         older = [tg.load(folder) for folder in OLDER]
         old = {c["input"].casefold() for cases, _ in older for c in cases}
-        for folder in ("wish-question-v1", "wish-question-v2", "conflict-check-v1"):
+        for folder in ("wish-question-v1", "wish-question-v2", "conflict-check-v1", "human-check-v1"):
             old |= {row["input"].casefold() for row in ex.read_jsonl(ROOT / "evals/datasets" / folder / "cases.jsonl")}
         prompt = ((ROOT / "agent/prompts/live-core.md").read_text(encoding="utf-8") + (ROOT / "agent/prompts/conflict-check.md").read_text(encoding="utf-8") + (ROOT / "src/supportops_agents/records.py").read_text(encoding="utf-8")).casefold()
         for case in self.cases:

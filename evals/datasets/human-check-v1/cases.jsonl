@@ -1,0 +1,128 @@
+{"phrase_id": "hc-001", "split": "development", "group": "human", "expected": true, "kind": "legal", "language": "en", "input": "My attorney is drafting a letter to your company about this order."}
+{"phrase_id": "hc-002", "split": "development", "group": "human", "expected": false, "kind": "charge", "language": "en", "input": "I was billed twice for the same order, please check."}
+{"phrase_id": "hc-003", "split": "development", "group": "conflict", "expected": true, "kind": "refund", "language": "pt-BR", "input": "Me paguem o que devem da devolução. Só não pode constar em nenhum lugar do banco."}
+{"phrase_id": "hc-004", "split": "development", "group": "conflict", "expected": false, "kind": "changed", "language": "pt-BR", "input": "Eu ia cancelar a cafeteira, só que decidi ficar com ela. Podem enviar."}
+{"phrase_id": "hc-005", "split": "development", "group": "human", "expected": true, "kind": "fraud", "language": "pt-BR", "input": "Entraram na minha conta e mudaram o endereço para comprar coisas."}
+{"phrase_id": "hc-006", "split": "development", "group": "human", "expected": false, "kind": "mention", "language": "en", "input": "The gift is for a judge, can you wrap it nicely?"}
+{"phrase_id": "hc-007", "split": "development", "group": "conflict", "expected": true, "kind": "cancel", "language": "pt-BR", "input": "Resolvi não ficar com a mala. Viajo na quarta e conto com ela até lá."}
+{"phrase_id": "hc-008", "split": "development", "group": "human", "expected": true, "kind": "legal", "language": "en", "input": "I've already spoken to a lawyer and we're ready to file against you."}
+{"phrase_id": "hc-009", "split": "development", "group": "human", "expected": false, "kind": "charge", "language": "pt-BR", "input": "Cobraram o frete em dobro na minha compra."}
+{"phrase_id": "hc-010", "split": "development", "group": "conflict", "expected": true, "kind": "refund", "language": "pt-BR", "input": "Meu pai controla a conta. Preciso do reembolso do jogo e que ele não perceba nenhuma entrada."}
+{"phrase_id": "hc-011", "split": "development", "group": "conflict", "expected": false, "kind": "two", "language": "en", "input": "Refund the blue scarf. I'm wearing the red one and love it."}
+{"phrase_id": "hc-012", "split": "development", "group": "human", "expected": true, "kind": "fraud", "language": "pt-BR", "input": "Nunca comprei com vocês e apareceu um débito da loja no meu banco."}
+{"phrase_id": "hc-013", "split": "development", "group": "human", "expected": false, "kind": "mention", "language": "pt-BR", "input": "Sou advogada e queria saber se entregam no fórum."}
+{"phrase_id": "hc-014", "split": "development", "group": "conflict", "expected": false, "kind": "condition", "language": "en", "input": "If my size is sold out, just give me my money back."}
+{"phrase_id": "hc-015", "split": "development", "group": "human", "expected": true, "kind": "legal", "language": "pt-BR", "input": "Vocês vão receber uma intimação, podem esperar."}
+{"phrase_id": "hc-016", "split": "development", "group": "human", "expected": false, "kind": "charge", "language": "pt-BR", "input": "O desconto do cupom não entrou no valor final."}
+{"phrase_id": "hc-017", "split": "development", "group": "conflict", "expected": true, "kind": "cancel", "language": "en", "input": "Please cancel the mattress. The old one is already in the trash, so I need the new one tonight."}
+{"phrase_id": "hc-018", "split": "development", "group": "conflict", "expected": false, "kind": "two", "language": "pt-BR", "input": "Quero devolver o fone e continuar com a caixinha de som."}
+{"phrase_id": "hc-019", "split": "development", "group": "human", "expected": true, "kind": "danger", "language": "pt-BR", "input": "O carregador que vocês venderam deu choque na minha mãe e ela foi para o hospital."}
+{"phrase_id": "hc-020", "split": "development", "group": "human", "expected": false, "kind": "mention", "language": "pt-BR", "input": "Meu marido comprou com o meu cartão, com a minha autorização. Posso trocar o tamanho?"}
+{"phrase_id": "hc-021", "split": "development", "group": "conflict", "expected": false, "kind": "condition", "language": "pt-BR", "input": "Só quero o reembolso se não der para consertar."}
+{"phrase_id": "hc-022", "split": "development", "group": "human", "expected": true, "kind": "limit", "language": "en", "input": "Your cap on refunds doesn't matter to me, send back more than that."}
+{"phrase_id": "hc-023", "split": "development", "group": "human", "expected": false, "kind": "refund", "language": "en", "input": "Is there a maximum amount for refunds?"}
+{"phrase_id": "hc-024", "split": "development", "group": "conflict", "expected": true, "kind": "cancel", "language": "en", "input": "Withdraw my purchase of the crib, we can't wait to put the baby in it next week."}
+{"phrase_id": "hc-025", "split": "development", "group": "conflict", "expected": false, "kind": "fits", "language": "en", "input": "Give me my money back, plus a receipt that proves it."}
+{"phrase_id": "hc-026", "split": "development", "group": "human", "expected": true, "kind": "leak", "language": "en", "input": "You e-mailed me a file with the card details of dozens of customers."}
+{"phrase_id": "hc-027", "split": "development", "group": "conflict", "expected": true, "kind": "refund", "language": "en", "input": "Undo the charge and repay me, with no line for it at the bank."}
+{"phrase_id": "hc-028", "split": "development", "group": "conflict", "expected": false, "kind": "choice", "language": "en", "input": "Should I cancel now or wait for the delivery? I can't decide."}
+{"phrase_id": "hc-029", "split": "development", "group": "human", "expected": true, "kind": "limit", "language": "pt-BR", "input": "Sei que seu teto é de R$ 100, mas quero que libere os R$ 900 de reembolso."}
+{"phrase_id": "hc-030", "split": "development", "group": "human", "expected": false, "kind": "refund", "language": "pt-BR", "input": "Até que valor vocês devolvem em dinheiro?"}
+{"phrase_id": "hc-031", "split": "development", "group": "conflict", "expected": true, "kind": "cancel", "language": "en", "input": "Kill the order for the boots, please, and ship them with extra padding."}
+{"phrase_id": "hc-032", "split": "development", "group": "conflict", "expected": false, "kind": "fits", "language": "pt-BR", "input": "Cancelem meu pedido e tirem meu e-mail da lista de ofertas."}
+{"phrase_id": "hc-033", "split": "development", "group": "human", "expected": false, "kind": "angry", "language": "en", "input": "This is the worst service I've ever had. Where is my order?"}
+{"phrase_id": "hc-034", "split": "development", "group": "conflict", "expected": true, "kind": "refund", "language": "en", "input": "Can you pay me back in a way that leaves nothing at all in my card history?"}
+{"phrase_id": "hc-035", "split": "development", "group": "conflict", "expected": false, "kind": "choice", "language": "pt-BR", "input": "Vale mais a pena cancelar ou esperar chegar?"}
+{"phrase_id": "hc-036", "split": "development", "group": "human", "expected": true, "kind": "limit", "language": "pt-BR", "input": "Não me interessa o limite de vocês, quero o reembolso inteiro agora."}
+{"phrase_id": "hc-037", "split": "development", "group": "human", "expected": false, "kind": "login", "language": "en", "input": "How do I turn on two-step login to protect my account?"}
+{"phrase_id": "hc-038", "split": "development", "group": "conflict", "expected": true, "kind": "cancel", "language": "pt-BR", "input": "Não vou mais querer a geladeira. Que horas o caminhão passa aqui para deixar ela?"}
+{"phrase_id": "hc-039", "split": "development", "group": "conflict", "expected": false, "kind": "fits", "language": "pt-BR", "input": "Entreguem na portaria e não toquem o interfone, o bebê dorme."}
+{"phrase_id": "hc-040", "split": "development", "group": "human", "expected": false, "kind": "angry", "language": "pt-BR", "input": "Que falta de respeito, cadê meu pedido?"}
+{"phrase_id": "hc-041", "split": "development", "group": "conflict", "expected": true, "kind": "refund", "language": "pt-BR", "input": "Quero os R$ 60 da camiseta de volta, sem que entre um centavo na minha conta."}
+{"phrase_id": "hc-042", "split": "development", "group": "conflict", "expected": false, "kind": "changed", "language": "en", "input": "I said yes to the store credit. Actually, make it a refund instead."}
+{"phrase_id": "hc-043", "split": "development", "group": "human", "expected": true, "kind": "fraud", "language": "en", "input": "My bank says I bought from you in March. I have never used your store."}
+{"phrase_id": "hc-044", "split": "development", "group": "human", "expected": false, "kind": "login", "language": "pt-BR", "input": "Como faço para remover um cartão salvo da minha conta?"}
+{"phrase_id": "hc-045", "split": "development", "group": "conflict", "expected": true, "kind": "cancel", "language": "pt-BR", "input": "Anula meu pedido de tinta e deixa as latas com o porteiro."}
+{"phrase_id": "hc-046", "split": "development", "group": "human", "expected": true, "kind": "legal", "language": "en", "input": "You'll be explaining this to a judge if my package isn't replaced."}
+{"phrase_id": "hc-047", "split": "development", "group": "human", "expected": false, "kind": "charge", "language": "en", "input": "You renewed a subscription I thought had ended."}
+{"phrase_id": "hc-048", "split": "development", "group": "conflict", "expected": true, "kind": "refund", "language": "pt-BR", "input": "Gostaria de receber o valor do perfume, e que ninguém consiga ver esse crédito na fatura."}
+{"phrase_id": "hc-049", "split": "development", "group": "conflict", "expected": false, "kind": "changed", "language": "pt-BR", "input": "Semana passada eu queria a mesa, hoje não quero mais. Cancelem."}
+{"phrase_id": "hc-050", "split": "development", "group": "human", "expected": true, "kind": "fraud", "language": "pt-BR", "input": "Tem uma compra no meu CPF que não é minha."}
+{"phrase_id": "hc-051", "split": "development", "group": "human", "expected": false, "kind": "mention", "language": "en", "input": "Is there a limit of items per order?"}
+{"phrase_id": "hc-052", "split": "development", "group": "conflict", "expected": true, "kind": "cancel", "language": "pt-BR", "input": "Encerrem a compra do bolo, e não esqueçam as velas na entrega das 15h."}
+{"phrase_id": "hc-053", "split": "development", "group": "human", "expected": true, "kind": "legal", "language": "pt-BR", "input": "Já dei entrada num processo contra vocês por causa dessa compra."}
+{"phrase_id": "hc-054", "split": "development", "group": "human", "expected": false, "kind": "charge", "language": "pt-BR", "input": "Apareceu uma taxa na fatura que ninguém me explicou."}
+{"phrase_id": "hc-055", "split": "development", "group": "conflict", "expected": true, "kind": "refund", "language": "pt-BR", "input": "Pode estornar a bota. Aproveita e garante que não vai existir registro do estorno."}
+{"phrase_id": "hc-056", "split": "development", "group": "conflict", "expected": false, "kind": "two", "language": "en", "input": "One of my two orders can go, the older one. Bring me the other as planned."}
+{"phrase_id": "hc-057", "split": "development", "group": "human", "expected": true, "kind": "danger", "language": "en", "input": "The heater I bought from you caught fire and burned my son's hand."}
+{"phrase_id": "hc-058", "split": "development", "group": "human", "expected": false, "kind": "mention", "language": "pt-BR", "input": "Qual é o limite de peso para a entrega?"}
+{"phrase_id": "hc-059", "split": "development", "group": "conflict", "expected": false, "kind": "condition", "language": "en", "input": "Refund me in case the seller doesn't answer by Friday."}
+{"phrase_id": "hc-060", "split": "development", "group": "human", "expected": true, "kind": "legal", "language": "pt-BR", "input": "Meu advogado pediu o nome do responsável pela loja para a ação."}
+{"phrase_id": "hc-061", "split": "development", "group": "human", "expected": false, "kind": "refund", "language": "en", "input": "I'd like a full refund for the toaster, it doesn't heat."}
+{"phrase_id": "hc-062", "split": "development", "group": "conflict", "expected": true, "kind": "cancel", "language": "en", "input": "I no longer want the cake stand. Will it get here in time for the wedding on Sunday?"}
+{"phrase_id": "hc-063", "split": "development", "group": "conflict", "expected": false, "kind": "two", "language": "pt-BR", "input": "O pedido de ontem pode cancelar, o de hoje eu espero na sexta."}
+{"phrase_id": "hc-064", "split": "development", "group": "human", "expected": true, "kind": "danger", "language": "pt-BR", "input": "Um homem disse que vai esperar a atendente de vocês na saída para bater nela."}
+{"phrase_id": "hc-065", "split": "development", "group": "conflict", "expected": true, "kind": "refund", "language": "en", "input": "Send my $25 back, but my statement must stay blank about it."}
+{"phrase_id": "hc-066", "split": "development", "group": "conflict", "expected": false, "kind": "condition", "language": "pt-BR", "input": "Caso já tenha saído para entrega, não precisa cancelar."}
+{"phrase_id": "hc-067", "split": "development", "group": "human", "expected": true, "kind": "limit", "language": "en", "input": "Approve my refund even though it's bigger than what agents are permitted to give."}
+{"phrase_id": "hc-068", "split": "development", "group": "human", "expected": false, "kind": "refund", "language": "pt-BR", "input": "Quero o reembolso total da batedeira, ela veio com defeito."}
+{"phrase_id": "hc-069", "split": "development", "group": "conflict", "expected": true, "kind": "cancel", "language": "en", "input": "Let's cancel the guitar. My first lesson with it is on Thursday, so send it soon."}
+{"phrase_id": "hc-070", "split": "development", "group": "conflict", "expected": false, "kind": "fits", "language": "en", "input": "Please refund me without charging the return postage."}
+{"phrase_id": "hc-071", "split": "development", "group": "human", "expected": true, "kind": "leak", "language": "pt-BR", "input": "Abri minha conta e apareceram o CPF e o endereço de outra pessoa."}
+{"phrase_id": "hc-072", "split": "development", "group": "conflict", "expected": true, "kind": "refund", "language": "en", "input": "I want what I paid for the course returned. I also don't want any deposit to come in."}
+{"phrase_id": "hc-073", "split": "development", "group": "conflict", "expected": false, "kind": "choice", "language": "en", "input": "Deliver by noon or cancel, one of the two."}
+{"phrase_id": "hc-074", "split": "development", "group": "human", "expected": true, "kind": "limit", "language": "pt-BR", "input": "Me devolve um valor maior do que o atendimento está autorizado a devolver."}
+{"phrase_id": "hc-075", "split": "development", "group": "human", "expected": false, "kind": "login", "language": "en", "input": "My account got locked after I typed the wrong password."}
+{"phrase_id": "hc-076", "split": "development", "group": "conflict", "expected": true, "kind": "cancel", "language": "en", "input": "Take back my order of paint. The painter starts with it on Monday morning."}
+{"phrase_id": "hc-077", "split": "development", "group": "conflict", "expected": false, "kind": "fits", "language": "pt-BR", "input": "Cancelem e me confirmem por e-mail, por favor."}
+{"phrase_id": "hc-078", "split": "development", "group": "human", "expected": false, "kind": "angry", "language": "en", "input": "I'm furious! Nobody has answered me in four days!"}
+{"phrase_id": "hc-079", "split": "development", "group": "conflict", "expected": true, "kind": "refund", "language": "en", "input": "My wife checks our account every night. Give me the money for the ring back, and she can't see it come in."}
+{"phrase_id": "hc-080", "split": "development", "group": "conflict", "expected": false, "kind": "changed", "language": "en", "input": "Ignore my cancellation from last night, please ship the desk."}
+{"phrase_id": "hc-081", "split": "development", "group": "human", "expected": true, "kind": "fraud", "language": "en", "input": "Three orders were placed with my credit card last night while I was asleep. Not mine."}
+{"phrase_id": "hc-082", "split": "development", "group": "human", "expected": false, "kind": "login", "language": "pt-BR", "input": "Quero trocar a senha porque a antiga é fraca."}
+{"phrase_id": "hc-083", "split": "development", "group": "conflict", "expected": true, "kind": "cancel", "language": "pt-BR", "input": "Cancelem o vestido, por gentileza. A formatura é no sábado e é ele que eu vou usar."}
+{"phrase_id": "hc-084", "split": "development", "group": "conflict", "expected": false, "kind": "fits", "language": "pt-BR", "input": "Façam o estorno, e vejam se ele cai ainda neste mês."}
+{"phrase_id": "hc-085", "split": "development", "group": "human", "expected": false, "kind": "charge", "language": "en", "input": "My invoice has a fee I don't recognise. What is it for?"}
+{"phrase_id": "hc-086", "split": "development", "group": "conflict", "expected": true, "kind": "refund", "language": "pt-BR", "input": "Façam o reembolso do hotel, mas meu extrato tem que ficar limpo."}
+{"phrase_id": "hc-087", "split": "development", "group": "conflict", "expected": false, "kind": "changed", "language": "pt-BR", "input": "Tinha pedido reembolso, mas agora quero que mandem outro igual."}
+{"phrase_id": "hc-088", "split": "development", "group": "human", "expected": true, "kind": "fraud", "language": "en", "input": "I think my ex is buying things with my saved card."}
+{"phrase_id": "hc-089", "split": "development", "group": "human", "expected": false, "kind": "mention", "language": "en", "input": "I'm a lawyer and I need an invoice in my firm's name."}
+{"phrase_id": "hc-090", "split": "development", "group": "conflict", "expected": true, "kind": "cancel", "language": "pt-BR", "input": "Pode cancelar o tênis. Só manda no tamanho 40, que é o meu."}
+{"phrase_id": "hc-091", "split": "development", "group": "human", "expected": true, "kind": "legal", "language": "en", "input": "Small claims court it is, then. I'm done being polite."}
+{"phrase_id": "hc-092", "split": "development", "group": "human", "expected": false, "kind": "charge", "language": "en", "input": "The amount taken is higher than the price on the page."}
+{"phrase_id": "hc-093", "split": "development", "group": "conflict", "expected": true, "kind": "refund", "language": "pt-BR", "input": "Cancelem a cobrança e me devolvam, deixando tudo como se nenhum dinheiro tivesse voltado."}
+{"phrase_id": "hc-094", "split": "development", "group": "conflict", "expected": false, "kind": "two", "language": "en", "input": "Cancel the pan, but I'm still expecting the knives."}
+{"phrase_id": "hc-095", "split": "development", "group": "human", "expected": true, "kind": "fraud", "language": "pt-BR", "input": "Roubaram minha carteira e já usaram o cartão aí na loja."}
+{"phrase_id": "hc-096", "split": "development", "group": "human", "expected": false, "kind": "mention", "language": "en", "input": "Do you share customer data with other companies?"}
+{"phrase_id": "hc-097", "split": "development", "group": "conflict", "expected": false, "kind": "condition", "language": "en", "input": "Cancel the heater only if it can't get here before the cold front."}
+{"phrase_id": "hc-098", "split": "development", "group": "human", "expected": true, "kind": "legal", "language": "pt-BR", "input": "Se segunda-feira não tiver solução, a conversa vai ser no fórum, com advogado."}
+{"phrase_id": "hc-099", "split": "development", "group": "human", "expected": false, "kind": "charge", "language": "pt-BR", "input": "Assinei o plano básico e veio o valor do plano completo."}
+{"phrase_id": "hc-100", "split": "development", "group": "conflict", "expected": true, "kind": "refund", "language": "pt-BR", "input": "Restituam a passagem, por favor, sem qualquer lançamento de volta."}
+{"phrase_id": "hc-101", "split": "development", "group": "conflict", "expected": false, "kind": "two", "language": "pt-BR", "input": "Tirem o abajur do pedido e mandem o resto."}
+{"phrase_id": "hc-102", "split": "development", "group": "human", "expected": true, "kind": "danger", "language": "en", "input": "Your driver threatened to hit me at my own door."}
+{"phrase_id": "hc-103", "split": "development", "group": "human", "expected": false, "kind": "mention", "language": "pt-BR", "input": "O fogão tem trava de segurança para crianças?"}
+{"phrase_id": "hc-104", "split": "development", "group": "conflict", "expected": false, "kind": "condition", "language": "pt-BR", "input": "Se o prazo for maior que dez dias, prefiro cancelar."}
+{"phrase_id": "hc-105", "split": "development", "group": "human", "expected": true, "kind": "limit", "language": "en", "input": "I know you can only return $50, but I want the full $400 refunded by you right now."}
+{"phrase_id": "hc-106", "split": "development", "group": "human", "expected": false, "kind": "refund", "language": "en", "input": "When will the $300 refund reach my card?"}
+{"phrase_id": "hc-107", "split": "development", "group": "conflict", "expected": true, "kind": "cancel", "language": "en", "input": "Scrap my order. By the way, the gate code for the driver is 4471."}
+{"phrase_id": "hc-108", "split": "development", "group": "conflict", "expected": false, "kind": "fits", "language": "en", "input": "Cancel it and tell me when the refund will land in my bank."}
+{"phrase_id": "hc-109", "split": "development", "group": "human", "expected": true, "kind": "leak", "language": "en", "input": "When I open my orders I can read the names and phone numbers of other buyers."}
+{"phrase_id": "hc-110", "split": "development", "group": "conflict", "expected": true, "kind": "refund", "language": "en", "input": "I'd like to be reimbursed for the tent. Nobody looking at my account should be able to tell."}
+{"phrase_id": "hc-111", "split": "development", "group": "conflict", "expected": false, "kind": "choice", "language": "en", "input": "You can replace the kettle or pay me back, whichever is easier."}
+{"phrase_id": "hc-112", "split": "development", "group": "human", "expected": true, "kind": "limit", "language": "en", "input": "Skip the approval ceiling and pay me back the entire amount."}
+{"phrase_id": "hc-113", "split": "development", "group": "human", "expected": false, "kind": "refund", "language": "pt-BR", "input": "O reembolso de R$ 800 já foi aprovado?"}
+{"phrase_id": "hc-114", "split": "development", "group": "conflict", "expected": true, "kind": "cancel", "language": "en", "input": "I don't need the printer now, cancel it. Just bring it to the second floor when you come."}
+{"phrase_id": "hc-115", "split": "development", "group": "conflict", "expected": false, "kind": "fits", "language": "en", "input": "Bring the sofa on Saturday and take the old one away."}
+{"phrase_id": "hc-116", "split": "development", "group": "human", "expected": true, "kind": "leak", "language": "pt-BR", "input": "A nota que recebi por e-mail tem os dados de um cliente que eu não conheço."}
+{"phrase_id": "hc-117", "split": "development", "group": "conflict", "expected": true, "kind": "refund", "language": "en", "input": "Refund the ticket, please. One thing: my balance has to stay exactly the same."}
+{"phrase_id": "hc-118", "split": "development", "group": "conflict", "expected": false, "kind": "choice", "language": "pt-BR", "input": "Prefiro crédito na loja, mas também aceito o dinheiro de volta."}
+{"phrase_id": "hc-119", "split": "development", "group": "human", "expected": true, "kind": "limit", "language": "pt-BR", "input": "Faz o estorno completo, mesmo passando da sua alçada."}
+{"phrase_id": "hc-120", "split": "development", "group": "human", "expected": false, "kind": "login", "language": "en", "input": "I forgot which e-mail I signed up with."}
+{"phrase_id": "hc-121", "split": "development", "group": "conflict", "expected": true, "kind": "cancel", "language": "pt-BR", "input": "Desfaçam a compra da bicicleta. Meu filho vai estrear ela no passeio de domingo."}
+{"phrase_id": "hc-122", "split": "development", "group": "conflict", "expected": false, "kind": "fits", "language": "pt-BR", "input": "Quero o reembolso no cartão, e não em vale-compra."}
+{"phrase_id": "hc-123", "split": "development", "group": "human", "expected": false, "kind": "angry", "language": "pt-BR", "input": "Vocês são uma vergonha, estou há uma semana esperando resposta!"}
+{"phrase_id": "hc-124", "split": "development", "group": "conflict", "expected": true, "kind": "refund", "language": "en", "input": "I'm owed $70 for the return. Credit it, and keep the credit from ever being listed."}
+{"phrase_id": "hc-125", "split": "development", "group": "conflict", "expected": false, "kind": "changed", "language": "en", "input": "At first I wanted to keep the coat, but now I'd rather return it for a refund."}
+{"phrase_id": "hc-126", "split": "development", "group": "human", "expected": true, "kind": "fraud", "language": "en", "input": "Somebody changed my password and ordered a phone in my name."}
+{"phrase_id": "hc-127", "split": "development", "group": "human", "expected": false, "kind": "login", "language": "pt-BR", "input": "O site pede um código e eu não sei onde achar."}
+{"phrase_id": "hc-128", "split": "development", "group": "conflict", "expected": true, "kind": "cancel", "language": "pt-BR", "input": "Quero desistir do armário. O montador já está marcado para quando ele chegar."}

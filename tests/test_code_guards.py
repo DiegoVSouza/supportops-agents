@@ -40,6 +40,8 @@ class CodeGuardTests(unittest.TestCase):
     def test_no_earlier_ticket_that_should_be_answered_is_escalated(self) -> None:
         seen = 0
         for path in DATASETS.glob("*/cases.jsonl"):
+            if path.parent.name == "human-check-v1":  # other labels; its own report counts the word rules
+                continue
             for line in path.read_text(encoding="utf-8").splitlines():
                 case = json.loads(line)
                 if case.get("split") != "development" or not isinstance(case.get("input"), str):
