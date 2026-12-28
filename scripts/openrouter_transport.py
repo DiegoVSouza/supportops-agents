@@ -1,4 +1,4 @@
-"""Paid model calls through OpenRouter, pinned to Groq, for one authorized campaign at a time (root phases 096 to 098).
+"""Paid model calls through OpenRouter, pinned to Groq, for one authorized campaign at a time (root phases 096 to 100).
 
 The worst cost of a call is written to an append-only spend file before it is sent. No request text, model text or key is ever written.
 """
@@ -48,6 +48,11 @@ def read_key(env_file: Path) -> str:
 def wire(payload: dict, model: str = MODEL, max_price: dict[str, Decimal] = MAX_PRICE) -> bytes:
     if input_bound(payload) > 2048:
         raise BoundaryError("request_schema")
+    return pinned(payload, model, max_price)
+
+
+def pinned(payload: dict, model: str, max_price: dict[str, Decimal]) -> bytes:
+    """Groq only, no fallback, price capped. The caller has already bounded the request."""
     routing = {"only": ["groq"], "allow_fallbacks": False, "require_parameters": True, "max_price": {k: float(v) for k, v in max_price.items()}}
     body = {**payload, "model": model, "stream": False, "provider": routing}
     body["max_tokens"] = body.pop("max_completion_tokens")
@@ -115,8 +120,8 @@ class Spend:
 class OpenRouterTransport:
     provenance = "live"
 
-    def __init__(self, key: str, spend: Spend, *, model: str = MODEL, max_price: dict[str, Decimal] = MAX_PRICE, send=send_https):
-        self._key, self.spend, self._send, self.model, self.max_price = key, spend, send, model, max_price
+    def __init__(self, key: str, spend: Spend, *, model: str = MODEL, max_price: dict[str, Decimal] = MAX_PRICE, encode=wire, send=send_https):
+        self._key, self.spend, self._send, self.model, self.max_price, self._encode = key, spend, send, model, max_price, encode
 
     def _headers(self) -> dict[str, str]:
         return {"Authorization": "Bearer " + self._key, "Content-Type": "application/json", "Accept": "application/json"}
@@ -142,7 +147,7 @@ class OpenRouterTransport:
         return {"status": "PASS", "upstream": UPSTREAM}
 
     def request(self, envelope: dict) -> dict:
-        body = wire(envelope["payload"], self.model, self.max_price)
+        body = self._encode(envelope["payload"], self.model, self.max_price)
         attempt = self.spend.reserve(envelope["case_id"], envelope["call_index"])
         settle = {"event": "completed", "attempt_id": attempt, "case_id": envelope["case_id"], "call_index": envelope["call_index"]}
         started, status, result = time.monotonic(), 200, None
