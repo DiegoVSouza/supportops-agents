@@ -1,0 +1,16 @@
+Ran 55 tests in 17.638s
+OK
+exit 0
+Ran 38 tests in 23.675s
+OK
+exit 0
+Ran 58 tests in 23.035s
+OK
+exit 0
+Ran 55 tests in 13.285s
+OK
+exit 0
+Ran 52 tests in 7.358s
+OK
+exit 0
+command=unittest over all tests/test_*.py in 5 parallel parts

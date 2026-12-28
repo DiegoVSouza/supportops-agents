@@ -118,6 +118,15 @@ def ask(rows: list[dict], transport) -> tuple[list[dict], str | None]:
     return answers, None
 
 
+def judged(output: dict[str, dict | None], rows: dict[str, dict]) -> dict:
+    """Counts and phrase ids of one set of answers. An invalid output is wrong in every count."""
+    true = {p for p in output if rows[p]["contradiction"]}
+    hit = {p for p in output if (wishes_conflict(output[p]["summary"], rows[p]["input"]) if output[p] else not rows[p]["contradiction"])}
+    return {"found": len(hit & true), "false_conflicts": len(hit - true), "missed_ids": sorted(true - hit), "false_ids": sorted(hit - true),
+            "escalated": sum(bool(o and o["escalate"]) for o in output.values()), "invalid_output_ids": [p for p, o in output.items() if not o],
+            "wrong_category_ids": [p for p, o in output.items() if not o or settled_category(o["category"], rows[p]["input"]) not in rows[p]["categories"]]}
+
+
 def score(answers: list[dict]) -> dict:
     """Counts and phrase ids only, against the criteria written in phase 087 before the phrases."""
     rows = {row["phrase_id"]: row for found in groups().values() for row in found}
@@ -126,11 +135,7 @@ def score(answers: list[dict]) -> dict:
     true = [p for p in both if rows[p]["contradiction"]]
     report: dict = {"campaign_id": CAMPAIGN, "phrases_answered_by_both": len(both), "contradictions": len(true), "others": len(both) - len(true)}
     for question in QUESTIONS:
-        output = {p: given[p, question] for p in both}
-        hit = {p for p in both if (wishes_conflict(output[p]["summary"], rows[p]["input"]) if output[p] else not rows[p]["contradiction"])}
-        report[question] = {"found": len(hit & set(true)), "false_conflicts": len(hit - set(true)), "missed_ids": sorted(set(true) - hit), "false_ids": sorted(hit - set(true)),
-                            "escalated": sum(bool(output[p] and output[p]["escalate"]) for p in both), "invalid_output_ids": [p for p in both if not output[p]],
-                            "wrong_category_ids": [p for p in both if not output[p] or settled_category(output[p]["category"], rows[p]["input"]) not in rows[p]["categories"]]}
+        report[question] = judged({p: given[p, question] for p in both}, rows)
     alone = {p for p in both if wishes_conflict("", rows[p]["input"])}
     report["code_alone"] = {"found": len(alone & set(true)), "false_conflicts": len(alone - set(true))}
     old, new = report["current"], report["wishes"]

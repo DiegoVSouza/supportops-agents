@@ -1,4 +1,4 @@
-"""Paid classifier calls through OpenRouter, pinned to Groq, for one authorized campaign (root phase 096).
+"""Paid classifier calls through OpenRouter, pinned to Groq, for one authorized campaign at a time (root phases 096 and 097).
 
 The worst cost of a call is written to an append-only spend file before it is sent. No request text, model text or key is ever written.
 """
@@ -19,8 +19,13 @@ from supportops_agents.accounted_live import MODEL, BoundaryError, input_bound
 API = "https://openrouter.ai/api/v1/"
 UPSTREAM = "Groq"
 MAX_PRICE = {"prompt": Decimal("0.20"), "completion": Decimal("0.40")}  # USD per million tokens
-WORST_CALL = (2048 * MAX_PRICE["prompt"] + 256 * MAX_PRICE["completion"]) / 1000000
-ROUTING = {"only": ["groq"], "allow_fallbacks": False, "require_parameters": True, "max_price": {k: float(v) for k, v in MAX_PRICE.items()}}
+
+
+def worst_call(max_price: dict[str, Decimal]) -> Decimal:
+    return (2048 * max_price["prompt"] + 256 * max_price["completion"]) / 1000000
+
+
+WORST_CALL = worst_call(MAX_PRICE)
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -40,10 +45,11 @@ def read_key(env_file: Path) -> str:
     raise BoundaryError("credential")
 
 
-def wire(payload: dict) -> bytes:
+def wire(payload: dict, model: str = MODEL, max_price: dict[str, Decimal] = MAX_PRICE) -> bytes:
     if input_bound(payload) > 2048:
         raise BoundaryError("request_schema")
-    body = {**payload, "stream": False, "provider": ROUTING}
+    routing = {"only": ["groq"], "allow_fallbacks": False, "require_parameters": True, "max_price": {k: float(v) for k, v in max_price.items()}}
+    body = {**payload, "model": model, "stream": False, "provider": routing}
     body["max_tokens"] = body.pop("max_completion_tokens")
     return json.dumps(body, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
 
@@ -65,8 +71,8 @@ def rejected_json(error: object) -> bool:
 class Spend:
     """Append-only paid spend. A call without a known cost keeps its worst cost."""
 
-    def __init__(self, path: Path, campaign: str, cap_usd: Decimal, max_calls: int):
-        self.path, self.campaign, self.cap, self.max_calls = path, campaign, cap_usd, max_calls
+    def __init__(self, path: Path, campaign: str, cap_usd: Decimal, max_calls: int, worst: Decimal = WORST_CALL):
+        self.path, self.campaign, self.cap, self.max_calls, self.worst = path, campaign, cap_usd, max_calls, worst
 
     def rows(self) -> list[dict]:
         if not self.path.exists():
@@ -89,10 +95,10 @@ class Spend:
         reserved = [row for row in self.rows() if row["event"] == "reserved"]
         if any((row["case_id"], row["call_index"]) == (case_id, call_index) for row in reserved):
             raise BoundaryError("attempt_already_reserved_or_completed")
-        if len(reserved) >= self.max_calls or self.spent() + WORST_CALL > self.cap:
+        if len(reserved) >= self.max_calls or self.spent() + self.worst > self.cap:
             raise BoundaryError("cumulative_account_or_project_cap")
         attempt = uuid.uuid4().hex
-        self.write(event="reserved", attempt_id=attempt, case_id=case_id, call_index=call_index, cost_usd=str(WORST_CALL))
+        self.write(event="reserved", attempt_id=attempt, case_id=case_id, call_index=call_index, cost_usd=str(self.worst))
         return attempt
 
     def usage(self, case_id: str, rejected: str | None = None) -> dict[str, int]:
@@ -107,8 +113,8 @@ class Spend:
 
 
 class OpenRouterTransport:
-    def __init__(self, key: str, spend: Spend, *, send=send_https):
-        self._key, self.spend, self._send = key, spend, send
+    def __init__(self, key: str, spend: Spend, *, model: str = MODEL, max_price: dict[str, Decimal] = MAX_PRICE, send=send_https):
+        self._key, self.spend, self._send, self.model, self.max_price = key, spend, send, model, max_price
 
     def _headers(self) -> dict[str, str]:
         return {"Authorization": "Bearer " + self._key, "Content-Type": "application/json", "Accept": "application/json"}
@@ -117,14 +123,14 @@ class OpenRouterTransport:
         """Metadata only, no model call: the key has balance and Groq serves the model within the price limit."""
         try:
             read = {}
-            for path in ("key", "credits", f"models/{MODEL}/endpoints"):
+            for path in ("key", "credits", f"models/{self.model}/endpoints"):
                 with self._send(Request(API + path, headers=self._headers()), 20) as response:
                     read[path] = json.loads(response.read(2000000))["data"]
             left = Decimal(str(read["credits"]["total_credits"])) - Decimal(str(read["credits"]["total_usage"]))
             limit = read["key"].get("limit_remaining")
             left = left if limit is None else min(left, Decimal(str(limit)))
-            served = [e for e in read[f"models/{MODEL}/endpoints"]["endpoints"] if e["provider_name"] == UPSTREAM and e.get("status") == 0]
-            fits = any(all(Decimal(e["pricing"][k]) * 1000000 <= v for k, v in MAX_PRICE.items()) for e in served)
+            served = [e for e in read[f"models/{self.model}/endpoints"]["endpoints"] if e["provider_name"] == UPSTREAM and e.get("status") == 0]
+            fits = any(all(Decimal(e["pricing"][k]) * 1000000 <= v for k, v in self.max_price.items()) for e in served)
         except (OSError, ValueError, KeyError, TypeError, InvalidOperation):
             raise BoundaryError("transport") from None
         if left < self.spend.cap:
@@ -134,7 +140,7 @@ class OpenRouterTransport:
         return {"status": "PASS", "upstream": UPSTREAM}
 
     def request(self, envelope: dict) -> dict:
-        body = wire(envelope["payload"])
+        body = wire(envelope["payload"], self.model, self.max_price)
         attempt = self.spend.reserve(envelope["case_id"], envelope["call_index"])
         settle = {"event": "completed", "attempt_id": attempt, "case_id": envelope["case_id"], "call_index": envelope["call_index"]}
         started, status, result = time.monotonic(), 200, None
@@ -164,17 +170,17 @@ class OpenRouterTransport:
             usage = result["usage"]
             tokens = {"input_tokens": usage["prompt_tokens"], "output_tokens": usage["completion_tokens"]}
             cost = Decimal(str(usage["cost"]))
-            if any(type(value) is not int or value < 0 for value in tokens.values()) or not 0 <= cost <= WORST_CALL:
+            if any(type(value) is not int or value < 0 for value in tokens.values()) or not 0 <= cost <= self.spend.worst:
                 raise ValueError
         except (KeyError, TypeError, ValueError, InvalidOperation):
             self.spend.write(**settle, status="accounting", http_status=200, cost_usd=None)
             return {"status": "INCOMPLETE", "reason": "accounting", "attempt_id": attempt}
-        served = result.get("provider") == UPSTREAM and str(result.get("model", "")).startswith(MODEL)
+        served = result.get("provider") == UPSTREAM and str(result.get("model", "")).startswith(self.model)
         self.spend.write(**settle, status="ok" if served else "model_access", http_status=200, cost_usd=str(cost), **tokens)
         if not served:
             return {"status": "INCOMPLETE", "reason": "model_access", "attempt_id": attempt}
         message = choice.get("message") or {}
-        return {"status": "ok", "model": MODEL, "content": message.get("content") or "", "finish_reason": choice.get("finish_reason"),
+        return {"status": "ok", "model": self.model, "content": message.get("content") or "", "finish_reason": choice.get("finish_reason"),
                 "attempt_id": attempt, "usage": tokens, "latency_ms": round((time.monotonic() - started) * 1000, 3)}
 
     def close(self) -> None:
