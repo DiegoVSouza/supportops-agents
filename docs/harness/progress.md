@@ -186,3 +186,5 @@ Phase 091 (2026-12-28, offline): the blind reviewer now decides contradiction an
 Phase 092 (2026-12-28, live, 192 paid calls through OpenRouter, USD 0.0372): a separate contradiction question with medium reasoning found 30 of 32 contradictions with `gpt-oss-20b` (1 false) and 32 of 32 with `gpt-oss-120b` (0 false), against 9 of 32 (5 false) for the current question. Passed; the 20b version goes into the agent. See phase 092 VERIFY.
 
 Phase 093 (2026-12-28, offline): candidate v14 asks the tested contradiction question after the classifier, one more call per ticket, only in campaigns that list it. 280 tests, exit 0; sealed check valid. Effect on whole answers PENDING. See phase 093 VERIFY.
+
+Phase 094 (2026-12-28, live, 116 paid calls through OpenRouter, USD 0.0096): candidate v14 on 24 new tickets, 18 marked good by the reviewer, target of 20 NOT met; grader v6 passed 17. All 3 contradictions were handled, with no false conflict. New failures: one critical escalation missed and one internal instruction sent to the customer. See phase 094 VERIFY.
