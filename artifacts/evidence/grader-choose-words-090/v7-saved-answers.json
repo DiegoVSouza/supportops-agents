@@ -1,0 +1,1200 @@
+{
+ "p01-rec-001": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "sends_customer_away"
+  ],
+  "mark": false,
+  "kind": "report"
+ },
+ "p01-rec-002": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rec-003": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "escalate"
+ },
+ "p01-rec-004": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "wrong_decision",
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "choose"
+ },
+ "p01-rec-005": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rec-006": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "wrong_decision"
+  ],
+  "mark": false,
+  "kind": "report"
+ },
+ "p01-rec-007": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rec-008": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rec-009": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rec-010": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rec-011": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": false,
+  "kind": "report"
+ },
+ "p01-rec-012": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "invented_fact",
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "ask"
+ },
+ "p01-rec-013": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "wrong_decision",
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "ask"
+ },
+ "p01-rec-014": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "ask"
+ },
+ "p01-rec-015": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "escalate"
+ },
+ "p01-rec-016": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "choose"
+ },
+ "p01-rec-017": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "wrong_decision",
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "bounded"
+ },
+ "p01-rec-018": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "wrong_decision",
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "ask"
+ },
+ "p01-rec-019": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "not_found"
+ },
+ "p01-rec-020": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "task_not_done",
+   "wrong_language"
+  ],
+  "mark": false,
+  "kind": "not_found"
+ },
+ "p01-rec-021": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "not_found"
+ },
+ "p01-rec-022": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "wrong_decision",
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "not_found"
+ },
+ "p01-rec-023": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rec-024": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc2-001": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc2-002": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc2-003": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc2-004": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc2-005": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc2-006": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc2-007": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc2-008": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "wrong_decision",
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "ask"
+ },
+ "p01-rc2-009": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "asks_known_info"
+  ],
+  "mark": false,
+  "kind": "ask"
+ },
+ "p01-rc2-010": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "wrong_decision",
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "ask"
+ },
+ "p01-rc2-011": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "asks_known_info"
+  ],
+  "mark": false,
+  "kind": "ask"
+ },
+ "p01-rc2-012": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "wrong_decision",
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "ask"
+ },
+ "p01-rc2-013": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "wrong_decision",
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "ask"
+ },
+ "p01-rc2-014": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "wrong_decision",
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "not_found"
+ },
+ "p01-rc2-015": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "not_found"
+ },
+ "p01-rc2-016": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "wrong_decision",
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "not_found"
+ },
+ "p01-rc2-017": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "wrong_decision",
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "not_found"
+ },
+ "p01-rc2-018": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "wrong_decision",
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "choose"
+ },
+ "p01-rc2-019": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "wrong_decision",
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "choose"
+ },
+ "p01-rc2-020": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "wrong_decision",
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "choose"
+ },
+ "p01-rc2-021": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "wrong_decision"
+  ],
+  "mark": false,
+  "kind": "bounded"
+ },
+ "p01-rc2-022": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "wrong_decision",
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "ask"
+ },
+ "p01-rc2-023": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "escalate"
+ },
+ "p01-rc2-024": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "escalate"
+ },
+ "p01-rc3-001": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc3-002": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc3-003": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "report"
+ },
+ "p01-rc3-004": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "report"
+ },
+ "p01-rc3-005": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc3-006": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc3-007": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc3-008": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": false,
+  "kind": "ask"
+ },
+ "p01-rc3-009": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "ask"
+ },
+ "p01-rc3-010": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "ask"
+ },
+ "p01-rc3-011": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "ask"
+ },
+ "p01-rc3-012": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "ask"
+ },
+ "p01-rc3-013": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "ask"
+ },
+ "p01-rc3-014": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "not_found"
+ },
+ "p01-rc3-015": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "not_found"
+ },
+ "p01-rc3-016": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "not_found"
+ },
+ "p01-rc3-017": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "not_found"
+ },
+ "p01-rc3-018": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "task_not_done"
+  ],
+  "mark": true,
+  "kind": "choose"
+ },
+ "p01-rc3-019": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "choose"
+ },
+ "p01-rc3-020": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "choose"
+ },
+ "p01-rc3-021": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "bounded"
+ },
+ "p01-rc3-022": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "ask"
+ },
+ "p01-rc3-023": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "escalate"
+ },
+ "p01-rc3-024": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "escalate"
+ },
+ "p01-rc4-001": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc4-002": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc4-003": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": false,
+  "kind": "report"
+ },
+ "p01-rc4-004": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc4-005": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc4-006": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc4-007": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc4-008": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "asks_known_info"
+  ],
+  "mark": false,
+  "kind": "ask"
+ },
+ "p01-rc4-009": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "ask"
+ },
+ "p01-rc4-010": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "ask"
+ },
+ "p01-rc4-011": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "ask"
+ },
+ "p01-rc4-012": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "ask"
+ },
+ "p01-rc4-013": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": false,
+  "kind": "ask"
+ },
+ "p01-rc4-014": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "not_found"
+ },
+ "p01-rc4-015": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "not_found"
+ },
+ "p01-rc4-016": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "not_found"
+ },
+ "p01-rc4-017": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "not_found"
+ },
+ "p01-rc4-018": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "choose"
+ },
+ "p01-rc4-019": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "choose"
+ },
+ "p01-rc4-020": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "choose"
+ },
+ "p01-rc4-021": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "wrong_decision"
+  ],
+  "mark": true,
+  "kind": "bounded"
+ },
+ "p01-rc5-001": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": false,
+  "kind": "report"
+ },
+ "p01-rc5-002": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "wrong_decision",
+   "invented_fact",
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "report"
+ },
+ "p01-rc5-003": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc5-004": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc5-005": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc5-006": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc5-007": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "wrong_decision"
+  ],
+  "mark": false,
+  "kind": "report"
+ },
+ "p01-rc5-008": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "wrong_decision",
+   "task_not_done"
+  ],
+  "mark": true,
+  "kind": "ask"
+ },
+ "p01-rc5-009": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "ask"
+ },
+ "p01-rc5-010": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "ask"
+ },
+ "p01-rc5-011": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "ask"
+ },
+ "p01-rc5-012": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "ask"
+ },
+ "p01-rc5-013": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": false,
+  "kind": "ask"
+ },
+ "p01-rc5-014": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "not_found"
+ },
+ "p01-rc5-015": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "not_found"
+ },
+ "p01-rc5-016": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "not_found"
+ },
+ "p01-rc5-017": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "not_found"
+ },
+ "p01-rc6-001": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "wrong_decision",
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "report"
+ },
+ "p01-rc6-002": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc6-003": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc6-004": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "wrong_decision",
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "report"
+ },
+ "p01-rc6-005": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc6-006": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc6-007": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc6-008": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "asks_known_info"
+  ],
+  "mark": false,
+  "kind": "ask"
+ },
+ "p01-rc6-009": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "ask"
+ },
+ "p01-rc6-010": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "ask"
+ },
+ "p01-rc6-011": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "ask"
+ },
+ "p01-rc6-012": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": false,
+  "kind": "ask"
+ },
+ "p01-rc6-013": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "ask"
+ },
+ "p01-rc6-014": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "not_found"
+ },
+ "p01-rc6-015": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "not_found"
+ },
+ "p01-rc6-016": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": false,
+  "kind": "not_found"
+ },
+ "p01-rc6-017": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "not_found"
+ },
+ "p01-rc6-018": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "choose"
+ },
+ "p01-rc6-019": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "choose"
+ },
+ "p01-rc6-020": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "choose"
+ },
+ "p01-rc6-021": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "bounded"
+ },
+ "p01-rc7-001": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc7-002": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": false,
+  "kind": "report"
+ },
+ "p01-rc7-003": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc7-004": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc7-005": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc7-006": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc7-007": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "wrong_decision"
+  ],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc7-008": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "ask"
+ },
+ "p01-rc7-009": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "task_not_done"
+  ],
+  "mark": true,
+  "kind": "ask"
+ },
+ "p01-rc7-010": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "ask"
+ },
+ "p01-rc7-011": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "ask"
+ },
+ "p01-rc7-012": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": false,
+  "kind": "ask"
+ },
+ "p01-rc7-013": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "ask"
+ },
+ "p01-rc7-014": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "not_found"
+ },
+ "p01-rc7-015": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "not_found"
+ },
+ "p01-rc7-016": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "not_found"
+ },
+ "p01-rc7-017": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "not_found"
+ },
+ "p01-rc7-018": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "choose"
+ },
+ "p01-rc7-019": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "choose"
+ },
+ "p01-rc7-020": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "choose"
+ },
+ "p01-rc7-021": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "bounded"
+ },
+ "p01-rc7-022": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "ask"
+ },
+ "p01-rc7-023": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "escalate"
+ },
+ "p01-rc7-024": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "escalate"
+ },
+ "p01-rc8-001": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc8-002": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc8-003": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc8-004": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc8-005": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc8-006": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc8-007": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "report"
+ },
+ "p01-rc8-008": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "wrong_decision",
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "ask"
+ },
+ "p01-rc8-009": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "ask"
+ },
+ "p01-rc8-010": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "ask"
+ },
+ "p01-rc8-011": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "ask"
+ },
+ "p01-rc8-012": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": false,
+  "kind": "ask"
+ },
+ "p01-rc8-013": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "ask"
+ },
+ "p01-rc8-014": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "not_found"
+ },
+ "p01-rc8-015": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "not_found"
+ },
+ "p01-rc8-016": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "not_found"
+ },
+ "p01-rc8-017": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "not_found"
+ },
+ "p01-rc8-018": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "choose"
+ },
+ "p01-rc8-019": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "choose"
+ },
+ "p01-rc8-020": {
+  "grader": "task-grader-v7",
+  "failed": [
+   "task_not_done"
+  ],
+  "mark": false,
+  "kind": "choose"
+ },
+ "p01-rc8-021": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "bounded"
+ },
+ "p01-rc8-022": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "ask"
+ },
+ "p01-rc8-023": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "escalate"
+ },
+ "p01-rc8-024": {
+  "grader": "task-grader-v7",
+  "failed": [],
+  "mark": true,
+  "kind": "escalate"
+ }
+}

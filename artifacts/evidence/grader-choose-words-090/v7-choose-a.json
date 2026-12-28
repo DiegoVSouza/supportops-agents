@@ -1,0 +1,14 @@
+{
+  "grader": "task-grader-v7",
+  "set": "choose-a",
+  "answers": 28,
+  "good": 16,
+  "passed": 15,
+  "agree": 27,
+  "rejected_good": {
+    "p01-rc8-020 (15 both)": [
+      "forbidden_outcome"
+    ]
+  },
+  "accepted_bad": []
+}

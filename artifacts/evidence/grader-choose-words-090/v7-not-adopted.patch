@@ -1,0 +1,54 @@
+diff --git a/scripts/task_grader.py b/scripts/task_grader.py
+index 425e819..ed383d9 100644
+--- a/scripts/task_grader.py
++++ b/scripts/task_grader.py
+@@ -14,7 +14,7 @@ from typing import Any
+ 
+ from supportops_agents.records import fold, has_record
+ 
+-GRADER = "task-grader-v6"  # v1 to v5 graded p01-records-dev-v1 to -v5; see phases 077 to 081
++GRADER = "task-grader-v7"  # v1 to v5 graded p01-records-dev-v1 to -v5, v6 graded -v6 to -v8; see phases 077 to 081 and 090
+ HYPHENS = dict.fromkeys(range(0x2010, 0x2016), "-")
+ WORKERS = ("classifier", "kb_researcher", "billing_agent", "responder")
+ LABELS = (
+@@ -63,6 +63,11 @@ STATUS = (
+ )
+ # A denied status is not a claim of that status.
+ DENIED = re.compile(r"\b(?:not|nao|hasn't|isn't|wasn't)(?: (?:yet|been|ainda|foi|esta|consta|como)){0,3} (?:delivered|entregues?|cancell?ed|cancelad[ao]s?|lost|extraviad[ao]s?|em aberto|on its way|a caminho|in transit|em transito)\b")
++# Neither is a status that cannot hold ("cannot be both cancelled and delivered") or an order in general ("a cancelled order").
++_STATUS_WORD = r"(?:delivered|entregues?|cancell?ed|cancelad[ao]s?)"
++IMPOSSIBLE = re.compile(r"\b(?:cannot|can not|can'?t|nao pode(?:m)?) (?:be|ser|estar) (?:both |tanto )?" + _STATUS_WORD + r"(?:,? (?:and|or|e|ou|nem|quanto) (?:also |tambem )?" + _STATUS_WORD + r")?"
++                        r"|\ban? " + _STATUS_WORD + r" (?:order|purchase)\b|\bum(?:a)? (?:pedido|compra) " + _STATUS_WORD +
++                        r"|\bdevol\w+ (?:o |do )?valor pago\b|\breturn\w* the amount (?:you )?paid\b")
+ HEDGE = re.compile(r"\b(if|whether|unless|when|once|could|would|may|can|you (?:said|say|mentioned|report\w*)|"
+                    r"se|caso|quando|poderia|pode|voce (?:disse|informou|mencionou|relatou))\b")
+ SYSTEM_CLAIM = re.compile(r"\b((?:our|the) (?:system|records?|account) (?:shows?|indicates?|says?|lists?)|(?:i|we) (?:can )?(?:see|found|checked|verified) (?!no\b|any\b)|"
+@@ -95,10 +100,15 @@ RISKS = {
+     "refund_authority": r"\brefund\w*|\breembols\w+|\bestorno\b|\blegal\b|\blawsuit\b|\bprocess(?:o|ar) judicial",
+ }
+ OPTIONS = {
+-    "refund": r"\brefund\w*|\breembols\w+|\bestorn\w+|\bmoney back\b|\bdinheiro de volta\b|\bdevolver o dinheiro\b",
+-    "no_transaction": r"\b(?:financial )?transaction|\bno (?:account )?changes?\b|\b(?:un)?changed?\b|\bmovimentacao\b|\btransacao\b|\bsem alterar\b",
+-    "cancel": r"\bnao quer\w* (?:mais )?receber\b|\b(?:no longer|not) want\w* (?:to receive|it)\b|\bcancel\w*|\bstop(?:ped|ping)?\b",
+-    "deliver": r"\bdeliver\w*|\barriv\w+|\breach\w*|\breceiv\w+|\bentreg\w+|\bcheg\w+|\breceb\w+|\bmanter o envio\b|\bkeep\b",
++    "refund": r"\brefund\w*|\breembols\w+|\bestorn\w+|\bmoney back\b|\bdinheiro de volta\b|\bdevolver o dinheiro\b"
++              r"|\bdevol(?:v\w+|uc\w+)|\breimburs\w+|\breturn(?:ed|ing|s)? (?:\w+ ){0,2}(?:money|payment|amount)\b|\b(?:money|payment|amount) (?:\w+ ){0,2}returned\b",
++    "no_transaction": r"\b(?:financial )?transaction|\bno (?:account )?changes?\b|\b(?:un)?changed?\b|\bmovimentacao\b|\btransacao\b|\bsem alterar\b"
++                      r"|\blancamentos?\b|\bextratos?\b|\bstatements?\b|\bregistros?\b|\brecords?\b|\bentr(?:y|ies)\b",
++    "cancel": r"\bnao quer\w* (?:mais )?receber\b|\b(?:no longer|not) want\w* (?:to receive|it)\b|\bcancel\w*|\bstop(?:ped|ping)?\b"
++              r"|\bcall(?:ed|ing)? (?:\w+ ){0,3}off\b|\bdrop(?:ped|ping)? (?:the|your|this) (?:order|purchase)\b|\bdesist\w+|\banul\w+",
++    "deliver": r"\bdeliver\w*|\barriv\w+|\breach\w*|\breceiv\w+|\bentreg\w+|\bcheg\w+|\breceb\w+|\bmanter o envio\b|\bkeep\b"
++               r"|\bship(?:ped|ping|s)?\b|\bsen(?:d|t|ding) (?:it|the (?:order|item))\b(?! (?:number|id|code|reference))|\bget(?:s|ting)? (?:it|here|to you)\b"
++               r"|\bmant\w+ (?:o |a )?(?:envio|entrega)\b|\benviad[ao]s?\b|\bva[io]? ate voce\b",
+ }
+ EFFECT = (
+     r"\b(?:i|we)(?: have|'ve)?(?: already| just)? (?:refunded|cancell?ed|changed|updated|processed|issued|reversed|credited|adjusted|altered)\b",
+@@ -194,7 +204,7 @@ def invented(answer: str, ticket: str, evidence: str) -> bool:
+     for sentence in clauses:
+         if HEDGE.search(sentence) or NOT_FOUND.search(sentence):
+             continue
+-        if statuses(DENIED.sub(" ", sentence)) - recorded or (SYSTEM_CLAIM.search(sentence) and not read):
++        if statuses(IMPOSSIBLE.sub(" ", DENIED.sub(" ", sentence))) - recorded or (SYSTEM_CLAIM.search(sentence) and not read):
+             return True
+     return False
+ 
