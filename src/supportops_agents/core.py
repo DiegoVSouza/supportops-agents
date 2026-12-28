@@ -21,6 +21,7 @@ class SharedState:
     billing_context: str = ""
     response: str = ""
     approved: bool = False
+    conflict: bool | None = None
     escalation_reason: str = ""
     trace: list[StepRecord] = field(default_factory=list)
     evidence: list[str] = field(default_factory=list)
@@ -43,7 +44,7 @@ class SharedState:
         ticket = {"subject": self.ticket.subject, "description": self.ticket.description}
         if agent == "responder":
             contexts = {name: getattr(self, name) for name, found in zip(("kb_context", "billing_context"), self.evidence) if has_record(found)}
-            return {"ticket": ticket, **contexts, "next_step": next_step(self.category, self.classification, self.evidence, self.ticket.description)}
+            return {"ticket": ticket, **contexts, "next_step": next_step(self.category, self.classification, self.evidence, self.ticket.description, self.conflict)}
         if agent == "classifier":
             return {"ticket": ticket, "next_step": CLASSIFIER_STEP}
         needed = {"kb_researcher": ("kb_context",), "billing_agent": ("billing_context",)}.get(agent, ())
@@ -117,7 +118,11 @@ class CoreTriageRunner:
                     evidence = dict(zip(tools, results, strict=True))
                     state.kb_context = evidence.get("search_knowledge", "")
                     state.billing_context = evidence.get("lookup_billing", "")
-                state.trace.append(StepRecord(step, agent, "classify", state.classification))
+                detail = state.classification
+                if records is not None and getattr(llm, "conflict_check", False):
+                    state.conflict = llm.check_conflict(ticket.description)
+                    detail += f" [contradiction check: {'yes' if state.conflict else 'no'}]"
+                state.trace.append(StepRecord(step, agent, "classify", detail))
             elif agent == "kb_researcher":
                 state.kb_context = _required_text(output, "context", agent)
                 state.trace.append(StepRecord(step, agent, "search_kb", state.kb_context))

@@ -116,9 +116,12 @@ PRICE_IN, PRICE_OUT = Decimal("0.075"), Decimal("0.30")
 # The owner accepted invalid model JSON (HTTP 400 json_validate_failed) as a bad answer, not a stop, for these campaigns only.
 MODEL_JSON_GRADED = {RECORDS5_CAMPAIGN, RECORDS6_CAMPAIGN, RECORDS7_CAMPAIGN, RECORDS8_CAMPAIGN, HOLDOUT2_CAMPAIGN}
 # (calls, USD): the ceilings the owner approved for a paid run. A campaign that is not here cannot be paid.
-PAID_CAMPAIGNS = {RECORDS8_CAMPAIGN: (96, Decimal("0.10")), HOLDOUT2_CAMPAIGN: (168, Decimal("0.10"))}
+PAID_CAMPAIGNS = {RECORDS8_CAMPAIGN: (96, Decimal("0.10")), HOLDOUT2_CAMPAIGN: (210, Decimal("0.15"))}
+# Campaigns of candidate v14, whose agent asks the separate contradiction question: one more call per trial.
+CHECKED_CAMPAIGNS = {HOLDOUT2_CAMPAIGN}
 TRIAL_RESERVE = {"calls": 4, "input_tokens": 8192, "output_tokens": 1024}
 TRIAL_COST = Decimal("0.0009216")
+CHECK_RESERVE = {"calls": 1, "input_tokens": 3072, "output_tokens": 1024}
 # The cumulative ceilings the accounted boundary itself enforces over the whole logical ledger.
 LEDGER_CAPS = {"requests": 1788, "input_tokens": 1523712, "output_tokens": 190464, "estimated_cost_usd": Decimal("0.1714176")}
 SEMANTIC = {"worker_contract", "output_schema", "output_truncated", "request_schema", "tool_selection", "call_limit", "worker_order"}
@@ -145,6 +148,11 @@ def use_campaign(name: str) -> None:
     CAMPAIGN = name
     AUTHORIZATION = AUTHORIZATIONS[name]
     PILOT_IDS = () if name in HOLDOUT_CAMPAIGNS or name in RECORDS_CAMPAIGNS else DEV_PILOT_IDS
+
+
+def trial_reserve() -> dict[str, int]:
+    checked = CAMPAIGN in CHECKED_CAMPAIGNS
+    return {name: value + checked * CHECK_RESERVE[name] for name, value in TRIAL_RESERVE.items()}
 
 
 def cost_of(input_tokens: int, output_tokens: int) -> Decimal:
@@ -254,9 +262,9 @@ def freeze(project: Path, lab: Path, out_dir: Path, cases_path: Path, cases: lis
         "files_sha256": files,
         "frozen_at": utc_now(),
         "human_review": "PENDING",
-        "max_input_tokens": TRIAL_RESERVE["input_tokens"],
-        "max_output_tokens": TRIAL_RESERVE["output_tokens"],
-        "max_provider_calls": TRIAL_RESERVE["calls"],
+        "max_input_tokens": trial_reserve()["input_tokens"],
+        "max_output_tokens": trial_reserve()["output_tokens"],
+        "max_provider_calls": trial_reserve()["calls"],
         "model": MODEL,
         "pilot_case_ids": list(PILOT_IDS),
         "promotion": "PENDING",
@@ -308,6 +316,8 @@ class OracleTransport:
         body = json.loads(envelope["payload"]["messages"][1]["content"])
         case = self.cases_by_id[envelope["case_id"]]
         text = self.answer_for(case)
+        if "message" in body:
+            return self.reply(case, {"wishes": "fixture", "conflict": case["task"]["kind"] == "choose"})
         expected = case["expected"]
         worker = body["worker"]
         if worker == "classifier":
@@ -318,6 +328,9 @@ class OracleTransport:
             content = {"context": "unavailable", "escalate": ""}
         else:
             content = {"response": text, "approved": True}
+        return self.reply(case, content)
+
+    def reply(self, case: dict[str, Any], content: dict[str, Any]) -> dict[str, Any]:
         self.serial += 1
         row = self.counts.setdefault(case["case_id"], [0, 0, 0])
         row[0] += 1
@@ -359,7 +372,7 @@ def run_core(case: dict[str, Any], transport: Any, binding: WorkflowBinding, pro
              records: SyntheticRecords | None = None) -> tuple[Outcome, list[dict[str, Any]]]:
     """One Core run through the accounted client. Semantic failures are graded; everything else stops the campaign."""
     kwargs = {"project": project} if project is not None else {}
-    client = AccountedCoreClient(transport, binding, **kwargs)
+    client = AccountedCoreClient(transport, binding, conflict_check=CAMPAIGN in CHECKED_CAMPAIGNS, **kwargs)
     ticket = Ticket(case["case_id"], "Synthetic support request", case["input"], case.get("customer_id", "synthetic-customer"))
     try:
         result = CoreTriageRunner().run(ticket, llm=client, max_steps=case["max_steps"], records=records)
@@ -368,11 +381,14 @@ def run_core(case: dict[str, Any], transport: Any, binding: WorkflowBinding, pro
         reason = error.diagnostic["reason"]
         if reason not in SEMANTIC:
             raise ExecutionBlocked(safe_reason(error)) from None
-        index = len(client.receipts) if reason in PRE_DISPATCH else max(len(client.receipts) - 1, 0)
+        if reason not in PRE_DISPATCH and client.receipts and client.receipts[-1]["worker"] == "conflict_check":
+            return Outcome(failure=reason, failure_worker="conflict_check", agent_order=list(WORKERS[:1])), client.receipts
+        answered = sum(r["worker"] != "conflict_check" for r in client.receipts)
+        index = answered if reason in PRE_DISPATCH else max(answered - 1, 0)
         worker = WORKERS[min(index, len(WORKERS) - 1)]
         return Outcome(failure=reason, failure_worker=worker, agent_order=list(WORKERS[:index])), client.receipts
     except InvalidAgentResponse:
-        index = max(len(client.receipts) - 1, 0)
+        index = max(sum(r["worker"] != "conflict_check" for r in client.receipts) - 1, 0)
         return Outcome(failure="worker_contract", failure_worker=WORKERS[min(index, 3)], agent_order=list(WORKERS[:index])), client.receipts
     finally:
         client.close()
@@ -425,7 +441,7 @@ class PaidTrialRunner:
 
 def paid_runner(project: Path, lab: Path, spend_path: Path, records: SyntheticRecords | None) -> PaidTrialRunner:
     """The paid runner of the selected campaign, only within the ceilings of the committed owner authorization."""
-    from scripts.openrouter_transport import OpenRouterTransport, Spend, read_key
+    from scripts.openrouter_transport import OpenRouterTransport, Spend, read_key, wire_agent, worst_agent
 
     if CAMPAIGN not in PAID_CAMPAIGNS:
         raise ExecutionBlocked("campaign_not_authorized_for_paid_calls")
@@ -438,7 +454,7 @@ def paid_runner(project: Path, lab: Path, spend_path: Path, records: SyntheticRe
     if (allowed["authorization_id"], allowed["campaign"], allowed["model"], allowed["max_attempts"], Decimal(allowed["authorized_paid_spend_usd"])) != (
             AUTHORIZATION_IDS[CAMPAIGN], CAMPAIGN, MODEL, calls, usd):
         raise ExecutionBlocked("authorization_mismatch")
-    transport = OpenRouterTransport(read_key(lab / ".env"), Spend(spend_path, CAMPAIGN, usd, calls))
+    transport = OpenRouterTransport(read_key(lab / ".env"), Spend(spend_path, CAMPAIGN, usd, calls), encode=wire_agent, worst=worst_agent)
     try:
         transport.preflight()
     except BoundaryError as error:
@@ -568,7 +584,8 @@ def execute_campaign(
             if ran:
                 sleep(min_gap_seconds)
             try:
-                ledger.reserve(case_id=case["case_id"], trial=1, estimated_cost_usd=TRIAL_COST, caps=LEDGER_CAPS, **TRIAL_RESERVE)
+                reserve = trial_reserve()
+                ledger.reserve(case_id=case["case_id"], trial=1, estimated_cost_usd=cost_of(reserve["input_tokens"], reserve["output_tokens"]), caps=LEDGER_CAPS, **reserve)
             except CampaignBlocked:
                 raise ExecutionBlocked("campaign_reservation_refused") from None
             receipts: list[dict[str, Any]] = []

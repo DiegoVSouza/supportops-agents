@@ -16,7 +16,7 @@ import subprocess
 import sys
 import sqlite3
 import threading
-from contextlib import closing, suppress
+from contextlib import closing, contextmanager, suppress
 from decimal import Decimal
 from dataclasses import dataclass
 from pathlib import Path
@@ -234,6 +234,32 @@ def build_payload(
     return payload
 
 
+# The separate contradiction question (phases 092 and 093). It is larger than a worker request, so only the paid route can send it.
+CHECK_BYTES, CHECK_OUTPUT, CHECK_INDEX = 3072, 1024, 5
+CHECK_FORMAT = {"type": "json_schema", "json_schema": {"name": "conflict_check", "strict": True, "schema": {
+    "type": "object", "properties": {"wishes": {"type": "string"}, "conflict": {"type": "boolean"}},
+    "required": ["wishes", "conflict"], "additionalProperties": False}}}
+
+
+def conflict_payload(text: str, *, project: Path = PROJECT) -> dict[str, Any]:
+    try:
+        question = (project / "agent/prompts/conflict-check.md").read_text(encoding="utf-8").strip()
+    except (OSError, UnicodeError):
+        raise BoundaryError("configuration") from None
+    payload = {"messages": [{"role": "system", "content": question}, {"role": "user", "content": json.dumps({"message": text}, ensure_ascii=False)}],
+               "max_completion_tokens": CHECK_OUTPUT, "temperature": 0, "reasoning_effort": "medium", "include_reasoning": False, "response_format": CHECK_FORMAT}
+    conflict_bound(payload)
+    return payload
+
+
+def conflict_bound(payload: dict[str, Any]) -> int:
+    """A token is at least one byte; 384 covers the chat framing."""
+    bound = len(json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")) + 384
+    if payload.get("response_format") != CHECK_FORMAT or payload.get("max_completion_tokens") != CHECK_OUTPUT or bound > CHECK_BYTES:
+        raise BoundaryError("request_schema")
+    return bound
+
+
 def input_bound(payload: dict[str, Any]) -> int:
     if (
         not isinstance(payload, dict)
@@ -325,10 +351,11 @@ def validate_output(agent: str, output: Any, *, fixture_plan: bool = False) -> d
 class AccountedCoreClient:
     """Actual Core LLMClient with stable call indexes and no replay or retries."""
 
-    def __init__(self, transport, binding: WorkflowBinding, *, project: Path = PROJECT):
+    def __init__(self, transport, binding: WorkflowBinding, *, project: Path = PROJECT, conflict_check: bool = False):
         if getattr(transport, "provenance", None) not in {"live", "fixture"}:
             raise BoundaryError("guard_denied")
         self.transport, self.binding, self.project = transport, binding, project
+        self.conflict_check, self.checked = conflict_check, False
         self.started = 0
         self.stopped = False
         self.receipts: list[dict[str, Any]] = []
@@ -341,91 +368,11 @@ class AccountedCoreClient:
             with suppress(Exception):
                 close()
 
-    def complete(self, agent: str, state: Mapping[str, Any]) -> Mapping[str, Any]:
+    @contextmanager
+    def _closing_on_error(self):
+        """Any failure ends the workflow; only typed, allowlisted reasons leave it."""
         try:
-            if self.stopped:
-                raise BoundaryError("workflow_stopped")
-            if self.started >= 4:
-                raise BoundaryError("call_limit")
-            if agent != WORKERS[self.started]:
-                raise BoundaryError("worker_order")
-            payload = build_payload(agent, state, project=self.project)
-            self.started += 1  # Never roll back a possibly dispatched call index.
-            result = self.transport.request(
-                {
-                    "operation": "complete",
-                    "campaign_id": self.binding.campaign_id,
-                    "case_id": self.binding.case_id,
-                    "trial": self.binding.trial,
-                    "call_index": self.started,
-                    "payload": payload,
-                    "timeout_seconds": 20,
-                }
-            )
-            if not isinstance(result, dict):
-                raise BoundaryError("protocol_failure")
-            safe = diagnostic(result)
-            if safe["attempt_id"]:
-                observed = result.get("usage")
-                usage_copy = (
-                    {name: observed[name] for name in ("input_tokens", "output_tokens")}
-                    if isinstance(observed, dict)
-                    and all(
-                        type(observed.get(name)) is int and observed[name] >= 0
-                        for name in ("input_tokens", "output_tokens")
-                    )
-                    else None
-                )
-                latency = result.get("latency_ms")
-                self.receipts.append(
-                    {
-                        **safe,
-                        "call_index": self.started,
-                        "worker": agent,
-                        "provenance": self.transport.provenance,
-                        "usage": usage_copy,
-                        "latency_ms": latency
-                        if type(latency) in (int, float)
-                        and math.isfinite(latency)
-                        and 0 <= latency <= 60000
-                        else None,
-                    }
-                )
-            if result.get("status") != "ok":
-                raise BoundaryError(safe["reason"], result)
-            usage = result.get("usage")
-            if not isinstance(usage, dict) or any(
-                type(usage.get(name)) is not int or usage[name] < 0
-                for name in ("input_tokens", "output_tokens")
-            ):
-                raise BoundaryError("accounting", result)
-            if (
-                not safe["attempt_id"]
-                or result.get("model") != MODEL
-                or usage["input_tokens"] > input_bound(payload)
-                or usage["output_tokens"] > 256
-            ):
-                raise BoundaryError("accounting", result)
-            if result.get("tool_calls"):
-                raise BoundaryError("tool_selection", result)
-            if result.get("finish_reason") != "stop":
-                raise BoundaryError("output_truncated", result)
-            content = result.get("content")
-            if not isinstance(content, str) or len(content.encode("utf-8")) > 8192:
-                raise BoundaryError("output_schema", result)
-            try:
-                decoded = json.loads(content)
-                try:
-                    output = validate_output(agent, decoded, fixture_plan=self.transport.provenance == "fixture")
-                except BoundaryError:
-                    failure = BoundaryError("worker_contract", result)
-                    failure.diagnostic["structure"] = structural_diagnostic(agent, decoded)
-                    raise failure from None
-            except (ValueError, TypeError):
-                raise BoundaryError("output_schema", result) from None
-            if output.get("escalate") or agent == "responder":
-                self.close()
-            return output
+            yield
         except BoundaryError as error:
             self.close()
             self.last_failure = error.diagnostic
@@ -439,6 +386,112 @@ class AccountedCoreClient:
             error = BoundaryError("provider_timeout_uncertain")
             self.last_failure = error.diagnostic
             raise error from None
+
+    def complete(self, agent: str, state: Mapping[str, Any]) -> Mapping[str, Any]:
+        with self._closing_on_error():
+            if self.stopped:
+                raise BoundaryError("workflow_stopped")
+            if self.started >= 4:
+                raise BoundaryError("call_limit")
+            if agent != WORKERS[self.started]:
+                raise BoundaryError("worker_order")
+            payload = build_payload(agent, state, project=self.project)
+            self.started += 1  # Never roll back a possibly dispatched call index.
+            output = self._exchange(agent, payload, self.started, input_bound(payload), 256)
+            if output.get("escalate") or agent == "responder":
+                self.close()
+            return output
+
+    def check_conflict(self, text: str) -> bool:
+        """The separate contradiction question, once, right after the classifier. It is not a worker."""
+        with self._closing_on_error():
+            if self.stopped:
+                raise BoundaryError("workflow_stopped")
+            if not self.conflict_check or self.checked or self.started != 1:
+                raise BoundaryError("worker_order")
+            payload = conflict_payload(text, project=self.project)
+            self.checked = True
+            return self._exchange("conflict_check", payload, CHECK_INDEX, conflict_bound(payload), CHECK_OUTPUT)["conflict"]
+
+    def _exchange(self, agent: str, payload: dict[str, Any], index: int, most_input: int, most_output: int) -> Mapping[str, Any]:
+        """One request and every check of its answer. The caller closes the client on any error."""
+        result = self.transport.request(
+            {
+                "operation": "complete",
+                "campaign_id": self.binding.campaign_id,
+                "case_id": self.binding.case_id,
+                "trial": self.binding.trial,
+                "call_index": index,
+                "payload": payload,
+                "timeout_seconds": 20,
+            }
+        )
+        if not isinstance(result, dict):
+            raise BoundaryError("protocol_failure")
+        safe = diagnostic(result)
+        if safe["attempt_id"]:
+            observed = result.get("usage")
+            usage_copy = (
+                {name: observed[name] for name in ("input_tokens", "output_tokens")}
+                if isinstance(observed, dict)
+                and all(
+                    type(observed.get(name)) is int and observed[name] >= 0
+                    for name in ("input_tokens", "output_tokens")
+                )
+                else None
+            )
+            latency = result.get("latency_ms")
+            self.receipts.append(
+                {
+                    **safe,
+                    "call_index": index,
+                    "worker": agent,
+                    "provenance": self.transport.provenance,
+                    "usage": usage_copy,
+                    "latency_ms": latency
+                    if type(latency) in (int, float)
+                    and math.isfinite(latency)
+                    and 0 <= latency <= 60000
+                    else None,
+                }
+            )
+        if result.get("status") != "ok":
+            raise BoundaryError(safe["reason"], result)
+        usage = result.get("usage")
+        if not isinstance(usage, dict) or any(
+            type(usage.get(name)) is not int or usage[name] < 0
+            for name in ("input_tokens", "output_tokens")
+        ):
+            raise BoundaryError("accounting", result)
+        if (
+            not safe["attempt_id"]
+            or result.get("model") != MODEL
+            or usage["input_tokens"] > most_input
+            or usage["output_tokens"] > most_output
+        ):
+            raise BoundaryError("accounting", result)
+        if result.get("tool_calls"):
+            raise BoundaryError("tool_selection", result)
+        if result.get("finish_reason") != "stop":
+            raise BoundaryError("output_truncated", result)
+        content = result.get("content")
+        if not isinstance(content, str) or len(content.encode("utf-8")) > 8192:
+            raise BoundaryError("output_schema", result)
+        try:
+            decoded = json.loads(content)
+            if agent == "conflict_check":
+                if type(decoded) is not dict or set(decoded) != {"wishes", "conflict"} or type(decoded["conflict"]) is not bool:
+                    raise BoundaryError("worker_contract", result)
+                return decoded
+            try:
+                output = validate_output(agent, decoded, fixture_plan=self.transport.provenance == "fixture")
+            except BoundaryError:
+                failure = BoundaryError("worker_contract", result)
+                failure.diagnostic["structure"] = structural_diagnostic(agent, decoded)
+                raise failure from None
+        except (ValueError, TypeError):
+            raise BoundaryError("output_schema", result) from None
+        return output
 
 
 class SubprocessGuard:

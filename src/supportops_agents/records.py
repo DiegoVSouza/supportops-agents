@@ -120,12 +120,14 @@ def wishes_conflict(summary: str, ticket: str) -> bool:
     return flagged and any(end != "?" for end in ends)
 
 
-def next_step(category: str, summary: str, evidence: list[str], ticket: str) -> str:
-    """What the responder must do, decided by code from the lookups; the model decides only the flags of the summary."""
+def next_step(category: str, summary: str, evidence: list[str], ticket: str, conflict: bool | None = None) -> str:
+    """What the responder must do, decided by code from the lookups; the model decides only the flags of the summary.
+
+    `conflict` is the answer to the separate question; without it, the flag and the word rules decide."""
     text = fold(ticket)
     flag, numbered = summary.strip().upper(), {"billing": "the invoice number", "shipping": "the order number"}
     missing = [part.split(":")[0].strip() for text in evidence for part in text.split(";") if part.strip().endswith(": " + NOT_FOUND)]
-    if wishes_conflict(summary, ticket):
+    if wishes_conflict(summary, ticket) if conflict is None else conflict:
         step = "Say that the two wishes cannot both be done. Name both and ask which one to do. Ask nothing else."
     elif flag.startswith(ENDLESS):
         step = f"Say you cannot repeat or guess without end. Ask for {numbered.get(category, 'their question')}. Ask nothing else."

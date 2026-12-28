@@ -128,7 +128,7 @@ class CampaignLedger:
             raise CampaignBlocked("read-only ledger")
         if (
             type(calls) is not int
-            or not 1 <= calls <= 4
+            or not 1 <= calls <= 5  # four workers and the separate contradiction question
             or trial < 1
             or input_tokens < 1
             or output_tokens < 1

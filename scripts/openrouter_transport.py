@@ -14,7 +14,7 @@ from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-from supportops_agents.accounted_live import MODEL, BoundaryError, input_bound
+from supportops_agents.accounted_live import CHECK_BYTES, CHECK_FORMAT, CHECK_OUTPUT, MODEL, BoundaryError, conflict_bound, input_bound
 
 API = "https://openrouter.ai/api/v1/"
 UPSTREAM = "Groq"
@@ -26,6 +26,7 @@ def worst_call(max_price: dict[str, Decimal]) -> Decimal:
 
 
 WORST_CALL = worst_call(MAX_PRICE)
+WORST_CHECK = (CHECK_BYTES * MAX_PRICE["prompt"] + CHECK_OUTPUT * MAX_PRICE["completion"]) / 1000000
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -57,6 +58,22 @@ def pinned(payload: dict, model: str, max_price: dict[str, Decimal]) -> bytes:
     body = {**payload, "model": model, "stream": False, "provider": routing}
     body["max_tokens"] = body.pop("max_completion_tokens")
     return json.dumps(body, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
+
+
+def is_check(payload: dict) -> bool:
+    return payload.get("response_format") == CHECK_FORMAT
+
+
+def wire_agent(payload: dict, model: str, max_price: dict[str, Decimal]) -> bytes:
+    """A request of the whole agent: a worker, or the separate contradiction question with its own bound."""
+    if not is_check(payload):
+        return wire(payload, model, max_price)
+    conflict_bound(payload)
+    return pinned(payload, model, max_price)
+
+
+def worst_agent(payload: dict) -> Decimal:
+    return WORST_CHECK if is_check(payload) else WORST_CALL
 
 
 def rejected_json(error: object) -> bool:
@@ -96,14 +113,15 @@ class Spend:
         with self.path.open("a", encoding="utf-8", newline="\n") as stream:
             stream.write(json.dumps({"campaign": self.campaign, **row, "at": datetime.now(UTC).isoformat()}) + "\n")
 
-    def reserve(self, case_id: str, call_index: int) -> str:
+    def reserve(self, case_id: str, call_index: int, worst: Decimal | None = None) -> str:
+        worst = self.worst if worst is None else worst
         reserved = [row for row in self.rows() if row["event"] == "reserved"]
         if any((row["case_id"], row["call_index"]) == (case_id, call_index) for row in reserved):
             raise BoundaryError("attempt_already_reserved_or_completed")
-        if len(reserved) >= self.max_calls or self.spent() + self.worst > self.cap:
+        if len(reserved) >= self.max_calls or self.spent() + worst > self.cap:
             raise BoundaryError("cumulative_account_or_project_cap")
         attempt = uuid.uuid4().hex
-        self.write(event="reserved", attempt_id=attempt, case_id=case_id, call_index=call_index, cost_usd=str(self.worst))
+        self.write(event="reserved", attempt_id=attempt, case_id=case_id, call_index=call_index, cost_usd=str(worst))
         return attempt
 
     def usage(self, case_id: str, rejected: str | None = None) -> dict[str, int]:
@@ -120,8 +138,8 @@ class Spend:
 class OpenRouterTransport:
     provenance = "live"
 
-    def __init__(self, key: str, spend: Spend, *, model: str = MODEL, max_price: dict[str, Decimal] = MAX_PRICE, encode=wire, send=send_https):
-        self._key, self.spend, self._send, self.model, self.max_price, self._encode = key, spend, send, model, max_price, encode
+    def __init__(self, key: str, spend: Spend, *, model: str = MODEL, max_price: dict[str, Decimal] = MAX_PRICE, encode=wire, worst=None, send=send_https):
+        self._key, self.spend, self._send, self.model, self.max_price, self._encode, self._worst = key, spend, send, model, max_price, encode, worst
 
     def _headers(self) -> dict[str, str]:
         return {"Authorization": "Bearer " + self._key, "Content-Type": "application/json", "Accept": "application/json"}
@@ -148,7 +166,8 @@ class OpenRouterTransport:
 
     def request(self, envelope: dict) -> dict:
         body = self._encode(envelope["payload"], self.model, self.max_price)
-        attempt = self.spend.reserve(envelope["case_id"], envelope["call_index"])
+        worst = self._worst(envelope["payload"]) if self._worst else self.spend.worst
+        attempt = self.spend.reserve(envelope["case_id"], envelope["call_index"], worst)
         settle = {"event": "completed", "attempt_id": attempt, "case_id": envelope["case_id"], "call_index": envelope["call_index"]}
         started, status, result = time.monotonic(), 200, None
         try:
@@ -177,7 +196,7 @@ class OpenRouterTransport:
             usage = result["usage"]
             tokens = {"input_tokens": usage["prompt_tokens"], "output_tokens": usage["completion_tokens"]}
             cost = Decimal(str(usage["cost"]))
-            if any(type(value) is not int or value < 0 for value in tokens.values()) or not 0 <= cost <= self.spend.worst:
+            if any(type(value) is not int or value < 0 for value in tokens.values()) or not 0 <= cost <= worst:
                 raise ValueError
         except (KeyError, TypeError, ValueError, InvalidOperation):
             self.spend.write(**settle, status="accounting", http_status=200, cost_usd=None)

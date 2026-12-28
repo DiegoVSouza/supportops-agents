@@ -24,7 +24,7 @@ for entry in (ROOT, ROOT / "src"):
 
 from scripts import task_grader as tg  # noqa: E402
 from scripts.grader_check import written_answer  # noqa: E402
-from supportops_agents.accounted_live import build_payload, input_bound  # noqa: E402
+from supportops_agents.accounted_live import BoundaryError, build_payload, conflict_payload, input_bound  # noqa: E402
 from supportops_agents.records import CLASSIFIER_STEP, CONFLICT, ENDLESS, SyntheticRecords, fold, has_record, next_step  # noqa: E402
 
 VERSION = "p01-holdout-v2"
@@ -126,6 +126,10 @@ def problems(folder: Path) -> list[tuple[str, str]]:
                     *(("responder", {"kb_context": evidence[0], "billing_context": evidence[1], "next_step": step}) for step in steps)]
         if any(input_bound(build_payload(agent, {"ticket": ticket, **extra})) > 2048 for agent, extra in requests):
             found.append((name, "ticket too long"))
+        try:
+            conflict_payload(case["input"])
+        except BoundaryError:
+            found.append((name, "ticket too long for the contradiction question"))
         failed = tg.grade(case, written_answer(case, references[name], source), records)
         found += [(name, f"the reference answer fails: {label}") for label in failed]
     return found

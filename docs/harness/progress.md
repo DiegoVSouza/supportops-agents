@@ -184,3 +184,5 @@ Phase 090 (2026-12-28, offline): grader v7 with more words for contradictions ac
 Phase 091 (2026-12-28, offline): the blind reviewer now decides contradiction answers that grader v6 fails only with `task_not_done`; fixed before the holdout is opened. Paid holdout package ready (root phase 099), not authorized. A pass is very unlikely with candidate v13: three critical refund contradictions must all be right. See phase 091 VERIFY.
 
 Phase 092 (2026-12-28, live, 192 paid calls through OpenRouter, USD 0.0372): a separate contradiction question with medium reasoning found 30 of 32 contradictions with `gpt-oss-20b` (1 false) and 32 of 32 with `gpt-oss-120b` (0 false), against 9 of 32 (5 false) for the current question. Passed; the 20b version goes into the agent. See phase 092 VERIFY.
+
+Phase 093 (2026-12-28, offline): candidate v14 asks the tested contradiction question after the classifier, one more call per ticket, only in campaigns that list it. 280 tests, exit 0; sealed check valid. Effect on whole answers PENDING. See phase 093 VERIFY.
