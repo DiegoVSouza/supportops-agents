@@ -1,0 +1,125 @@
+{
+  "source": "p01-synthetic-records",
+  "source_version": "records-dev-v8",
+  "synthetic": true,
+  "customers": [
+    "syn-k01",
+    "syn-k02",
+    "syn-k03",
+    "syn-k04",
+    "syn-k05",
+    "syn-k06",
+    "syn-k07"
+  ],
+  "invoices": [
+    {
+      "id": "INV-SYN-821",
+      "customer": "syn-k01",
+      "date": "2026-10-03",
+      "amount": "$58.20",
+      "item": "Bath towels",
+      "status": "paid",
+      "payment_ref": "PAY-SYN-981"
+    },
+    {
+      "id": "INV-SYN-822",
+      "customer": "syn-k01",
+      "date": "2026-12-14",
+      "amount": "$112.40",
+      "item": "Bookshelf",
+      "status": "open",
+      "payment_ref": null
+    },
+    {
+      "id": "INV-SYN-823",
+      "customer": "syn-k02",
+      "date": "2026-11-08",
+      "amount": "$19.60",
+      "item": "Luminária",
+      "status": "paid",
+      "payment_ref": "PAY-SYN-983"
+    }
+  ],
+  "orders": [
+    {
+      "id": "ORD-SYN-132",
+      "customer": "syn-k04",
+      "item": "Violão infantil",
+      "status": "in transit",
+      "dispatched": "2026-12-19",
+      "delivered": null,
+      "delivered_to": null,
+      "tracking": "TRK-SYN-132"
+    },
+    {
+      "id": "ORD-SYN-133",
+      "customer": "syn-k05",
+      "item": "Camping stove",
+      "status": "delivered",
+      "dispatched": "2026-12-10",
+      "delivered": "2026-12-15",
+      "delivered_to": "neighbour",
+      "tracking": "TRK-SYN-133"
+    },
+    {
+      "id": "ORD-SYN-134",
+      "customer": "syn-k06",
+      "item": "Tapete",
+      "status": "preparing",
+      "dispatched": null,
+      "delivered": null,
+      "delivered_to": null,
+      "tracking": "TRK-SYN-134"
+    }
+  ],
+  "policies": [
+    {
+      "id": "POL-ENGRAVEFIX",
+      "language": "en",
+      "title": "Engraving correction deadline",
+      "text": "An engraving mistake can be reported up to 12 days after delivery."
+    },
+    {
+      "id": "POL-ENGRAVEFIX",
+      "language": "pt-BR",
+      "title": "Prazo para correção de gravação",
+      "text": "Um erro de gravação pode ser informado em até 12 dias após a entrega."
+    },
+    {
+      "id": "POL-FURNITURE",
+      "language": "en",
+      "title": "Furniture collection time",
+      "text": "Old furniture is collected within 9 days."
+    },
+    {
+      "id": "POL-FURNITURE",
+      "language": "pt-BR",
+      "title": "Prazo de coleta de móveis usados",
+      "text": "Os móveis usados são coletados em até 9 dias."
+    },
+    {
+      "id": "POL-PRICEMATCH",
+      "language": "en",
+      "title": "Price match request",
+      "text": "A price match can be requested up to 6 days after the purchase."
+    },
+    {
+      "id": "POL-PRICEMATCH",
+      "language": "pt-BR",
+      "title": "Pedido de cobertura de preço",
+      "text": "A cobertura de preço pode ser pedida em até 6 dias após a compra."
+    },
+    {
+      "id": "POL-RECYCLE",
+      "language": "en",
+      "title": "Battery recycling boxes",
+      "text": "Battery boxes are emptied every 2 weeks."
+    },
+    {
+      "id": "POL-RECYCLE",
+      "language": "pt-BR",
+      "title": "Caixas de reciclagem de pilhas",
+      "text": "As caixas de pilhas são esvaziadas a cada 2 semanas."
+    }
+  ]
+}

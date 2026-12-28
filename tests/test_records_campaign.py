@@ -12,6 +12,7 @@ from scripts import campaign_execution as ex
 from scripts import diagnostic_review as review
 from scripts import run_live_campaign as cli
 from scripts import task_grader as tg
+from scripts.openrouter_transport import WORST_CALL, OpenRouterTransport, Spend
 from supportops_agents.accounted_live import WORKERS, AccountedCoreClient, WorkflowBinding, build_payload, input_bound
 from supportops_agents.records import CLASSIFIER_STEP, CONFLICT, ENDLESS, MAX_BYTES, SyntheticRecords, has_record, next_step
 
@@ -20,9 +21,9 @@ DATA = ROOT / "evals/datasets/records-dev-v1"
 CASES, RECORDS = tg.load(DATA)
 SOURCE = SyntheticRecords(DATA / "records.json")
 NAME = "p01-records-dev-v1"
-OLDER = (DATA, ROOT / "evals/datasets/records-dev-v2", ROOT / "evals/datasets/records-dev-v3", ROOT / "evals/datasets/records-dev-v4", ROOT / "evals/datasets/records-dev-v5", ROOT / "evals/datasets/records-dev-v6")
-NEW = "p01-records-dev-v7"
-NEW_DATA = ROOT / "evals/datasets/records-dev-v7"
+OLDER = (DATA, ROOT / "evals/datasets/records-dev-v2", ROOT / "evals/datasets/records-dev-v3", ROOT / "evals/datasets/records-dev-v4", ROOT / "evals/datasets/records-dev-v5", ROOT / "evals/datasets/records-dev-v6", ROOT / "evals/datasets/records-dev-v7")
+NEW = "p01-records-dev-v8"
+NEW_DATA = ROOT / "evals/datasets/records-dev-v8"
 
 
 class Recorder(ex.ReferenceTransport):
@@ -141,19 +142,21 @@ class NewTicketsCampaignTests(unittest.TestCase):
         self.assertEqual(owner["allocations"][NEW], {
             "stage": "development", "case_ids": [c["case_id"] for c in ex.ordered_cases(self.cases)], "trials_per_case": 1, "max_trials": 24})
         self.assertEqual((ex.AUTHORIZATION_IDS[NEW], ex.AUTHORIZATION),
-                         ("p01-records-dev-089-v1", ".planning/llm-live-readiness/phases/089-p01-records-dev-v7/AUTHORIZATION.json"))
+                         ("p01-records-dev-098-v1", ".planning/llm-live-readiness/phases/098-p01-records-dev-v8/AUTHORIZATION.json"))
         frozen = ex.guard_file_set(ROOT, ROOT.parents[1])
-        self.assertIn("projects/p01/evals/datasets/records-dev-v7/records.json", frozen)
+        self.assertIn("projects/p01/evals/datasets/records-dev-v8/records.json", frozen)
         self.assertNotIn("projects/p01/evals/datasets/records-dev-v1/records.json", frozen)
 
     def test_the_runner_and_the_boundary_share_the_call_cap_the_owner_approved(self) -> None:
         source = (ROOT / "src/supportops_agents/accounted_live.py").read_text(encoding="utf-8")
-        self.assertEqual(ex.LEDGER_CAPS["requests"], 1500)
-        self.assertIn('row["reserved_calls"] for row in latest.values()) > 1500', source)
+        self.assertEqual(ex.LEDGER_CAPS["requests"], 1596)
+        self.assertIn('row["reserved_calls"] for row in latest.values()) > 1596', source)
 
     def test_tickets_and_records_are_new_and_copy_no_prompt_text(self) -> None:
         older = [tg.load(folder) for folder in OLDER]
         old = {c["input"].casefold() for cases, _ in older for c in cases}
+        for folder in ("wish-question-v1", "wish-question-v2"):
+            old |= {row["input"].casefold() for row in ex.read_jsonl(ROOT / "evals/datasets" / folder / "cases.jsonl")}
         prompt = ((ROOT / "agent/prompts/live-core.md").read_text(encoding="utf-8") + (ROOT / "src/supportops_agents/records.py").read_text(encoding="utf-8")).casefold()
         for case in self.cases:
             self.assertNotIn(case["input"].casefold(), old)
@@ -174,13 +177,13 @@ class NewTicketsCampaignTests(unittest.TestCase):
     def test_rejected_model_json_fails_one_case_and_the_run_goes_on(self) -> None:
         class Rejecting(Recorder):
             def request(self, envelope):
-                if envelope["case_id"] != "p01-rc7-002":
+                if envelope["case_id"] != "p01-rc8-002":
                     return super().request(envelope)
                 return {"status": "INCOMPLETE", "reason": "output_schema", "http_status": self.status,
                         "provider_error_code": "json_validate_failed", "attempt_id": "2" * 32}
 
             def usage_for(self, case_id, rejected=None):
-                if case_id != "p01-rc7-002":
+                if case_id != "p01-rc8-002":
                     return super().usage_for(case_id)
                 if rejected != "2" * 32:
                     raise ex.ExecutionBlocked("uncertain_or_failed_provider_attempt")
@@ -233,11 +236,57 @@ class NewTicketsCampaignTests(unittest.TestCase):
             report = ex.build_report(self.cases, out, provenance="fixture")
             failed = {t["case_id"]: t["errors"] for t in ex.read_jsonl(out / "trials.jsonl") if t["errors"]}
             self.assertEqual((failed, report["live_model"]["passed"], report["dataset"]), ({}, 24, NEW))
-            self.assertNotIn("p01-rc7-", " ".join(transport.sent))
+            self.assertNotIn("p01-rc8-", " ".join(transport.sent))
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(review.main(["sheet", "--run-dir", str(out)]), 0)
             sheet = (out / "review.md").read_text(encoding="utf-8")
             self.assertEqual(len(review.read_marks(sheet.replace(review.MARK, review.MARK + " boa"))), 24)
+
+    def paid_run(self, folder: Path, broken: dict[int, dict]) -> tuple[Path, list, ex.PaidTrialRunner]:
+        """The paid path with a local sender: labelled fixture, no network. `broken` maps a call number to a provider answer."""
+        fixture = ex.ReferenceTransport({c["case_id"]: c for c in self.cases}, ROOT / ex.RECORDS_CAMPAIGNS[NEW][1])
+        by_text = {c["input"]: c["case_id"] for c in self.cases}
+        sent: list = []
+
+        def send(request, timeout):
+            sent.append(json.loads(request.data))
+            if len(sent) in broken:
+                return io.BytesIO(json.dumps(broken[len(sent)]).encode())
+            case_id = by_text[json.loads(sent[-1]["messages"][1]["content"])["input"]["ticket"]["description"]]
+            answer = fixture.request({"case_id": case_id, "payload": sent[-1]})
+            return io.BytesIO(json.dumps({"model": ex.MODEL, "provider": "Groq", "usage": {"prompt_tokens": 120, "completion_tokens": 40, "cost": 0.00005},
+                                          "choices": [{"finish_reason": "stop", "message": {"content": answer["content"]}}]}).encode())
+
+        calls, usd = ex.PAID_CAMPAIGNS[NEW]
+        runner = ex.PaidTrialRunner(ROOT, OpenRouterTransport("test-key", Spend(folder / "spend.jsonl", NEW, usd, calls), send=send), self.source)
+        ex.execute_campaign(cases=self.cases, runner=runner, out_dir=folder, ledger_path=folder / "l.sqlite", usage_reader=runner.usage,
+                            max_trials=24, min_gap_seconds=0, sleep=lambda _s: None, records=self.records)
+        return folder, sent, runner
+
+    def test_the_paid_path_runs_every_case_and_grades_rejected_json(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            out, sent, runner = self.paid_run(Path(temp), {2: {"error": {"code": 400, "metadata": {"provider_code": "json_validate_failed"}}}})
+            trials = ex.read_jsonl(out / "trials.jsonl")
+            self.assertEqual((len(trials), [t["case_id"] for t in trials if not t["pass"]], trials[0]["errors"]), (24, ["p01-rc8-001"], ["contract_failure"]))
+            self.assertEqual({t["provenance"] for t in trials}, {"live"})
+            self.assertLessEqual(len(sent), 96)
+            self.assertTrue(all(body["provider"]["only"] == ["groq"] for body in sent))
+            self.assertLess(runner.transport.spend.spent(), ex.PAID_CAMPAIGNS[NEW][1])
+
+    def test_another_paid_failure_stops_without_replay(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaises(ex.ExecutionBlocked):
+                self.paid_run(Path(temp), {6: {"error": {"code": 429}}})
+            self.assertEqual(len(ex.read_jsonl(Path(temp) / "trials.jsonl")), 1)
+            self.assertFalse(json.loads((Path(temp) / "stop.json").read_text())["replay_allowed"])
+
+    def test_only_a_paid_campaign_can_be_paid(self) -> None:
+        self.assertEqual(set(ex.PAID_CAMPAIGNS), {NEW})
+        ex.use_campaign(ex.HOLDOUT2_CAMPAIGN)
+        with self.assertRaisesRegex(ex.ExecutionBlocked, "not_authorized_for_paid"):
+            ex.paid_runner(ROOT, ROOT.parents[1], Path("unused"), None)
+        calls, usd = ex.PAID_CAMPAIGNS[NEW]
+        self.assertLessEqual(calls * WORST_CALL, usd)
 
 
 if __name__ == "__main__":

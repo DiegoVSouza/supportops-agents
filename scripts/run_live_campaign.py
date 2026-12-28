@@ -432,14 +432,20 @@ def execute_development(args: argparse.Namespace) -> int:
             sys.path.insert(0, str(lab / "scripts/harness"))
             from live_free_account import machine_lease
 
-            runner, reader = ex.LiveTrialRunner(ROOT, source), ex.root_usage_reader(ROOT, ex.CAMPAIGN)
+            if args.execute_paid:
+                runner = ex.paid_runner(ROOT, lab, live_dir.parent / "openrouter-spend.jsonl", source)
+                reader = runner.usage
+            elif campaign in ex.PAID_CAMPAIGNS:
+                raise ex.ExecutionBlocked("campaign_is_paid_only")
+            else:
+                runner, reader = ex.LiveTrialRunner(ROOT, source), ex.root_usage_reader(ROOT, ex.CAMPAIGN)
             lock = machine_lease(lab / ".runtime/llm-live-readiness/campaign.lock")
             out_dir, ledger_path, provenance = live_dir, ROOT / "artifacts/evals/live/ledger.sqlite", "live"
         try:
             progress = ex.execute_campaign(
                 cases=cases, runner=runner, out_dir=out_dir, ledger_path=ledger_path, usage_reader=reader,
                 max_trials=args.max_trials, lock=lock, records=records,
-                min_gap_seconds=0 if provenance == "fixture" else 75.0,
+                min_gap_seconds=0 if provenance == "fixture" else 5.0 if args.execute_paid else 75.0,
                 sleep=(lambda _seconds: None) if provenance == "fixture" else time.sleep,
             )
         finally:
@@ -468,13 +474,14 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--freeze", action="store_true", help="write the manifest that binds the committed sources")
     parser.add_argument("--execute-free", action="store_true", help="live Groq trials through the root account")
+    parser.add_argument("--execute-paid", action="store_true", help="paid trials through OpenRouter, only for a campaign with a paid authorization")
     parser.add_argument("--execute-fixture", action="store_true", help="plumbing run with a no-network oracle transport")
-    parser.add_argument("--campaign", choices=("p01-dev-v1", "p01-dev-v2", "p01-dev-v3", "p01-dev-v4", "p01-dev-v5", "p01-diag-v1", "p01-records-dev-v1", "p01-records-dev-v2", "p01-records-dev-v3", "p01-records-dev-v4", "p01-records-dev-v5", "p01-records-dev-v6", "p01-records-dev-v7", "p01-holdout-v1", "p01-holdout-v2"), help="sealed campaign for --freeze and --execute-*; default p01-dev-v1")
+    parser.add_argument("--campaign", choices=("p01-dev-v1", "p01-dev-v2", "p01-dev-v3", "p01-dev-v4", "p01-dev-v5", "p01-diag-v1", "p01-records-dev-v1", "p01-records-dev-v2", "p01-records-dev-v3", "p01-records-dev-v4", "p01-records-dev-v5", "p01-records-dev-v6", "p01-records-dev-v7", "p01-records-dev-v8", "p01-holdout-v1", "p01-holdout-v2"), help="sealed campaign for --freeze and --execute-*; default p01-dev-v1")
     parser.add_argument("--max-trials", type=int, default=0)
     parser.add_argument("--output-dir", type=Path)
     args = parser.parse_args(argv)
-    if args.freeze or args.execute_free or args.execute_fixture:
-        if args.dry_run or args.resume is not None or (args.execute_free and args.execute_fixture):
+    if args.freeze or args.execute_free or args.execute_paid or args.execute_fixture:
+        if args.dry_run or args.resume is not None or args.execute_free + args.execute_paid + args.execute_fixture > 1:
             print(json.dumps({"status": "INCOMPLETE", "reason": "conflicting_options"}))
             return 2
         return execute_development(args)

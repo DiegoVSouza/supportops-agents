@@ -1,4 +1,4 @@
-"""Paid classifier calls through OpenRouter, pinned to Groq, for one authorized campaign at a time (root phases 096 and 097).
+"""Paid model calls through OpenRouter, pinned to Groq, for one authorized campaign at a time (root phases 096 to 098).
 
 The worst cost of a call is written to an append-only spend file before it is sent. No request text, model text or key is ever written.
 """
@@ -113,6 +113,8 @@ class Spend:
 
 
 class OpenRouterTransport:
+    provenance = "live"
+
     def __init__(self, key: str, spend: Spend, *, model: str = MODEL, max_price: dict[str, Decimal] = MAX_PRICE, send=send_https):
         self._key, self.spend, self._send, self.model, self.max_price = key, spend, send, model, max_price
 

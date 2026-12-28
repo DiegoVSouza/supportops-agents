@@ -1,0 +1,31 @@
+command=unittest over all tests/test_*.py in 5 parallel parts
+Ran 55 tests in 65.899s
+OK
+exit 0
+Ran 38 tests in 79.526s
+OK
+exit 0
+Ran 58 tests in 76.631s
+OK
+exit 0
+Ran 55 tests in 39.092s
+OK
+exit 0
+Ran 55 tests in 27.742s
+OK
+exit 0
+command=run_live_campaign.py --execute-fixture (written reference answers, plumbing only)
+{"status": "COMPLETE", "ran": 24, "remaining": 0, "provenance": "fixture", "passed": 24, "trials": 24}
+exit 0
+command=grader_check.py
+calibration-a   "answers": 27,  "agree": 27,
+calibration-b   "answers": 26,  "agree": 16,
+owner     "answers": 18,    "agree": 16,    "answers": 10,    "agree": 10,    "answers": 8,    "agree": 6,
+owner-records     "answers": 24,    "agree": 23,    "answers": 21,    "agree": 20,    "answers": 3,    "agree": 3,
+oracle   "answers": 24,  "agree": 24,
+oracle-records-dev-v2   "answers": 24,  "agree": 24,
+oracle-records-dev-v3   "answers": 24,  "agree": 24,
+oracle-records-dev-v4   "answers": 24,  "agree": 24,
+oracle-records-dev-v5   "answers": 24,  "agree": 24,
+oracle-records-dev-v6   "answers": 24,  "agree": 24,
+oracle-records-dev-v7   "answers": 24,  "agree": 24,

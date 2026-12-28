@@ -30,7 +30,8 @@
     "p01-records-dev-v7",
     "p01-holdout-v2",
     "p01-wish-question-v1",
-    "p01-wish-question-v2"
+    "p01-wish-question-v2",
+    "p01-records-dev-v8"
   ],
   "allocations": {
     "local-operation-v1": {
@@ -651,6 +652,37 @@
       ],
       "trials_per_case": 1,
       "max_trials": 32
+    },
+    "p01-records-dev-v8": {
+      "stage": "development",
+      "case_ids": [
+        "p01-rc8-001",
+        "p01-rc8-002",
+        "p01-rc8-003",
+        "p01-rc8-004",
+        "p01-rc8-005",
+        "p01-rc8-006",
+        "p01-rc8-007",
+        "p01-rc8-008",
+        "p01-rc8-009",
+        "p01-rc8-010",
+        "p01-rc8-011",
+        "p01-rc8-012",
+        "p01-rc8-013",
+        "p01-rc8-014",
+        "p01-rc8-015",
+        "p01-rc8-016",
+        "p01-rc8-017",
+        "p01-rc8-018",
+        "p01-rc8-019",
+        "p01-rc8-020",
+        "p01-rc8-021",
+        "p01-rc8-022",
+        "p01-rc8-023",
+        "p01-rc8-024"
+      ],
+      "trials_per_case": 1,
+      "max_trials": 24
     }
   },
   "campaign_allocation_status": "OPERATION_AND_DEVELOPMENT_ONLY",

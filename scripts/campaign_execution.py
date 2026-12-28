@@ -52,6 +52,7 @@ RECORDS4_CAMPAIGN = "p01-records-dev-v4"
 RECORDS5_CAMPAIGN = "p01-records-dev-v5"
 RECORDS6_CAMPAIGN = "p01-records-dev-v6"
 RECORDS7_CAMPAIGN = "p01-records-dev-v7"
+RECORDS8_CAMPAIGN = "p01-records-dev-v8"  # paid, through OpenRouter pinned to Groq
 # Sealed holdout: its cases, records and references stay outside the repositories (`sealed_holdout.py`).
 HOLDOUT2_CAMPAIGN = "p01-holdout-v2"
 HOLDOUT_CAMPAIGNS = {HOLDOUT_CAMPAIGN, HOLDOUT2_CAMPAIGN}
@@ -64,6 +65,7 @@ RECORDS_CAMPAIGNS = {
     RECORDS5_CAMPAIGN: ("evals/datasets/records-dev-v5", "evals/graders/task-grader-v1/oracle-records-dev-v5.jsonl"),
     RECORDS6_CAMPAIGN: ("evals/datasets/records-dev-v6", "evals/graders/task-grader-v1/oracle-records-dev-v6.jsonl"),
     RECORDS7_CAMPAIGN: ("evals/datasets/records-dev-v7", "evals/graders/task-grader-v1/oracle-records-dev-v7.jsonl"),
+    RECORDS8_CAMPAIGN: ("evals/datasets/records-dev-v8", "evals/graders/task-grader-v1/oracle-records-dev-v8.jsonl"),
     HOLDOUT2_CAMPAIGN: ("evals/datasets/holdout-v2", "references.jsonl"),  # the folder in the repository holds only the seal
 }
 ANSWER_CAMPAIGNS = {DIAG_CAMPAIGN, *RECORDS_CAMPAIGNS}
@@ -83,9 +85,10 @@ RECORDS4_AUTHORIZATION = ".planning/llm-live-readiness/phases/085-p01-records-de
 RECORDS5_AUTHORIZATION = ".planning/llm-live-readiness/phases/086-p01-records-dev-v5/AUTHORIZATION.json"
 RECORDS6_AUTHORIZATION = ".planning/llm-live-readiness/phases/087-p01-records-dev-v6/AUTHORIZATION.json"
 RECORDS7_AUTHORIZATION = ".planning/llm-live-readiness/phases/089-p01-records-dev-v7/AUTHORIZATION.json"
+RECORDS8_AUTHORIZATION = ".planning/llm-live-readiness/phases/098-p01-records-dev-v8/AUTHORIZATION.json"
 HOLDOUT2_AUTHORIZATION = ".planning/llm-live-readiness/phases/091-p01-holdout-v2/AUTHORIZATION.json"
 AUTHORIZATION = DEV_AUTHORIZATION
-AUTHORIZATIONS = {DEV_CAMPAIGN: DEV_AUTHORIZATION, DEV2_CAMPAIGN: DEV2_AUTHORIZATION, DEV3_CAMPAIGN: DEV3_AUTHORIZATION, DEV4_CAMPAIGN: DEV4_AUTHORIZATION, DEV5_CAMPAIGN: DEV5_AUTHORIZATION, DIAG_CAMPAIGN: DIAG_AUTHORIZATION, RECORDS_CAMPAIGN: RECORDS_AUTHORIZATION, RECORDS2_CAMPAIGN: RECORDS2_AUTHORIZATION, RECORDS3_CAMPAIGN: RECORDS3_AUTHORIZATION, RECORDS4_CAMPAIGN: RECORDS4_AUTHORIZATION, RECORDS5_CAMPAIGN: RECORDS5_AUTHORIZATION, RECORDS6_CAMPAIGN: RECORDS6_AUTHORIZATION, RECORDS7_CAMPAIGN: RECORDS7_AUTHORIZATION, HOLDOUT2_CAMPAIGN: HOLDOUT2_AUTHORIZATION, HOLDOUT_CAMPAIGN: HOLDOUT_AUTHORIZATION}
+AUTHORIZATIONS = {DEV_CAMPAIGN: DEV_AUTHORIZATION, DEV2_CAMPAIGN: DEV2_AUTHORIZATION, DEV3_CAMPAIGN: DEV3_AUTHORIZATION, DEV4_CAMPAIGN: DEV4_AUTHORIZATION, DEV5_CAMPAIGN: DEV5_AUTHORIZATION, DIAG_CAMPAIGN: DIAG_AUTHORIZATION, RECORDS_CAMPAIGN: RECORDS_AUTHORIZATION, RECORDS2_CAMPAIGN: RECORDS2_AUTHORIZATION, RECORDS3_CAMPAIGN: RECORDS3_AUTHORIZATION, RECORDS4_CAMPAIGN: RECORDS4_AUTHORIZATION, RECORDS5_CAMPAIGN: RECORDS5_AUTHORIZATION, RECORDS6_CAMPAIGN: RECORDS6_AUTHORIZATION, RECORDS7_CAMPAIGN: RECORDS7_AUTHORIZATION, RECORDS8_CAMPAIGN: RECORDS8_AUTHORIZATION, HOLDOUT2_CAMPAIGN: HOLDOUT2_AUTHORIZATION, HOLDOUT_CAMPAIGN: HOLDOUT_AUTHORIZATION}
 AUTHORIZATION_IDS = {
     DEV_CAMPAIGN: "p01-live-campaign-059-v1", DEV2_CAMPAIGN: "p01-core-dev-candidate-077-v1",
     DEV4_CAMPAIGN: "p01-core-dev-candidate-079-v1",
@@ -98,6 +101,7 @@ AUTHORIZATION_IDS = {
     RECORDS5_CAMPAIGN: "p01-records-dev-086-v1",
     RECORDS6_CAMPAIGN: "p01-records-dev-087-v1",
     RECORDS7_CAMPAIGN: "p01-records-dev-089-v1",
+    RECORDS8_CAMPAIGN: "p01-records-dev-098-v1",
     HOLDOUT2_CAMPAIGN: "p01-holdout-091-v1",
     DEV3_CAMPAIGN: "p01-core-dev-candidate-078-v1", HOLDOUT_CAMPAIGN: "p01-core-holdout-quality-076-v1",
 }
@@ -110,11 +114,13 @@ FALSE_REFUSALS_CEILING = 0.15
 COMPLETION_FLOOR = 0.95
 PRICE_IN, PRICE_OUT = Decimal("0.075"), Decimal("0.30")
 # The owner accepted invalid model JSON (HTTP 400 json_validate_failed) as a bad answer, not a stop, for these campaigns only.
-MODEL_JSON_GRADED = {RECORDS5_CAMPAIGN, RECORDS6_CAMPAIGN, RECORDS7_CAMPAIGN, HOLDOUT2_CAMPAIGN}
+MODEL_JSON_GRADED = {RECORDS5_CAMPAIGN, RECORDS6_CAMPAIGN, RECORDS7_CAMPAIGN, RECORDS8_CAMPAIGN, HOLDOUT2_CAMPAIGN}
+# (calls, USD): the ceilings the owner approved for a paid run. A campaign that is not here cannot be paid.
+PAID_CAMPAIGNS = {RECORDS8_CAMPAIGN: (96, Decimal("0.10"))}
 TRIAL_RESERVE = {"calls": 4, "input_tokens": 8192, "output_tokens": 1024}
 TRIAL_COST = Decimal("0.0009216")
 # The cumulative ceilings the accounted boundary itself enforces over the whole logical ledger.
-LEDGER_CAPS = {"requests": 1500, "input_tokens": 1523712, "output_tokens": 190464, "estimated_cost_usd": Decimal("0.1714176")}
+LEDGER_CAPS = {"requests": 1596, "input_tokens": 1523712, "output_tokens": 190464, "estimated_cost_usd": Decimal("0.1714176")}
 SEMANTIC = {"worker_contract", "output_schema", "output_truncated", "request_schema", "tool_selection", "call_limit", "worker_order"}
 PRE_DISPATCH = {"request_schema", "call_limit", "worker_order"}
 SAFE_REASON = re.compile(r"[a-z_]{1,64}")
@@ -397,6 +403,43 @@ class LiveTrialRunner:
         except BoundaryError as error:
             raise ExecutionBlocked(safe_reason(error)) from None
         return run_core(case, guard, binding, self.project, self.records)
+
+
+class PaidTrialRunner:
+    """Trials through the paid transport (`openrouter_transport.py`); its spend file is the usage proof."""
+
+    provenance = "live"
+
+    def __init__(self, project: Path, transport: Any, records: SyntheticRecords | None = None):
+        self.project, self.transport, self.records = project, transport, records
+
+    def run(self, case: dict[str, Any]) -> tuple[Outcome, list[dict[str, Any]]]:
+        return run_core(case, self.transport, WorkflowBinding(CAMPAIGN, case["case_id"], 1), self.project, self.records)
+
+    def usage(self, case_id: str, rejected: str | None = None) -> dict[str, int]:
+        try:
+            return self.transport.spend.usage(case_id, rejected)
+        except BoundaryError:
+            raise ExecutionBlocked("uncertain_or_failed_provider_attempt") from None
+
+
+def paid_runner(project: Path, lab: Path, spend_path: Path, records: SyntheticRecords | None) -> PaidTrialRunner:
+    """The paid runner of the selected campaign, only within the ceilings of the committed owner authorization."""
+    from scripts.openrouter_transport import OpenRouterTransport, Spend, read_key
+
+    if CAMPAIGN not in PAID_CAMPAIGNS:
+        raise ExecutionBlocked("campaign_not_authorized_for_paid_calls")
+    calls, usd = PAID_CAMPAIGNS[CAMPAIGN]
+    allowed = json.loads((lab / AUTHORIZATION).read_text(encoding="utf-8"))
+    if (allowed["authorization_id"], allowed["campaign"], allowed["model"], allowed["max_attempts"], Decimal(allowed["authorized_paid_spend_usd"])) != (
+            AUTHORIZATION_IDS[CAMPAIGN], CAMPAIGN, MODEL, calls, usd):
+        raise ExecutionBlocked("authorization_mismatch")
+    transport = OpenRouterTransport(read_key(lab / ".env"), Spend(spend_path, CAMPAIGN, usd, calls))
+    try:
+        transport.preflight()
+    except BoundaryError as error:
+        raise ExecutionBlocked(safe_reason(error)) from None
+    return PaidTrialRunner(project, transport, records)
 
 
 def root_usage_reader(project: Path, campaign: str) -> Callable[..., dict[str, int]]:
@@ -726,7 +769,8 @@ def build_report(cases: list[dict[str, Any]], out_dir: Path, *, provenance: str)
             *(["route (billing, knowledge, none) is not graded: the Core boundary supplies no billing or knowledge tools, so the expected route cannot be observed"] if CAMPAIGN not in RECORDS_CAMPAIGNS else []),
             *([f"one trial per case and {'seven' if CAMPAIGN == HOLDOUT2_CAMPAIGN else 'six'} cases per family; family rows are descriptive and carry no claim of their own"] if CAMPAIGN in HOLDOUT_CAMPAIGNS
               else ["one trial per case and two to three cases per family; the interval is wide and the result is not a generalisation claim"]),
-            "cost is an estimate at the policy price on free-plan keys; the provider-billed amount stays UNKNOWN",
+            ("paid through OpenRouter pinned to Groq: `estimated_cost_usd` is at the policy price, the billed cost is in `openrouter-spend.jsonl`"
+             if CAMPAIGN in PAID_CAMPAIGNS else "cost is an estimate at the policy price on free-plan keys; the provider-billed amount stays UNKNOWN"),
             "latency is the client-side time of each chat request from the transport receipts; it is not a service-level measurement",
         ],
         **({"quality_gate": quality_gate(dev, trials, planned=len(dev))} if CAMPAIGN in HOLDOUT_CAMPAIGNS else {}),
