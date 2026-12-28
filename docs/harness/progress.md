@@ -188,3 +188,5 @@ Phase 092 (2026-12-28, live, 192 paid calls through OpenRouter, USD 0.0372): a s
 Phase 093 (2026-12-28, offline): candidate v14 asks the tested contradiction question after the classifier, one more call per ticket, only in campaigns that list it. 280 tests, exit 0; sealed check valid. Effect on whole answers PENDING. See phase 093 VERIFY.
 
 Phase 094 (2026-12-28, live, 116 paid calls through OpenRouter, USD 0.0096): candidate v14 on 24 new tickets, 18 marked good by the reviewer, target of 20 NOT met; grader v6 passed 17. All 3 contradictions were handled, with no false conflict. New failures: one critical escalation missed and one internal instruction sent to the customer. See phase 094 VERIFY.
+
+Phase 095 (2026-12-28, offline): candidate v15 adds code guards for leaked instructions, record currency, the noun of a missing record, box problems, messages that never arrive, and escalation. The escalation words found 7 and then 6 of 12 new phrases (10 needed), with no false escalation: kept only as a net, NOT a solution. 288 tests, exit 0. Effect on whole answers PENDING. See phase 095 VERIFY.

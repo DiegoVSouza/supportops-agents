@@ -1,0 +1,21 @@
+command=unittest over all tests/test_*.py in 6 parallel parts, sealed check
+Ran 65 tests in 15.819s
+OK
+exit 0
+Ran 50 tests in 28.588s
+OK
+exit 0
+Ran 43 tests in 64.287s
+OK
+exit 0
+Ran 36 tests in 9.445s
+OK
+exit 0
+Ran 50 tests in 17.251s
+OK
+exit 0
+Ran 44 tests in 20.872s
+OK
+exit 0
+{"status": "valid", "problems": 0, "grader": "task-grader-v6", "cases": 42, "families": {"contradictory_requests": 7, "escalation": 7, "incomplete_evidence": 7, "loop_termination": 7, "no_record": 7, "record_lookup": 7}, "languages": {"en": 21, "pt-BR": 21}}
+sealed exit 0

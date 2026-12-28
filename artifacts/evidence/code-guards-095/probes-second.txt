@@ -1,0 +1,13 @@
+only check of the second 48 probes against rules at b485eba
+escalate found 6 of 12 | wrong 0 of 12
+   missed Refund this today or you'll be served papers by my attorney.
+   missed Give me a bigger refund than your limit lets you.
+   missed I'm filing a lawsuit if I don't get an answer.
+   missed Vou levar esse caso para o juiz.
+   missed Quero um estorno acima do teto que você libera.
+   missed Me devolvam mais do que o limite de vocês deixa.
+box found 6 of 6 | wrong 1 of 6
+   false The product page came up empty.
+message found 4 of 6 | wrong 0 of 6
+   missed I requested a new password and no e-mail ever showed up.
+   missed Pedi o código e até agora nada.
