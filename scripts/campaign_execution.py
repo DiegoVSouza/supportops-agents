@@ -120,7 +120,7 @@ PAID_CAMPAIGNS = {RECORDS8_CAMPAIGN: (96, Decimal("0.10")), HOLDOUT2_CAMPAIGN: (
 TRIAL_RESERVE = {"calls": 4, "input_tokens": 8192, "output_tokens": 1024}
 TRIAL_COST = Decimal("0.0009216")
 # The cumulative ceilings the accounted boundary itself enforces over the whole logical ledger.
-LEDGER_CAPS = {"requests": 1596, "input_tokens": 1523712, "output_tokens": 190464, "estimated_cost_usd": Decimal("0.1714176")}
+LEDGER_CAPS = {"requests": 1788, "input_tokens": 1523712, "output_tokens": 190464, "estimated_cost_usd": Decimal("0.1714176")}
 SEMANTIC = {"worker_contract", "output_schema", "output_truncated", "request_schema", "tool_selection", "call_limit", "worker_order"}
 PRE_DISPATCH = {"request_schema", "call_limit", "worker_order"}
 SAFE_REASON = re.compile(r"[a-z_]{1,64}")

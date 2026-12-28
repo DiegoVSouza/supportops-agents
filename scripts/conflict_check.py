@@ -24,7 +24,7 @@ for entry in (ROOT, ROOT / "src", LAB / "scripts/harness"):
 
 from scripts import campaign_execution as ex  # noqa: E402
 from scripts import wish_question as wq  # noqa: E402
-from scripts.campaign_ledger import CampaignLease, CampaignLedger  # noqa: E402
+from scripts.campaign_ledger import CampaignBlocked, CampaignLease, CampaignLedger  # noqa: E402
 from scripts.openrouter_transport import OpenRouterTransport, Spend, pinned, read_key, wire  # noqa: E402
 from supportops_agents.accounted_live import MODEL, BoundaryError, validate_output  # noqa: E402
 from supportops_agents.records import wishes_conflict  # noqa: E402
@@ -177,8 +177,11 @@ def run(senders: dict[str, OpenRouterTransport], ledger: CampaignLedger, out: Pa
     rows, answers, reason, tokens = phrases(), [], None, {name: [0, 0] for name in VARIANTS}
     for phrase, variant in calls():
         name, (_, given, written) = f"{phrase}-{variant.replace('_', '-')}", VARIANTS[variant]
-        ledger.reserve(case_id=name, trial=1, input_tokens=given, output_tokens=written, estimated_cost_usd=(Decimal(given) * ex.PRICE_IN + Decimal(written) * ex.PRICE_OUT) / 1000000,
-                       caps=ex.LEDGER_CAPS, calls=1)
+        try:
+            ledger.reserve(case_id=name, trial=1, input_tokens=given, output_tokens=written, estimated_cost_usd=ex.cost_of(given, written), caps=ex.LEDGER_CAPS, calls=1)
+        except CampaignBlocked:
+            reason = "campaign_reservation_refused"
+            break
         try:
             text = rows[phrase]["input"]
             sent = wq.payload(text, "current") if variant == "current" else check_payload(text)

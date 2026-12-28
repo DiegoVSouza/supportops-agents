@@ -627,7 +627,7 @@ class SubprocessGuard:
                 or Decimal(reservation["reserved_cost_usd"]) < Decimal("0.0009216")
             ):
                 raise ValueError
-            if sum(row["reserved_calls"] for row in latest.values()) > 1596:
+            if sum(row["reserved_calls"] for row in latest.values()) > 1788:
                 raise ValueError
             if (
                 sum(

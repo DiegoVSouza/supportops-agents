@@ -149,8 +149,8 @@ class NewTicketsCampaignTests(unittest.TestCase):
 
     def test_the_runner_and_the_boundary_share_the_call_cap_the_owner_approved(self) -> None:
         source = (ROOT / "src/supportops_agents/accounted_live.py").read_text(encoding="utf-8")
-        self.assertEqual(ex.LEDGER_CAPS["requests"], 1596)
-        self.assertIn('row["reserved_calls"] for row in latest.values()) > 1596', source)
+        self.assertEqual(ex.LEDGER_CAPS["requests"], 1788)
+        self.assertIn('row["reserved_calls"] for row in latest.values()) > 1788', source)
 
     def test_tickets_and_records_are_new_and_copy_no_prompt_text(self) -> None:
         older = [tg.load(folder) for folder in OLDER]
